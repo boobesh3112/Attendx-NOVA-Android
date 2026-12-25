@@ -1,8 +1,5 @@
 package com.attendx.nova.ui.screens
 
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -24,16 +20,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -54,10 +47,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,9 +77,9 @@ fun StudentsScreen(
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
-    val context = LocalContext.current
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("All") }
+    var sortMode by remember { mutableStateOf("Roll ↑") }
     var editingStudent by remember { mutableStateOf<Student?>(null) }
     var showAddForm by remember { mutableStateOf(false) }
     var profileStudent by remember { mutableStateOf<Student?>(null) }
@@ -98,8 +89,8 @@ fun StudentsScreen(
         AttendanceAnalytics.computeStudentStats(state.students, state.sessions).associateBy { it.student.id }
     }
 
-    val filtered = remember(state.students, search, filter, statsMap) {
-        state.students.filter { s ->
+    val filtered = remember(state.students, search, filter, sortMode, statsMap) {
+        val base = state.students.filter { s ->
             val matchesSearch = search.isBlank() ||
                 s.name.contains(search, ignoreCase = true) ||
                 s.rollNumber.contains(search, ignoreCase = true) ||
@@ -113,6 +104,11 @@ fun StudentsScreen(
                 else -> true
             }
             matchesSearch && matchesFilter
+        }
+        when (sortMode) {
+            "Name" -> base.sortedBy { it.name.lowercase() }
+            "Rate ↓" -> base.sortedByDescending { statsMap[it.id]?.percentage ?: -1f }
+            else -> base.sortedBy { it.rollNumber }
         }
     }
 
@@ -173,8 +169,22 @@ fun StudentsScreen(
         item {
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                FilterChip(
+                    selected = false,
+                    onClick = {
+                        sortMode = when (sortMode) {
+                            "Roll ↑" -> "Name"
+                            "Name" -> "Rate ↓"
+                            else -> "Roll ↑"
+                        }
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.SwapVert, contentDescription = "Sort", modifier = Modifier.size(16.dp)) },
+                    label = { Text(sortMode) },
+                    modifier = Modifier.testTag("students_sort_chip")
+                )
                 listOf("All", "Starred", "90%+", "75–89%", "Below 75%").forEach { chip ->
                     FilterChip(
                         selected = filter == chip,
@@ -299,50 +309,21 @@ fun StudentsScreen(
     profileStudent?.let { current ->
         val latest = state.students.firstOrNull { it.id == current.id } ?: return@let
         val stat = statsMap[latest.id]
-        AlertDialog(
-            onDismissRequest = { profileStudent = null },
-            title = { Text(latest.name) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Roll: ${latest.rollNumber}", style = MonoNumericStyle.copy(fontSize = 13.sp))
-                    if (latest.registerNumber.isNotBlank()) Text("Reg No: ${latest.registerNumber}", style = MonoNumericStyle.copy(fontSize = 13.sp))
-                    Text("${latest.accommodation} • ${latest.gender}")
-                    if (latest.phone.isNotBlank()) Text("Phone: ${latest.phone}")
-                    if (latest.email.isNotBlank()) Text("Email: ${latest.email}")
-                    Spacer(Modifier.height(6.dp))
-                    if (stat != null && stat.totalMarked > 0) {
-                        Text("Attendance: %.1f%% (${stat.attended}/${stat.totalMarked})".format(stat.percentage ?: 0f), fontWeight = FontWeight.Bold)
-                        Text("P: ${stat.presentSessions} • OD: ${stat.onDutySessions} • A: ${stat.absentSessions} • L: ${stat.leaveSessions}", style = MaterialTheme.typography.bodySmall)
-                    } else {
-                        Text("No attendance records yet for this student.", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                        if (latest.phone.isNotBlank()) {
-                            IconButton(onClick = {
-                                runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${latest.phone}")))
-                                }.onFailure { Toast.makeText(context, "No phone app found", Toast.LENGTH_SHORT).show() }
-                            }) { Icon(Icons.Rounded.Call, contentDescription = "Call student", tint = StatusPresent) }
-                        }
-                        if (latest.email.isNotBlank()) {
-                            IconButton(onClick = {
-                                runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${latest.email}")))
-                                }.onFailure { Toast.makeText(context, "No email app found", Toast.LENGTH_SHORT).show() }
-                            }) { Icon(Icons.Rounded.Email, contentDescription = "Email student", tint = ext.accent) }
-                        }
-                        IconButton(onClick = {
-                            editingStudent = latest
-                            profileStudent = null
-                        }) { Icon(Icons.Rounded.Edit, contentDescription = "Edit student") }
-                        IconButton(onClick = {
-                            deleteConfirmStudent = latest
-                            profileStudent = null
-                        }) { Icon(Icons.Rounded.Delete, contentDescription = "Delete student", tint = StatusAbsent) }
-                    }
-                }
+        StudentProfileModalSheet(
+            student = latest,
+            stat = stat,
+            profile = state.profile,
+            thresholdPercent = state.preferences.lowAttendanceThreshold,
+            onDismiss = { profileStudent = null },
+            onToggleFavorite = { onToggleFavorite(latest.id) },
+            onEdit = {
+                editingStudent = latest
+                profileStudent = null
             },
-            confirmButton = { TextButton(onClick = { profileStudent = null }) { Text("Close") } }
+            onRequestDelete = {
+                deleteConfirmStudent = latest
+                profileStudent = null
+            }
         )
     }
 

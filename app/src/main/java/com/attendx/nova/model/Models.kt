@@ -254,5 +254,7 @@ enum class SecondaryRoute {
     FACULTY,
     CALENDAR,
     HOLIDAYS,
-    EXPORT
+    EXPORT,
+    PRIVACY_POLICY,
+    TERMS_CONDITIONS
 }

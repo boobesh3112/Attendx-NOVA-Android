@@ -2,6 +2,7 @@ package com.attendx.nova
 
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -11,6 +12,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,9 +50,11 @@ import com.attendx.nova.ui.screens.HomeDashboardScreen
 import com.attendx.nova.ui.screens.LaunchIntroScreen
 import com.attendx.nova.ui.screens.MarkAttendanceScreen
 import com.attendx.nova.ui.screens.OnboardingWizardScreen
+import com.attendx.nova.ui.screens.PrivacyPolicyScreen
 import com.attendx.nova.ui.screens.ReportsAnalyticsScreen
 import com.attendx.nova.ui.screens.SettingsScreen
 import com.attendx.nova.ui.screens.StudentsScreen
+import com.attendx.nova.ui.screens.TermsConditionsScreen
 import com.attendx.nova.ui.screens.TimetableScreen
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.AttendXNovaTheme
@@ -134,16 +141,32 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                             top = 12.dp,
                             bottom = innerPadding.calculateBottomPadding() + 22.dp
                         )
-                        val enterMs = when (state.animationMode) {
-                            AnimationMode.HIGH -> 260
-                            AnimationMode.BALANCED -> 190
+                        val context = LocalContext.current
+                        val density = LocalDensity.current
+                        val systemAnimScale = remember(context) {
+                            try {
+                                Settings.Global.getFloat(
+                                    context.contentResolver,
+                                    Settings.Global.ANIMATOR_DURATION_SCALE,
+                                    1f
+                                )
+                            } catch (_: Exception) {
+                                1f
+                            }
+                        }
+                        val effectiveMode = if (systemAnimScale <= 0f) AnimationMode.OFF else state.animationMode
+                        val enterMs = when (effectiveMode) {
+                            AnimationMode.HIGH -> 320
+                            AnimationMode.BALANCED -> 220
                             AnimationMode.OFF -> 0
                         }
-                        val exitMs = when (state.animationMode) {
-                            AnimationMode.HIGH -> 180
-                            AnimationMode.BALANCED -> 130
+                        val exitMs = when (effectiveMode) {
+                            AnimationMode.HIGH -> 200
+                            AnimationMode.BALANCED -> 160
                             AnimationMode.OFF -> 0
                         }
+                        val enterOffsetPx = with(density) { 14.dp.roundToPx() }
+                        val exitOffsetPx = with(density) { 10.dp.roundToPx() }
 
                         Box(
                             modifier = Modifier
@@ -164,7 +187,17 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                 AnimatedContent(
                                     targetState = routeKey,
                                     transitionSpec = {
-                                        fadeIn(tween(enterMs)) togetherWith fadeOut(tween(exitMs))
+                                        when (effectiveMode) {
+                                            AnimationMode.HIGH -> (
+                                                fadeIn(tween(enterMs)) +
+                                                    slideInVertically(tween(enterMs)) { enterOffsetPx }
+                                                ) togetherWith (
+                                                fadeOut(tween(exitMs)) +
+                                                    slideOutVertically(tween(exitMs)) { -exitOffsetPx }
+                                                )
+                                            AnimationMode.BALANCED -> fadeIn(tween(enterMs)) togetherWith fadeOut(tween(exitMs))
+                                            AnimationMode.OFF -> fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                                        }
                                     },
                                     label = "attendx_route"
                                 ) { key ->
@@ -213,6 +246,18 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             contentPadding = screenPadding
                                         )
 
+                                        key == "sec:PRIVACY_POLICY" -> PrivacyPolicyScreen(
+                                            onBack = viewModel::closeSecondary,
+                                            onOpenTerms = { viewModel.openSecondary(SecondaryRoute.TERMS_CONDITIONS) },
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "sec:TERMS_CONDITIONS" -> TermsConditionsScreen(
+                                            onBack = viewModel::closeSecondary,
+                                            onOpenPrivacy = { viewModel.openSecondary(SecondaryRoute.PRIVACY_POLICY) },
+                                            contentPadding = screenPadding
+                                        )
+
                                         key == "tab:HOME" -> HomeDashboardScreen(
                                             state = state,
                                             onNavigateTab = viewModel::selectTab,
@@ -225,11 +270,13 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                         key == "tab:MARK" -> MarkAttendanceScreen(
                                             state = state,
                                             onSelectDate = viewModel::selectAttendanceDate,
+                                            onSelectPeriod = viewModel::selectAttendancePeriod,
                                             onMarkStudent = viewModel::markStudent,
                                             onMarkAll = viewModel::markAll,
                                             onSaveSession = viewModel::saveAttendanceSession,
                                             onUnlockSession = viewModel::unlockAttendanceSession,
                                             onOpenStudents = { viewModel.openSecondary(SecondaryRoute.STUDENTS) },
+                                            onOpenExport = { viewModel.openSecondary(SecondaryRoute.EXPORT) },
                                             contentPadding = screenPadding
                                         )
 

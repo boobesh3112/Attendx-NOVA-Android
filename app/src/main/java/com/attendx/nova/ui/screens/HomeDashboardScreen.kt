@@ -469,6 +469,63 @@ fun HomeDashboardScreen(
             }
         }
 
+        // Day Progress & Daily Quote
+        item {
+            GlassCard {
+                val startMin = todayPeriods.firstOrNull()?.startMinutes ?: (8 * 60 + 40)
+                val endMin = todayPeriods.lastOrNull()?.endMinutes ?: (16 * 60)
+                val nowMin = nowTime.hour * 60 + nowTime.minute
+                val dayProgress = if (endMin <= startMin) 0f else ((nowMin - startMin).toFloat() / (endMin - startMin).toFloat()).coerceIn(0f, 1f)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Day Progress", style = MaterialTheme.typography.titleSmall, color = ext.textPrimary)
+                    Text("${(dayProgress * 100).toInt()}%", style = MonoNumericStyle.copy(fontSize = 13.sp), color = ext.accent)
+                }
+                Spacer(Modifier.height(8.dp))
+                ProgressBarTrack(progress = dayProgress, color = ext.accent)
+                Spacer(Modifier.height(6.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(com.attendx.nova.model.Period.formatMinutes(startMin), style = MonoNumericStyle.copy(fontSize = 11.sp), color = ext.textSecondary)
+                    Text("$completedPeriods done • $remainingPeriods left", style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
+                    Text(com.attendx.nova.model.Period.formatMinutes(endMin), style = MonoNumericStyle.copy(fontSize = 11.sp), color = ext.textSecondary)
+                }
+                Spacer(Modifier.height(10.dp))
+                val dailyQuotes = listOf(
+                    "\"Consistency builds momentum — one roll call at a time.\"",
+                    "\"Small daily records become clear semester insights.\"",
+                    "\"Every student accounted for strengthens the whole class.\"",
+                    "\"Stay ahead of the 75% mark with calm, daily tracking.\""
+                )
+                val quote = dailyQuotes[today.dayOfYear % dailyQuotes.size]
+                Text(quote, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+            }
+        }
+
+        // Smart Insights (derived strictly from real repository stats)
+        if (studentStats.any { it.totalMarked > 0 }) {
+            item {
+                val perfectCount = studentStats.count { it.percentage != null && it.percentage!! >= 99.9f }
+                val highCount = studentStats.count { it.percentage != null && it.percentage!! >= 90f }
+                GlassCard {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = ext.accent, modifier = Modifier.size(18.dp))
+                        Text("Smart Insights", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("• $perfectCount student(s) currently hold 100% attendance", style = MaterialTheme.typography.bodySmall, color = StatusPresent)
+                    Text("• $highCount student(s) are at 90% or above", style = MaterialTheme.typography.bodySmall, color = ext.textPrimary)
+                    Text(
+                        "• ${lowAttendance.size} student(s) are below the ${state.preferences.lowAttendanceThreshold}% target",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (lowAttendance.isEmpty()) StatusPresent else StatusLeave
+                    )
+                }
+            }
+        }
+
         // Quick Actions Grid
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

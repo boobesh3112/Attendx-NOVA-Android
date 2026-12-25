@@ -99,7 +99,6 @@ fun SettingsScreen(
     var showEditProfile by remember { mutableStateOf(false) }
     var showRestoreDialog by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
-    var showPrivacyDialog by remember { mutableStateOf(false) }
     var restoreText by remember { mutableStateOf("") }
     var restoreError by remember { mutableStateOf<String?>(null) }
 
@@ -295,7 +294,8 @@ fun SettingsScreen(
                     }
                     context.startActivity(Intent.createChooser(share, "Share AttendX Nova"))
                 }
-                SettingLinkRow("Privacy & Storage Policy", "Local-first • v1.0.0", Icons.Rounded.Policy) { showPrivacyDialog = true }
+                SettingLinkRow("Privacy Policy", "On-device storage & data rights", Icons.Rounded.Policy) { onOpenSecondary(SecondaryRoute.PRIVACY_POLICY) }
+                SettingLinkRow("Terms & Conditions", "Academic use & local backups", Icons.Rounded.Policy) { onOpenSecondary(SecondaryRoute.TERMS_CONDITIONS) }
                 SettingLinkRow("End Semester Reset", "Clear attendance logs safely", Icons.Rounded.DeleteForever, tint = StatusAbsent) { showResetConfirm = true }
             }
         }
@@ -362,17 +362,6 @@ fun SettingsScreen(
                 ) { Text("Clear Sessions") }
             },
             dismissButton = { TextButton(onClick = { showResetConfirm = false }) { Text("Cancel") } }
-        )
-    }
-
-    if (showPrivacyDialog) {
-        AlertDialog(
-            onDismissRequest = { showPrivacyDialog = false },
-            title = { Text("Privacy & Storage") },
-            text = {
-                Text("AttendX Nova stores your class roster, attendance sessions, timetable, faculty directory, and holiday overrides locally on this device.\n\nNo personal student records are transmitted externally, no secrets or passwords are stored in backups, and any records from the initial prototype (attendx_native) are migrated non-destructively.")
-            },
-            confirmButton = { TextButton(onClick = { showPrivacyDialog = false }) { Text("OK") } }
         )
     }
 }

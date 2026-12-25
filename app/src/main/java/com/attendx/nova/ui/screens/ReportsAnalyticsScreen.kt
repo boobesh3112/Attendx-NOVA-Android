@@ -1,17 +1,21 @@
 package com.attendx.nova.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -34,8 +38,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,6 +53,7 @@ import com.attendx.nova.ui.components.EmptyStateCard
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.MetricTile
 import com.attendx.nova.ui.components.PrimaryPillButton
+import com.attendx.nova.ui.components.ProgressBarTrack
 import com.attendx.nova.ui.components.StatusPill
 import com.attendx.nova.ui.components.TrendLineChart
 import com.attendx.nova.ui.components.WeekdayBarChart
@@ -57,6 +64,7 @@ import com.attendx.nova.ui.theme.StatusLeave
 import com.attendx.nova.ui.theme.StatusPresent
 import com.attendx.nova.viewmodel.AttendXUiState
 import java.time.DayOfWeek
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -368,6 +376,139 @@ fun ReportsAnalyticsScreen(
                     ClassRadarChart(axes = scores)
                 }
             }
+
+            // Faculty Period Distribution (derived from real timetable periods)
+            val facultyCounts = state.periods
+                .filter { !it.isBreak && it.facultyName.isNotBlank() }
+                .groupingBy { it.facultyName }
+                .eachCount()
+                .entries
+                .sortedByDescending { it.value }
+            if (facultyCounts.isNotEmpty()) {
+                item {
+                    val totalPeriodsCount = facultyCounts.sumOf { it.value }.coerceAtLeast(1)
+                    GlassCard {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Faculty Distribution", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
+                            Text("Weekly slots", style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        facultyCounts.take(6).forEach { (facName, count) ->
+                            val frac = count.toFloat() / totalPeriodsCount.toFloat()
+                            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(facName, style = MaterialTheme.typography.bodySmall, color = ext.textPrimary)
+                                    Text("$count slots (${(frac * 100).toInt()}%)", style = MonoNumericStyle.copy(fontSize = 11.sp), color = ext.accent)
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                ProgressBarTrack(progress = frac, color = ext.accent, height = 6.dp)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Compact Monthly Attendance Heatmap
+            item {
+                val targetMonth = remember(daySeries) {
+                    daySeries.lastOrNull()?.date?.let { YearMonth.from(it) } ?: YearMonth.now()
+                }
+                val dayPctMap = remember(state.sessions, targetMonth) {
+                    AttendanceAnalytics.computeDaySeries(state.sessions)
+                        .filter { YearMonth.from(it.date) == targetMonth }
+                        .associate { it.date.dayOfMonth to it.percentage }
+                }
+                val firstDayOffset = targetMonth.atDay(1).dayOfWeek.value - 1 // Mon=0..Sun=6
+                val totalDays = targetMonth.lengthOfMonth()
+                val cells = List(firstDayOffset) { null } + (1..totalDays).toList()
+                val rows = cells.chunked(7)
+                GlassCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Monthly Heatmap", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
+                        Text(
+                            targetMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ext.accent
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf("M", "T", "W", "T", "F", "S", "S").forEach { d ->
+                            Text(
+                                d,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = ext.textSecondary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        rows.forEach { week ->
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                for (i in 0 until 7) {
+                                    val dayNum = week.getOrNull(i)
+                                    if (dayNum == null) {
+                                        Spacer(modifier = Modifier.weight(1f).aspectRatio(1.2f))
+                                    } else {
+                                        val pct = dayPctMap[dayNum]
+                                        val cellColor = when {
+                                            pct == null -> ext.subtleFill
+                                            pct >= 90f -> StatusPresent.copy(alpha = 0.85f)
+                                            pct >= state.preferences.lowAttendanceThreshold -> ext.accent.copy(alpha = 0.72f)
+                                            else -> StatusAbsent.copy(alpha = 0.8f)
+                                        }
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .aspectRatio(1.2f)
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(cellColor),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                "$dayNum",
+                                                style = MonoNumericStyle.copy(fontSize = 10.sp),
+                                                color = if (pct != null) Color.White else ext.textSecondary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        HeatmapLegendDot(StatusPresent.copy(alpha = 0.85f), "90%+")
+                        HeatmapLegendDot(ext.accent.copy(alpha = 0.72f), "${state.preferences.lowAttendanceThreshold}–89%")
+                        HeatmapLegendDot(StatusAbsent.copy(alpha = 0.8f), "<${state.preferences.lowAttendanceThreshold}%")
+                        HeatmapLegendDot(ext.subtleFill, "No log")
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun HeatmapLegendDot(color: Color, label: String) {
+    val ext = LocalAttendXColors.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(color)
+        )
+        Text(label, style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
     }
 }

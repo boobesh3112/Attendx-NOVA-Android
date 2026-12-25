@@ -1,7 +1,0 @@
-com.attendx.nova.app-pngs-0 C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\build\generated\res\pngs\debug
-com.attendx.nova.app-updated_navigation_xml-1 C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\build\generated\updated_navigation_xml\debug
-com.attendx.nova.app-packageDebugResources-2 C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
-com.attendx.nova.app-packageDebugResources-3 C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
-com.attendx.nova.app-debug-4 C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\build\intermediates\merged_res\debug\mergeDebugResources
-com.attendx.nova.app-debug-5 C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\debug\res
-com.attendx.nova.app-main-6 C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\res

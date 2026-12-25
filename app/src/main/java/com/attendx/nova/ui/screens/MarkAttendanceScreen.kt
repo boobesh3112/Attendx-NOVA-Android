@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.EventBusy
 import androidx.compose.material.icons.rounded.Lock
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.WorkOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -84,18 +86,32 @@ import java.time.format.DateTimeFormatter
 fun MarkAttendanceScreen(
     state: AttendXUiState,
     onSelectDate: (LocalDate) -> Unit,
+    onSelectPeriod: (String) -> Unit,
     onMarkStudent: (String, AttendanceStatus) -> Unit,
     onMarkAll: (AttendanceStatus) -> Unit,
     onSaveSession: (Boolean) -> Unit,
     onUnlockSession: () -> Unit,
     onOpenStudents: () -> Unit,
+    onOpenExport: () -> Unit,
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
     val haptic = LocalHapticFeedback.current
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("All") }
+    var sortMode by remember { mutableStateOf("Roll ↑") }
     var confirmBulkStatus by remember { mutableStateOf<AttendanceStatus?>(null) }
+
+    val dayPeriods = remember(state.periods, state.selectedDate) {
+        state.periods
+            .filter { !it.isBreak && it.dayOfWeek == state.selectedDate.dayOfWeek.value }
+            .sortedBy { it.startMinutes }
+    }
+    val selectedPeriodLabel = remember(state.selectedPeriodId, dayPeriods) {
+        if (state.selectedPeriodId == "daily") "Daily Roll Call"
+        else dayPeriods.firstOrNull { it.id == state.selectedPeriodId }?.let { "${it.label} • ${it.subject}" }
+            ?: "Period Session"
+    }
 
     val entries = state.effectiveMarkEntries
     val isLocked = state.activeSession.isLocked
@@ -108,8 +124,8 @@ fun MarkAttendanceScreen(
     val onDutyCount = state.students.count { entries[it.id] == AttendanceStatus.ON_DUTY }
     val markedCount = state.students.count { (entries[it.id] ?: AttendanceStatus.UNMARKED) != AttendanceStatus.UNMARKED }
 
-    val filteredStudents = remember(state.students, search, filter, entries) {
-        state.students.filter { student ->
+    val filteredStudents = remember(state.students, search, filter, sortMode, entries, studentStatsMap) {
+        val base = state.students.filter { student ->
             val matchesQuery = search.isBlank() ||
                 student.name.contains(search, ignoreCase = true) ||
                 student.rollNumber.contains(search, ignoreCase = true)
@@ -124,6 +140,11 @@ fun MarkAttendanceScreen(
                 else -> true
             }
             matchesQuery && matchesFilter
+        }
+        when (sortMode) {
+            "Name" -> base.sortedBy { it.name.lowercase() }
+            "Rate ↓" -> base.sortedByDescending { studentStatsMap[it.id]?.percentage ?: -1f }
+            else -> base.sortedBy { it.rollNumber }
         }
     }
 
@@ -147,23 +168,35 @@ fun MarkAttendanceScreen(
                         color = ext.textSecondary
                     )
                 }
-                if (isLocked) {
-                    PrimaryPillButton(
-                        text = "Unlock",
-                        icon = Icons.Rounded.LockOpen,
-                        containerColor = StatusLeave,
-                        contentColor = Color(0xFF2B1300),
-                        onClick = onUnlockSession,
-                        modifier = Modifier.testTag("unlock_attendance_button")
-                    )
-                } else {
-                    PrimaryPillButton(
-                        text = "Save",
-                        icon = Icons.Rounded.Lock,
-                        enabled = state.students.isNotEmpty(),
-                        onClick = { onSaveSession(true) },
-                        modifier = Modifier.testTag("save_lock_attendance_button")
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    IconButton(
+                        onClick = onOpenExport,
+                        modifier = Modifier.testTag("mark_quick_export_button")
+                    ) {
+                        Icon(
+                            Icons.Rounded.Download,
+                            contentDescription = "Quick export report",
+                            tint = ext.textPrimary
+                        )
+                    }
+                    if (isLocked) {
+                        PrimaryPillButton(
+                            text = "Unlock",
+                            icon = Icons.Rounded.LockOpen,
+                            containerColor = StatusLeave,
+                            contentColor = Color(0xFF2B1300),
+                            onClick = onUnlockSession,
+                            modifier = Modifier.testTag("unlock_attendance_button")
+                        )
+                    } else {
+                        PrimaryPillButton(
+                            text = "Save",
+                            icon = Icons.Rounded.Lock,
+                            enabled = state.students.isNotEmpty(),
+                            onClick = { onSaveSession(true) },
+                            modifier = Modifier.testTag("save_lock_attendance_button")
+                        )
+                    }
                 }
             }
         }
@@ -186,13 +219,49 @@ fun MarkAttendanceScreen(
                             color = ext.textPrimary
                         )
                         Text(
-                            "${state.profile.classLabel} • Daily Roll Call",
+                            "${state.profile.classLabel} • $selectedPeriodLabel",
                             style = MaterialTheme.typography.bodySmall,
-                            color = ext.textSecondary
+                            color = ext.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     IconButton(onClick = { onSelectDate(state.selectedDate.plusDays(1)) }) {
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next day", tint = ext.textPrimary)
+                    }
+                }
+            }
+        }
+
+        // Optional Period Selector
+        if (dayPeriods.isNotEmpty()) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = state.selectedPeriodId == "daily",
+                        onClick = { onSelectPeriod("daily") },
+                        label = { Text("Daily Roll Call") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = ext.accentContainer,
+                            selectedLabelColor = Color.White
+                        ),
+                        modifier = Modifier.testTag("period_chip_daily")
+                    )
+                    dayPeriods.forEach { period ->
+                        FilterChip(
+                            selected = state.selectedPeriodId == period.id,
+                            onClick = { onSelectPeriod(period.id) },
+                            label = { Text("${period.label}: ${period.subject.take(12)}") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = ext.accentContainer,
+                                selectedLabelColor = Color.White
+                            )
+                        )
                     }
                 }
             }
@@ -330,8 +399,22 @@ fun MarkAttendanceScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        FilterChip(
+                            selected = false,
+                            onClick = {
+                                sortMode = when (sortMode) {
+                                    "Roll ↑" -> "Name"
+                                    "Name" -> "Rate ↓"
+                                    else -> "Roll ↑"
+                                }
+                            },
+                            leadingIcon = { Icon(Icons.Rounded.SwapVert, contentDescription = "Sort", modifier = Modifier.size(16.dp)) },
+                            label = { Text(sortMode) },
+                            modifier = Modifier.testTag("mark_sort_chip")
+                        )
                         listOf("All", "Unmarked", "Present", "Absent", "On Duty", "Leave", "Other").forEach { chip ->
                             FilterChip(
                                 selected = filter == chip,
