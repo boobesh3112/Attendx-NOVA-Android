@@ -1,5 +1,7 @@
 package com.attendx.nova.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,36 +18,52 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.HowToReg
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Sms
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +73,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -66,6 +85,8 @@ import com.attendx.nova.R
 import com.attendx.nova.data.AttendanceAnalytics
 import com.attendx.nova.model.AppDestination
 import com.attendx.nova.model.ClassProfile
+import com.attendx.nova.model.ExportScope
+import com.attendx.nova.model.Period
 import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.ui.components.AttendanceDonutChart
 import com.attendx.nova.ui.components.GlassCard
@@ -81,10 +102,15 @@ import com.attendx.nova.ui.theme.StatusLeave
 import com.attendx.nova.ui.theme.StatusOnDuty
 import com.attendx.nova.ui.theme.StatusPresent
 import com.attendx.nova.viewmodel.AttendXUiState
+import kotlinx.coroutines.delay
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeDashboardScreen(
     state: AttendXUiState,
@@ -92,13 +118,25 @@ fun HomeDashboardScreen(
     onOpenSecondary: (SecondaryRoute) -> Unit,
     onUpdateProfile: (ClassProfile) -> Unit,
     onLoadSampleClass: () -> Unit,
+    onMarkPeriod: (String) -> Unit = { _ -> onNavigateTab(AppDestination.MARK) },
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
-    val today = remember { LocalDate.now() }
-    val nowTime = remember { LocalTime.now() }
-    val todayIso = today.toString()
+    val context = LocalContext.current
 
+    // Real ticking local clock updating every second
+    var nowTime by remember { mutableStateOf(LocalTime.now()) }
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000L)
+            nowTime = LocalTime.now()
+            val d = LocalDate.now()
+            if (d != today) today = d
+        }
+    }
+
+    val todayIso = today.toString()
     val greeting = when (nowTime.hour) {
         in 5..11 -> "Good Morning"
         in 12..16 -> "Good Afternoon"
@@ -110,19 +148,42 @@ fun HomeDashboardScreen(
         .filter { (AttendanceAnalytics.parseDate(it.dateIso) ?: LocalDate.MIN) >= today }
         .minByOrNull { it.dateIso }
 
-    val todayPeriods = state.periods.filter { it.dayOfWeek == today.dayOfWeek.value && !it.isBreak }
-        .sortedBy { it.startMinutes }
+    val todayPeriods = remember(state.periods, today) {
+        state.periods.filter { it.dayOfWeek == today.dayOfWeek.value && !it.isBreak }
+            .sortedBy { it.startMinutes }
+    }
     val currentPeriod = todayPeriods.firstOrNull { it.isActiveNow(nowTime) }
+    val nextPeriod = todayPeriods.firstOrNull { !it.isCompleted(nowTime) }
     val completedPeriods = todayPeriods.count { it.isCompleted(nowTime) }
     val remainingPeriods = (todayPeriods.size - completedPeriods).coerceAtLeast(0)
 
     val todaySession = state.sessions.firstOrNull { it.dateIso == todayIso && it.periodId == "daily" }
     val daySeries = remember(state.sessions) { AttendanceAnalytics.computeDaySeries(state.sessions) }
-    val avg30Day = remember(daySeries) {
+    val avg30Day = remember(daySeries, today) {
         val last30 = daySeries.filter { !it.date.isBefore(today.minusDays(29)) }
         AttendanceAnalytics.computeOverallPercentage(last30)
     }
-    val streak = remember(state.sessions) { AttendanceAnalytics.computeLoggingStreak(state.sessions, today) }
+    val weeklyAvg = remember(state.sessions, today) {
+        val filtered = AttendanceAnalytics.filterSessionsByScope(state.sessions, ExportScope.LAST_7_DAYS, today)
+        AttendanceAnalytics.computeOverallPercentage(AttendanceAnalytics.computeDaySeries(filtered))
+    }
+    val monthlyAvg = remember(state.sessions, today) {
+        val filtered = AttendanceAnalytics.filterSessionsByScope(state.sessions, ExportScope.THIS_MONTH, today)
+        AttendanceAnalytics.computeOverallPercentage(AttendanceAnalytics.computeDaySeries(filtered))
+    }
+    val monthlyBuckets = remember(daySeries) {
+        daySeries
+            .groupBy { YearMonth.from(it.date) }
+            .toSortedMap()
+            .map { (ym, pts) ->
+                ym to (AttendanceAnalytics.computeOverallPercentage(pts) ?: 0f)
+            }
+    }
+    val overallAvg = remember(daySeries) { AttendanceAnalytics.computeOverallPercentage(daySeries) }
+    val bestMonth = monthlyBuckets.maxByOrNull { it.second }
+    val lowestMonth = monthlyBuckets.minByOrNull { it.second }
+
+    val streak = remember(state.sessions, today) { AttendanceAnalytics.computeLoggingStreak(state.sessions, today) }
     val studentStats = remember(state.students, state.sessions) {
         AttendanceAnalytics.computeStudentStats(state.students, state.sessions)
     }
@@ -135,6 +196,12 @@ fun HomeDashboardScreen(
 
     var showEditProfile by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
+    var showStorageStatus by remember { mutableStateOf(false) }
+    var selectedPeriodForSheet by remember { mutableStateOf<Period?>(null) }
+
+    val clockFormatter = remember { DateTimeFormatter.ofPattern("hh:mm:ss a") }
+    val dateFormatter = remember { DateTimeFormatter.ofPattern("EEE, MMM dd yyyy") }
+    val monthFormatter = remember { DateTimeFormatter.ofPattern("MMM yy") }
 
     LazyColumn(
         contentPadding = contentPadding,
@@ -150,7 +217,7 @@ fun HomeDashboardScreen(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Image(
@@ -167,7 +234,15 @@ fun HomeDashboardScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    StatusPill(text = "Offline-Ready", color = StatusPresent, leadingDot = true)
+                    Box(
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(CircleShape)
+                            .clickable { showStorageStatus = true }
+                            .testTag("dashboard_status_pill")
+                    ) {
+                        StatusPill(text = "Local-Only", color = StatusPresent, leadingDot = true)
+                    }
                 }
                 Row {
                     IconButton(
@@ -231,18 +306,13 @@ fun HomeDashboardScreen(
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = greeting,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = ext.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        Text(
+                            text = greeting,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = ext.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         Text(
                             text = "${state.profile.repName} • ClassRep",
                             style = MaterialTheme.typography.bodyMedium,
@@ -261,6 +331,57 @@ fun HomeDashboardScreen(
                     StatusPill(
                         text = today.format(DateTimeFormatter.ofPattern("MMM dd")),
                         color = ext.accent
+                    )
+                }
+            }
+        }
+
+        // Live Status Card (real ticking clock + honest local-only pill)
+        item {
+            GlassCard(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                onClick = { showStorageStatus = true }
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(ext.accent.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.AccessTime, contentDescription = null, tint = ext.accent, modifier = Modifier.size(20.dp))
+                        }
+                        Column {
+                            Text(
+                                text = nowTime.format(clockFormatter),
+                                style = MonoNumericStyle.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                                color = ext.textPrimary
+                            )
+                            Text(
+                                text = today.format(dateFormatter),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ext.textSecondary
+                            )
+                        }
+                    }
+                    StatusPill(
+                        text = when {
+                            todayHoliday != null -> "Holiday"
+                            currentPeriod != null -> "${currentPeriod.label} Live"
+                            else -> "Offline Ready"
+                        },
+                        color = when {
+                            todayHoliday != null -> StatusHoliday
+                            currentPeriod != null -> StatusPresent
+                            else -> ext.accent
+                        },
+                        leadingDot = true
                     )
                 }
             }
@@ -301,7 +422,7 @@ fun HomeDashboardScreen(
             }
         }
 
-        // Current Class / Holiday Banner
+        // Current Class / Holiday Banner (tapping opens Current Class Details Bottom Sheet)
         item {
             if (todayHoliday != null) {
                 GlassCard(
@@ -330,9 +451,17 @@ fun HomeDashboardScreen(
                     }
                 }
             } else {
+                val targetPeriod = currentPeriod ?: nextPeriod
                 GlassCard(
                     borderColor = if (currentPeriod != null) StatusPresent.copy(alpha = 0.45f) else ext.glassBorder,
-                    onClick = { onNavigateTab(AppDestination.SCHEDULE) }
+                    onClick = {
+                        if (targetPeriod != null) {
+                            selectedPeriodForSheet = targetPeriod
+                        } else {
+                            onNavigateTab(AppDestination.SCHEDULE)
+                        }
+                    },
+                    modifier = Modifier.testTag("dashboard_current_class_card")
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -368,15 +497,16 @@ fun HomeDashboardScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         ProgressBarTrack(progress = currentPeriod.progress(nowTime), color = StatusPresent)
+                        Spacer(Modifier.height(6.dp))
+                        Text("Tap for class details, faculty contact & mark attendance", style = MaterialTheme.typography.labelSmall, color = ext.accent)
                     } else if (todayPeriods.isNotEmpty()) {
-                        val nextPeriod = todayPeriods.firstOrNull { !it.isCompleted(nowTime) }
                         Text(
                             if (nextPeriod != null) "Next: ${nextPeriod.label} • ${nextPeriod.subject}" else "All classes completed for today",
                             style = MaterialTheme.typography.titleMedium,
                             color = ext.textPrimary
                         )
                         Text(
-                            "$completedPeriods completed • $remainingPeriods remaining",
+                            "$completedPeriods completed • $remainingPeriods remaining${if (nextPeriod != null) " • Tap for details" else ""}",
                             style = MaterialTheme.typography.bodySmall,
                             color = ext.textSecondary
                         )
@@ -388,7 +518,7 @@ fun HomeDashboardScreen(
             }
         }
 
-        // Primary Summary 2x2 Grid
+        // Primary Summary 2x2 Grid + 30-Day Avg Progress Bar
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Today's Summary", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
@@ -432,6 +562,127 @@ fun HomeDashboardScreen(
                         onClick = { onNavigateTab(AppDestination.REPORTS) }
                     )
                 }
+                GlassCard(contentPadding = PaddingValues(14.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("30-Day Target Progress", style = MaterialTheme.typography.labelLarge, color = ext.textPrimary)
+                        Text(
+                            text = "${avg30Day?.let { "%.1f%%".format(it) } ?: "—"} / ${state.preferences.lowAttendanceThreshold}% goal",
+                            style = MonoNumericStyle.copy(fontSize = 12.sp),
+                            color = if ((avg30Day ?: 0f) >= state.preferences.lowAttendanceThreshold) StatusPresent else StatusLeave
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    ProgressBarTrack(
+                        progress = ((avg30Day ?: 0f) / 100f).coerceIn(0f, 1f),
+                        color = if ((avg30Day ?: 0f) >= state.preferences.lowAttendanceThreshold) StatusPresent else StatusLeave
+                    )
+                }
+            }
+        }
+
+        // Weekly Attendance & Monthly Average Split Cards
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricTile(
+                    label = "Weekly (7d)",
+                    value = weeklyAvg?.let { "%.1f%%".format(it) } ?: "—",
+                    subtitle = "Last 7 calendar days",
+                    icon = Icons.Rounded.CalendarMonth,
+                    accentColor = StatusOnDuty,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigateTab(AppDestination.REPORTS) }
+                )
+                MetricTile(
+                    label = "This Month",
+                    value = monthlyAvg?.let { "%.1f%%".format(it) } ?: "—",
+                    subtitle = today.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
+                    icon = Icons.Rounded.BarChart,
+                    accentColor = StatusPresent,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigateTab(AppDestination.REPORTS) }
+                )
+            }
+        }
+
+        // Today's Schedule Compact Card
+        if (todayPeriods.isNotEmpty() && todayHoliday == null) {
+            item {
+                GlassCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Today's Schedule", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
+                        StatusPill(
+                            text = "$completedPeriods done • $remainingPeriods left",
+                            color = ext.accent
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    todayPeriods.forEachIndexed { idx, p ->
+                        if (idx > 0) {
+                            HorizontalDivider(
+                                color = ext.glassBorder.copy(alpha = 0.4f),
+                                modifier = Modifier.padding(vertical = 6.dp)
+                            )
+                        }
+                        val active = p.isActiveNow(nowTime)
+                        val done = p.isCompleted(nowTime)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) StatusPresent.copy(alpha = 0.12f) else Color.Transparent)
+                                .clickable { selectedPeriodForSheet = p }
+                                .padding(horizontal = 6.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = p.label,
+                                    style = MonoNumericStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                                    color = if (active) StatusPresent else if (done) ext.textSecondary else ext.accent,
+                                    modifier = Modifier.width(30.dp)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = p.subject,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = if (done && !active) ext.textSecondary else ext.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "${p.startTimeFormatted}–${p.endTimeFormatted}${if (p.room.isNotBlank()) " • ${p.room}" else ""}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = ext.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Text(
+                                text = when {
+                                    active -> "LIVE"
+                                    done -> "Done"
+                                    else -> "Upcoming"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (active) StatusPresent else ext.textSecondary
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -469,6 +720,54 @@ fun HomeDashboardScreen(
             }
         }
 
+        // Monthly Timeline Card (real aggregated buckets)
+        if (monthlyBuckets.isNotEmpty()) {
+            item {
+                GlassCard {
+                    Text("Monthly Timeline", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text("Overall", style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
+                            Text(overallAvg?.let { "%.1f%%".format(it) } ?: "—", style = MonoNumericStyle.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = ext.accent)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Best", style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
+                            Text(bestMonth?.let { "${it.first.format(monthFormatter)} ${"%.0f%%".format(it.second)}" } ?: "—", style = MonoNumericStyle.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = StatusPresent)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("Lowest", style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
+                            Text(lowestMonth?.let { "${it.first.format(monthFormatter)} ${"%.0f%%".format(it.second)}" } ?: "—", style = MonoNumericStyle.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = StatusLeave)
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(monthlyBuckets) { (ym, pct) ->
+                            val color = when {
+                                pct >= state.preferences.lowAttendanceThreshold -> StatusPresent
+                                pct >= 60f -> StatusLeave
+                                else -> StatusAbsent
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(color.copy(alpha = 0.14f))
+                                    .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(ym.format(monthFormatter), style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
+                                Text("${"%.0f%%".format(pct)}", style = MonoNumericStyle.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = color)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Day Progress & Daily Quote
         item {
             GlassCard {
@@ -488,9 +787,9 @@ fun HomeDashboardScreen(
                 ProgressBarTrack(progress = dayProgress, color = ext.accent)
                 Spacer(Modifier.height(6.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(com.attendx.nova.model.Period.formatMinutes(startMin), style = MonoNumericStyle.copy(fontSize = 11.sp), color = ext.textSecondary)
+                    Text(Period.formatMinutes(startMin), style = MonoNumericStyle.copy(fontSize = 11.sp), color = ext.textSecondary)
                     Text("$completedPeriods done • $remainingPeriods left", style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
-                    Text(com.attendx.nova.model.Period.formatMinutes(endMin), style = MonoNumericStyle.copy(fontSize = 11.sp), color = ext.textSecondary)
+                    Text(Period.formatMinutes(endMin), style = MonoNumericStyle.copy(fontSize = 11.sp), color = ext.textSecondary)
                 }
                 Spacer(Modifier.height(10.dp))
                 val dailyQuotes = listOf(
@@ -501,6 +800,32 @@ fun HomeDashboardScreen(
                 )
                 val quote = dailyQuotes[today.dayOfYear % dailyQuotes.size]
                 Text(quote, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+            }
+        }
+
+        // Honest Local Readiness & Security Status Card
+        item {
+            val hasRecentBackup = state.preferences.lastBackupAtMs > 0L &&
+                (System.currentTimeMillis() - state.preferences.lastBackupAtMs) < 14L * 86_400_000L
+            val activeChecks = 1 + (if (hasRecentBackup) 1 else 0)
+            val backupLabel = formatBackupTimestamp(state.preferences.lastBackupAtMs)
+            GlassCard(onClick = { onNavigateTab(AppDestination.SETTINGS) }) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.Shield, contentDescription = null, tint = StatusPresent, modifier = Modifier.size(20.dp))
+                        Text("Local Security Readiness", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
+                    }
+                    StatusPill(text = "$activeChecks / 2 active", color = if (hasRecentBackup) StatusPresent else StatusLeave)
+                }
+                Spacer(Modifier.height(8.dp))
+                SecurityCheckRow(label = "App-Private Local Storage", badge = "Active", color = StatusPresent)
+                SecurityCheckRow(label = "Portable JSON Backup ($backupLabel)", badge = if (hasRecentBackup) "Recent" else "Recommended", color = if (hasRecentBackup) StatusPresent else StatusLeave)
+                SecurityCheckRow(label = "PIN / Biometric App Lock", badge = "Deferred", color = ext.textSecondary)
+                SecurityCheckRow(label = "Cloud Sync / Account Auth", badge = "Deferred", color = ext.textSecondary)
             }
         }
 
@@ -636,6 +961,156 @@ fun HomeDashboardScreen(
         }
     }
 
+    // Current Class Details Bottom Sheet
+    selectedPeriodForSheet?.let { period ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val matchedFaculty = remember(state.faculty, period.facultyName) {
+            state.faculty.firstOrNull {
+                period.facultyName.isNotBlank() && it.name.equals(period.facultyName.trim(), ignoreCase = true)
+            }
+        }
+        val activeNow = period.isActiveNow(nowTime)
+        ModalBottomSheet(
+            onDismissRequest = { selectedPeriodForSheet = null },
+            sheetState = sheetState,
+            containerColor = ext.glassSurfaceElevated
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StatusPill(
+                        text = if (activeNow) "${period.label} • In Progress" else period.label,
+                        color = if (activeNow) StatusPresent else ext.accent,
+                        leadingDot = activeNow
+                    )
+                    Text(
+                        text = "${period.startTimeFormatted} – ${period.endTimeFormatted}",
+                        style = MonoNumericStyle.copy(fontSize = 12.sp),
+                        color = ext.textSecondary
+                    )
+                }
+                Text(period.subject, style = MaterialTheme.typography.headlineMedium, color = ext.textPrimary)
+                Text(
+                    buildString {
+                        if (period.code.isNotBlank()) append("${period.code} • ")
+                        append(period.facultyName.ifBlank { "Faculty unassigned" })
+                        if (period.room.isNotBlank()) append(" • ${period.room}")
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ext.textSecondary
+                )
+                if (activeNow) {
+                    ProgressBarTrack(progress = period.progress(nowTime), color = StatusPresent)
+                    Text("${period.remainingMinutes(nowTime)} minutes remaining", style = MaterialTheme.typography.labelSmall, color = StatusPresent)
+                }
+
+                val phone = matchedFaculty?.phone?.trim().orEmpty()
+                if (phone.isNotBlank()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
+                                runCatching { context.startActivity(intent) }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Call")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val digits = phone.filter { it.isDigit() }
+                                val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits"))
+                                val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$phone"))
+                                runCatching { context.startActivity(waIntent) }
+                                    .onFailure { runCatching { context.startActivity(smsIntent) } }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Rounded.Sms, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Message")
+                        }
+                    }
+                } else if (period.facultyName.isNotBlank()) {
+                    Text(
+                        "Add a phone number for ${period.facultyName} in Faculty Directory to enable quick Call/Message actions.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ext.textSecondary
+                    )
+                }
+
+                PrimaryPillButton(
+                    text = "Mark Period Attendance",
+                    icon = Icons.Rounded.HowToReg,
+                    onClick = {
+                        selectedPeriodForSheet = null
+                        onMarkPeriod(period.id)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("sheet_mark_period_button")
+                )
+            }
+        }
+    }
+
+    // Local-Only Storage & Connectivity Status Dialog
+    if (showStorageStatus) {
+        val lastBackup = formatBackupTimestamp(state.preferences.lastBackupAtMs)
+        AlertDialog(
+            onDismissRequest = { showStorageStatus = false },
+            icon = { Icon(Icons.Rounded.Storage, contentDescription = null, tint = StatusPresent) },
+            title = { Text("Storage & Connectivity") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Rounded.CloudOff, contentDescription = null, tint = StatusLeave, modifier = Modifier.size(16.dp))
+                        Text("Local-Only Mode (No Cloud Sync)", style = MaterialTheme.typography.titleSmall)
+                    }
+                    Text(
+                        "All records are stored locally in app-private storage (attendx_nova_v2.xml). No backend server or cloud account is connected in this release.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    HorizontalDivider()
+                    Text("• Students: ${state.students.size}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Faculty: ${state.faculty.size}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Timetable slots: ${state.periods.size}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Holidays: ${state.holidays.size}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Attendance sessions: ${state.sessions.size}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Last JSON backup: $lastBackup", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showStorageStatus = false }) { Text("Close") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showStorageStatus = false
+                        onNavigateTab(AppDestination.SETTINGS)
+                    }
+                ) { Text("Backups") }
+            }
+        )
+    }
+
     if (showEditProfile) {
         EditProfileDialog(
             profile = state.profile,
@@ -672,6 +1147,40 @@ fun HomeDashboardScreen(
                 TextButton(onClick = { showNotifications = false }) { Text("Close") }
             }
         )
+    }
+}
+
+private fun formatBackupTimestamp(timestampMs: Long): String {
+    if (timestampMs <= 0L) return "Never"
+    val date = Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault()).toLocalDate()
+    return date.format(DateTimeFormatter.ofPattern("MMM dd, yyyy"))
+}
+
+@Composable
+private fun SecurityCheckRow(label: String, badge: String, color: Color) {
+    val ext = LocalAttendXColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(
+                if (badge == "Deferred") Icons.Rounded.Lock else Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(15.dp)
+            )
+            Text(label, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(badge, style = MaterialTheme.typography.labelSmall, color = color)
     }
 }
 

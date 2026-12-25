@@ -174,7 +174,9 @@ data class AppPreferences(
     val hapticsEnabled: Boolean = true,
     val voiceAlertsEnabled: Boolean = false,
     val lowAttendanceThreshold: Int = 75,
-    val onboardingCompleted: Boolean = false
+    val onboardingCompleted: Boolean = false,
+    val termsAccepted: Boolean = false,
+    val lastBackupAtMs: Long = 0L
 )
 
 data class ActivityEntry(

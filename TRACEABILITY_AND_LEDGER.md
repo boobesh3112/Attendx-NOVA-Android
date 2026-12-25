@@ -1,46 +1,43 @@
-# AttendX Nova — Traceability Matrix & Progress Ledger
+# AttendX Nova — Traceability Matrix & Verification Ledger
 
-> **Honest Repository Audit Note:**
-> - `Source_code/Attendx_nova/` (the original React/TypeScript web source referenced in the requirements documents) was **not present** in this imported workspace. Only `Icons/`, `Stitch Designs/`, `Android/` (early starter, migrated to root and removed after Turn 1 build verification), `debug.keystore`, `PRD_AttendX_Nova_Android.txt`, `TRD_AttendX_Nova_Android.txt`, and `IMPLEMENTATION_PLAN_AttendX_Nova_Android.txt` were supplied.
-> - All screens and workflows below were built natively in Kotlin and Jetpack Compose using the Stitch visual references, PRD/TRD/Implementation Plan, and preserved prototype data model (`attendx_native` migration).
-> - **Runtime Environment Limit:** No Android Emulator or ADB is available in this build environment. Compilation and JVM unit tests are verified locally; visual pixel parity and real-device interactions (intents, haptics, share sheet, PDF viewer, talkback) require testing on a physical device or emulator.
+> **Honest Repository & Environment Audit:**
+> - `Source_code/Attendx_nova/` (the original React/TypeScript web source referenced in the requirements docs) is **not present** in this imported workspace. Only `Icons/`, `Stitch Designs/`, stale `Android/` build outputs, `debug.keystore`, `PRD_AttendX_Nova_Android.txt`, `TRD_AttendX_Nova_Android.txt`, and `IMPLEMENTATION_PLAN_AttendX_Nova_Android.txt` were supplied.
+> - **Navigation Discrepancy:** The older web specification described 6 tabs; the approved Stitch mobile reference (`Stitch Designs/home_dashboard/screen.png`) uses **5 bottom tabs** (`Home`, `Mark`, `Schedule`, `Reports`, `Settings`). The Android app follows the 5-tab Stitch dock and keeps it mounted during `AnimatedContent` route transitions.
+> - **Release Signing Constraint:** `app/build.gradle.kts` keeps `release` assigned to `signingConfigs.getByName("debugConfig")` because platform rules in this AI Studio environment prohibit modifying `signingConfigs` or `signingConfig` assignments. Configure external release signing (outside Git) before publishing any release APK/AAB.
+> - **Runtime Environment Limit:** **No Android Emulator or ADB is available in this execution environment.** Therefore, zero emulator runs or screenshots are claimed. Verification consists of Gradle compilation (`compile_applet`) and local JVM unit tests (`./gradlew :app:testDebugUnitTest`).
 
 ---
 
 ## Traceability Matrix
 
-| Feature / Screen | Web Source Reference | Stitch Design Reference | Android Implementation | Status | Tests | Open Decisions |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Launch Intro & Splash | Missing from workspace | `Stitch Designs/launch_splash/` | `ui/screens/LaunchAndOnboarding.kt` | Done (unverified on device) | Build verified | — |
-| Onboarding Wizard | Missing from workspace | `Stitch Designs/onboarding/` | `ui/screens/LaunchAndOnboarding.kt` | Done (unverified on device) | Build verified | Confirm optional sample class prompt copy |
-| Home Dashboard (+ Day Progress, Daily Quote, Smart Insights) | Missing from workspace | `Stitch Designs/home_dashboard/` | `ui/screens/HomeDashboardScreen.kt` | Done | Build verified | Real-time widget parity vs web app unconfirmed |
-| Mark Attendance (Date + Period Selector, Bulk Mark, Lock/Unlock, Sort, Quick Export) | Missing from workspace | `Stitch Designs/mark_attendance/` | `ui/screens/MarkAttendanceScreen.kt` | Done | Unit tested via `AttendanceAnalytics` | Confirm official formula (daily vs period weighting) |
-| Students Directory (Search, Filter, Sort, Add/Edit/Delete) | Missing from workspace | `Stitch Designs/students_directory/` | `ui/screens/StudentsScreen.kt` | Done | Unit tested (`Student`, stats) | — |
-| Student Profile Modal Sheet (`Details` \| `QR Code` \| `Barcode`, intents) | Missing from workspace | `Stitch Designs/student_profile/` | `ui/screens/StudentProfileSheet.kt`, `ui/components/CodeVisuals.kt` | Done | Build verified | QR/Barcode are deterministic visual Canvas patterns (confirm if scannable ZXing standard is required) |
-| Timetable / Schedule | Missing from workspace | `Stitch Designs/timetable/` | `ui/screens/TimetableScreen.kt` | Done | Unit tested (`Period` timing/progress) | — |
-| Faculty Directory | Missing from workspace | `Stitch Designs/faculty_directory/` | `ui/screens/FacultyScreen.kt` | Done | Build verified | — |
-| Attendance Calendar | Missing from workspace | `Stitch Designs/calendar/` | `ui/screens/CalendarAndHolidaysScreen.kt` | Done | Build verified | — |
-| Holiday Calendar (TN 2026 refs + Custom + Undo Delete) | Missing from workspace | `Stitch Designs/holiday_calendar/` | `ui/screens/CalendarAndHolidaysScreen.kt`, `data/AttendXDefaults.kt` | Done | Build verified | — |
-| Analytics & Reports (KPIs, Trend, Weekday Bars, Radar, Faculty Dist., Monthly Heatmap) | Missing from workspace | `Stitch Designs/analytics_reports/` | `ui/screens/ReportsAnalyticsScreen.kt`, `ui/components/Charts.kt` | Done | Unit tested (`AttendanceAnalytics`) | Confirm OD/Leave/Other weighting rules |
-| Export Center (PDF, CSV, Markdown, JSON, TXT + FileProvider Share) | Missing from workspace | `Stitch Designs/export_center/` | `ui/screens/ExportCenterScreen.kt`, `data/ReportExporter.kt` | Done | Unit tested (CSV injection, JSON/MD/TXT totals) | XLSX & PNG exports deferred |
-| Settings (Theme, 6 Accents, Animation Levels, Threshold, Alerts, Backup/Restore, Reset) | Missing from workspace | `Stitch Designs/profile_settings/` | `ui/screens/SettingsScreen.kt` | Done | Build verified | Voice alert TTS playback & chime audio deferred |
-| Privacy Policy & Terms & Conditions | Missing from workspace | `Stitch Designs/legal_privacy_policy/`, `legal_terms_conditions/` | `ui/screens/LegalScreens.kt` | Done | Build verified | Legal review before store release |
-| Motion System (`High 320/200ms`, `Balanced 220/160ms`, `Off 0ms` + OS reduced-motion) | Missing from workspace | `attendx_nova_design_system.md` | `MainActivity.kt`, `ui/theme/Theme.kt` | Done | Build verified | Device frame-rate check pending |
-| Local Persistence & Prototype Migration (`attendx_native` -> `attendx_nova_v2`) | Missing from workspace | — | `data/AttendXRepository.kt` | Done (`SharedPreferences` JSON) | Migration logic reviewed | Room + KSP migration pending toolchain alignment |
-| Cloud Sync / Auth (Firestore vs Supabase) | Missing from workspace | — | Not implemented | Deferred / Blocked | N/A | Authoritative backend & auth provider decision required |
-| App Lock (Biometric / PIN / Pattern) | Missing from workspace | — | Not implemented | Deferred | N/A | Requires `BiometricPrompt` + Keystore decision |
-| AI / Live2D Companion | Missing from workspace | — | Not implemented | Deferred | N/A | Provider & privacy approval required |
+Status vocabulary: `implemented` | `partial` | `missing` | `deferred` | `unverified`
+
+| Original Web / PRD Feature | Stitch Design Reference | Current Android Implementation | Status | Evidence & Source Files | Required Tests / Device Checks |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Launch Intro & Splash | `Stitch Designs/launch_splash/` | Animated emblem splash (skippable, honors `AnimationMode.OFF`) | `unverified` | `ui/screens/LaunchAndOnboarding.kt` | Build passed; visual & reduced-motion check on emulator |
+| 7-Stage Onboarding Wizard | `setup_wizard_step_1_welcome` .. `step_7_done` | 7-stage numbered stepper: Welcome (Terms/Privacy checkboxes + inline legal modal sheets + opt-in sample class), Academic, Security (honestly local-only), Timetable (`08:40–16:40` 8-period Mon–Sat template or skip), Preferences (theme strip, accents, motion, sound/haptics, threshold), Review (Edit jump links), Done (animated ring + replay) | `implemented` (UI `unverified` on device) | `ui/screens/LaunchAndOnboarding.kt`, `data/AttendXDefaults.kt`, `viewmodel/AttendXViewModel.kt` | `defaultEightPeriodTimetable_spans0840To1640WithoutOverlaps`; emulator walk-through of all 7 steps & `BackHandler` |
+| Navigation Shell (6-tab web vs 5-tab mobile) | `Stitch Designs/home_dashboard/screen.png` | 5-tab bottom dock (`Home`, `Mark`, `Schedule`, `Reports`, `Settings`) kept mounted during route transitions + secondary routes + `BackHandler` | `partial` (5-tab mobile parity; 6-tab web difference documented) | `MainActivity.kt`, `ui/components/GlassComponents.kt` | Emulator tab switching, back stack, rotation & TalkBack |
+| Home Dashboard Widgets | `home_dashboard/`, `dashboard_current_class_details/`, `dashboard_network_status/` | Greeting, live ticking clock card, clickable Local-Only storage & connectivity dialog, Current Class Details bottom sheet (faculty Call/Message intents + Mark Period CTA), Today's Schedule card, 2x2 KPIs + 30-day progress bar, Weekly vs Monthly split cards, Monthly Timeline card, honest Local Security Readiness card, donut chart, streak, insights, quick actions, alerts, activity | `implemented` (UI `unverified` on device) | `ui/screens/HomeDashboardScreen.kt` | Emulator live clock tick, bottom sheet actions, Call/SMS intents, empty vs populated states |
+| Mark Attendance | `Stitch Designs/mark_attendance/` | Date & period selector, draft/save/lock/unlock, 5 statuses (`P`, `A`, `OD`, `L`, `O`), bulk mark + overwrite confirm, search/sort/filter, quick export | `implemented` (UI `unverified` on device) | `ui/screens/MarkAttendanceScreen.kt`, `viewmodel/AttendXViewModel.kt` | Unit tested analytics formulas; emulator draft/lock/unlock & process death |
+| Students Directory & Profile Sheet | `students_directory/`, `student_profile/` | Search, filter, sort chip, add/edit validation, duplicate roll check, favorite, delete confirm, profile sheet (`Details \| QR Code \| Barcode`), Call/Email intents | `partial` (QR/Barcode are deterministic visual Canvas patterns, not ZXing-scannable) | `ui/screens/StudentsScreen.kt`, `ui/screens/StudentProfileSheet.kt`, `ui/components/CodeVisuals.kt` | Emulator CRUD & intents; confirm if scannable QR/Barcode standard needed |
+| Timetable / Schedule | `Stitch Designs/timetable/` | Mon–Sat selector, active-period highlight, breaks, overlap validation, 8-period onboarding template | `implemented` | `ui/screens/TimetableScreen.kt`, `data/AttendXDefaults.kt` | Unit tested `Period` timing & 8-period template non-overlap |
+| Faculty Directory | `Stitch Designs/faculty_directory/` | Add/edit/delete, favorites, status filter, subjects, Call/Email intents | `implemented` (UI `unverified` on device) | `ui/screens/FacultyScreen.kt` | Emulator CRUD & intents |
+| Attendance Calendar | `Stitch Designs/calendar/` | Monthly color-coded grid, day detail, jump to Mark Attendance | `implemented` (UI `unverified` on device) | `ui/screens/CalendarAndHolidaysScreen.kt` | Emulator month navigation & jump |
+| Holiday Calendar | `Stitch Designs/holiday_calendar/` | 2026 TN reference holidays + add/edit/delete + Undo snackbar | `implemented` (UI `unverified` on device) | `ui/screens/CalendarAndHolidaysScreen.kt`, `data/AttendXDefaults.kt` | Emulator add/edit/delete + Undo |
+| Analytics & Reports | `Stitch Designs/analytics_reports/` | Time-filtered KPIs, trend line, weekday bars, radar chart, faculty distribution, monthly heatmap, top performers, low-attendance alerts | `implemented` | `ui/screens/ReportsAnalyticsScreen.kt`, `ui/components/Charts.kt`, `data/AttendanceAnalytics.kt` | Unit tested formulas; confirm official OD/Leave/Other weighting |
+| Export Center (PDF, CSV, MD, JSON, TXT) | `Stitch Designs/export_center/` | Live preview, clipboard copy, `FileProvider` share sheet (`cache/exports/`), CSV formula neutralization | `implemented` (XLSX/PNG `deferred`) | `ui/screens/ExportCenterScreen.kt`, `data/ReportExporter.kt`, `res/xml/file_paths.xml` | Unit tested CSV injection (`=`, `+`, `-`, `@`, `\t`, `\r`), empty ranges, Unicode, deterministic `today`, 200x60 dataset; PDF visual check on device |
+| Local Persistence, Backup & Migration | — | `SharedPreferences("attendx_nova_v2")` + `BackupCodec` (strict validation, >5 MB cap, ID/session dedup, atomic `.commit()` restore, idempotent `attendx_native` migration) + scoped Auto Backup XML (`backup_rules.xml`, `data_extraction_rules.xml`) | `implemented` | `data/AttendXRepository.kt`, `data/BackupCodec.kt`, `res/xml/backup_rules.xml`, `res/xml/data_extraction_rules.xml` | Unit tested in `BackupCodecAndExportTest` (round-trip, rejection cases, dedup, migration idempotency) |
+| Settings, Legal & Motion System | `profile_settings/`, `legal_privacy_policy/`, `legal_terms_conditions/` | Dark/Light/AMOLED themes, 6 accents, High/Balanced/Off animation + OS reduced motion, threshold slider, backup/restore preview, end-semester reset, Privacy & Terms screens | `implemented` (TTS/chime audio `deferred`) | `ui/screens/SettingsScreen.kt`, `ui/screens/LegalScreens.kt`, `MainActivity.kt` | Emulator theme/motion/backup/restore/cancel/malformed JSON checks |
+| Cloud Sync / Auth | PRD OPEN | Not implemented (no backend connected) | `deferred` | — | Confirm backend provider before implementing |
+| App Lock (PIN / Pattern / Biometric) | PRD OPEN | Not implemented (explicitly labeled Deferred in UI) | `deferred` | — | Confirm Keystore + BiometricPrompt policy |
+| XLSX & PNG Chart Exports | PRD OPEN | Not implemented | `deferred` | — | Confirm if required after PDF/CSV/MD/JSON/TXT |
+| AI / Live2D Companion | PRD OPEN | Not implemented (explicitly labeled Deferred in onboarding) | `deferred` | — | Confirm privacy & provider policy |
 
 ---
 
-## Architecture & Honest Constraints
-
-1. **Persistence Choice:** Because the imported Gradle template pins AGP `9.1.1` and Kotlin Compose `2.4.21` without KSP/Room configured, local storage currently uses atomic `SharedPreferences("attendx_nova_v2")` JSON serialization behind `AttendXRepository`, with idempotent non-destructive migration from `attendx_native`. All backup/restore payloads are validated before preview and apply. Migrating `AttendXRepository` to Room or a confirmed cloud backend later will not require rewriting UI screens.
-2. **Security & Hygiene:** `.gitignore` added for build caches, APKs/AABs, keystores, `.env`, and backups. CSV exports neutralize spreadsheet formula injection (`=`, `+`, `-`, `@`, tab, CR). No hardcoded API keys or fake cloud/auth endpoints exist in the codebase.
-3. **Icons & Fonts:** Adaptive launcher icons use the supplied `Icons/Dark/android/res/mipmap-*` assets plus circular `ic_launcher_round`. Typography uses locally bundled `Plus Jakarta Sans`, `Instrument Sans`, and `Source Code Pro` (`res/font/*.ttf`).
-4. **Open Product Decisions Needed Before Next Milestone:**
-   - **Backend Authority:** Should production sync target **Firebase Firestore**, **Supabase**, or remain **local-only**?
-   - **Attendance Formula:** Confirm whether `On Duty` counts as present and whether `Leave` / `Other` stay in the denominator, and whether semester percentages should weight daily sessions or period-level sessions.
-   - **Code Visuals:** Confirm whether `QR Code` / `Barcode` tabs in Student Profile must be machine-scannable (e.g., ZXing) or remain deterministic visual ID badges.
-   - **Security Lock:** Confirm whether Biometric + PIN/Pattern lock should be implemented next.
-   - **Extra Formats:** Confirm if XLSX or PNG chart image exports are needed.
+## Attendance Formula Semantics (Documented for User Confirmation)
+- **Counted as attended (`attended`):** `PRESENT (P)` + `ON_DUTY (OD)`.
+- **Included in denominator (`totalMarked`):** `PRESENT (P)`, `ON_DUTY (OD)`, `ABSENT (A)`, `LEAVE (L)`, `OTHER (O)`.
+- **Excluded from denominator:** `UNMARKED (—)` and empty sessions (`markedCount == 0`).
+- **Percentage:** `attended / totalMarked * 100f` (returns `null` / `"No Data"` / `"—"` when `totalMarked == 0`).
+- **Daily aggregation:** `computeDaySeries` sums entries across all non-empty sessions sharing the same `dateIso`. Please confirm if official college submissions should weight period-level sessions differently or exclude `LEAVE`/`OTHER` from the denominator.

@@ -105,6 +105,7 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
             state.showOnboarding -> {
                 OnboardingWizardScreen(
                     initialProfile = state.profile,
+                    initialPreferences = state.preferences,
                     onComplete = viewModel::completeOnboarding,
                     onSkip = viewModel::skipOnboarding
                 )
@@ -264,6 +265,10 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             onOpenSecondary = viewModel::openSecondary,
                                             onUpdateProfile = viewModel::updateProfile,
                                             onLoadSampleClass = viewModel::loadSampleClass,
+                                            onMarkPeriod = { periodId ->
+                                                viewModel.selectAttendancePeriod(periodId)
+                                                viewModel.selectTab(AppDestination.MARK)
+                                            },
                                             contentPadding = screenPadding
                                         )
 

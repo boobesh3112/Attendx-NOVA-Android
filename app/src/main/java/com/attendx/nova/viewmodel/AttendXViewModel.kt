@@ -106,22 +106,36 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         _state.update { it.copy(showSplash = false) }
     }
 
-    fun completeOnboarding(profile: ClassProfile, loadSample: Boolean) {
+    fun completeOnboarding(
+        profile: ClassProfile,
+        preferences: AppPreferences,
+        useDefaultTimetable: Boolean,
+        loadSample: Boolean
+    ) {
         if (loadSample) {
+            val prefsToSave = preferences.copy(onboardingCompleted = true, termsAccepted = true)
+            repo.savePreferences(prefsToSave)
+            _state.update { it.copy(preferences = prefsToSave) }
             loadSampleClass()
         } else {
             repo.saveProfile(profile)
-            val newPrefs = _state.value.preferences.copy(onboardingCompleted = true)
+            val newPrefs = preferences.copy(onboardingCompleted = true, termsAccepted = true)
             repo.savePreferences(newPrefs)
+            val newPeriods = if (useDefaultTimetable && _state.value.periods.isEmpty()) {
+                AttendXDefaults.defaultEightPeriodTimetable().also { repo.savePeriods(it) }
+            } else {
+                _state.value.periods
+            }
             _state.update {
                 it.copy(
                     showOnboarding = false,
                     profile = profile,
                     preferences = newPrefs,
+                    periods = newPeriods,
                     snackbarMessage = "Workspace ready for ${profile.classLabel}"
                 )
             }
-            recordActivity("Completed setup", profile.classLabel)
+            recordActivity("Completed setup", "${profile.classLabel}${if (useDefaultTimetable) " • 8-period template" else ""}")
         }
     }
 
@@ -524,7 +538,14 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             val dir = java.io.File(ctx.cacheDir, "exports").apply { mkdirs() }
             val file = java.io.File(dir, "attendx_backup_${LocalDate.now()}.json")
             file.writeText(json, Charsets.UTF_8)
-            ReportExporter.shareFile(ctx, file, "application/json", "AttendX Nova Backup")
+            val nowMs = System.currentTimeMillis()
+            val updatedPrefs = _state.value.preferences.copy(lastBackupAtMs = nowMs)
+            repo.savePreferences(updatedPrefs)
+            _state.update { it.copy(preferences = updatedPrefs) }
+            val shared = ReportExporter.shareFile(ctx, file, "application/json", "AttendX Nova Backup")
+            if (!shared) {
+                _state.update { it.copy(snackbarMessage = "Backup saved locally (${file.name}), no share app found") }
+            }
             recordActivity("Created backup", "${_state.value.students.size} students • ${_state.value.sessions.size} sessions")
         } catch (e: Exception) {
             _state.update { it.copy(snackbarMessage = "Backup failed: ${e.message}") }
@@ -548,14 +569,18 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
 
     fun applyPendingRestore() {
         val data = _state.value.pendingRestoreData ?: return
-        repo.saveProfile(data.profile)
-        repo.saveStudents(data.students)
-        repo.saveFaculty(data.faculty)
-        repo.savePeriods(data.periods)
-        repo.saveHolidays(data.holidays)
-        repo.saveSessions(data.sessions)
+        val committed = repo.saveAllForRestore(data)
+        if (!committed) {
+            _state.update {
+                it.copy(
+                    pendingRestoreData = null,
+                    snackbarMessage = "Restore failed while writing local storage. Current data unchanged."
+                )
+            }
+            return
+        }
         val today = LocalDate.now()
-        val todayEntries = data.sessions.firstOrNull { it.dateIso == today.toString() }?.entries ?: emptyMap()
+        val todayEntries = data.sessions.firstOrNull { it.dateIso == today.toString() && it.periodId == "daily" }?.entries ?: emptyMap()
         _state.update {
             it.copy(
                 profile = data.profile,
@@ -565,6 +590,8 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 holidays = data.holidays,
                 sessions = data.sessions,
                 pendingRestoreData = null,
+                selectedDate = today,
+                selectedPeriodId = "daily",
                 draftEntries = todayEntries,
                 hasUnsavedDraft = false,
                 snackbarMessage = "Restored ${data.students.size} students & ${data.sessions.size} sessions"

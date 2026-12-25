@@ -56,61 +56,21 @@ class AttendXRepository(context: Context) {
     private fun migrateLegacyPrototypeIfNeeded(): Int {
         if (prefs.getBoolean("legacy_migrated_v1", false)) return 0
         val legacyStudentsRaw = legacyPrefs.getString("students", null)
-        var migrated = 0
+        val legacyAttendance = legacyPrefs.all
+            .filter { (k, v) -> k.startsWith("attendance:") && v is String }
+            .map { (k, v) -> k.removePrefix("attendance:") to (v as String) }
+            .toMap()
 
-        if (!legacyStudentsRaw.isNullOrBlank()) {
-            val existing = readStudents().associateBy { it.id }.toMutableMap()
-            try {
-                val arr = JSONArray(legacyStudentsRaw)
-                for (i in 0 until arr.length()) {
-                    val obj = arr.optJSONObject(i) ?: continue
-                    val id = obj.optString("id").ifBlank { continue }
-                    if (id !in existing) {
-                        existing[id] = Student(
-                            id = id,
-                            name = obj.optString("name"),
-                            rollNumber = obj.optString("rollNumber")
-                        )
-                        migrated++
-                    }
-                }
-                saveStudents(existing.values.toList())
-            } catch (_: Exception) {
-                // Keep original untouched on malformed legacy JSON
-            }
-        }
-
-        val existingSessions = readSessions().associateBy { it.sessionKey }.toMutableMap()
-        legacyPrefs.all.forEach { (key, value) ->
-            if (key.startsWith("attendance:") && value is String) {
-                val dateIso = key.removePrefix("attendance:")
-                val sessionKey = "$dateIso|daily"
-                if (sessionKey !in existingSessions) {
-                    try {
-                        val obj = JSONObject(value)
-                        val entries = mutableMapOf<String, AttendanceStatus>()
-                        obj.keys().forEach { studentId ->
-                            entries[studentId] = AttendanceStatus.fromLegacy(obj.optString(studentId))
-                        }
-                        if (entries.isNotEmpty()) {
-                            existingSessions[sessionKey] = AttendanceSession(
-                                dateIso = dateIso,
-                                periodId = "daily",
-                                entries = entries,
-                                isLocked = false,
-                                savedAt = System.currentTimeMillis()
-                            )
-                            migrated++
-                        }
-                    } catch (_: Exception) {
-                        // Skip malformed day entry safely
-                    }
-                }
-            }
-        }
-        saveSessions(existingSessions.values.toList())
+        val result = BackupCodec.mergeLegacyPrototypeData(
+            existingStudents = readStudents(),
+            existingSessions = readSessions(),
+            legacyStudentsRaw = legacyStudentsRaw,
+            legacyAttendanceByDate = legacyAttendance
+        )
+        if (result.migratedStudents > 0) saveStudents(result.students)
+        if (result.migratedSessions > 0) saveSessions(result.sessions)
         prefs.edit().putBoolean("legacy_migrated_v1", true).apply()
-        return migrated
+        return result.migratedStudents + result.migratedSessions
     }
 
     fun saveProfile(profile: ClassProfile) {
@@ -161,6 +121,8 @@ class AttendXRepository(context: Context) {
             .put("voiceAlertsEnabled", p.voiceAlertsEnabled)
             .put("lowAttendanceThreshold", p.lowAttendanceThreshold)
             .put("onboardingCompleted", p.onboardingCompleted)
+            .put("termsAccepted", p.termsAccepted)
+            .put("lastBackupAtMs", p.lastBackupAtMs)
         prefs.edit().putString("preferences", obj.toString()).apply()
     }
 
@@ -176,7 +138,9 @@ class AttendXRepository(context: Context) {
                 hapticsEnabled = o.optBoolean("hapticsEnabled", true),
                 voiceAlertsEnabled = o.optBoolean("voiceAlertsEnabled", false),
                 lowAttendanceThreshold = o.optInt("lowAttendanceThreshold", 75),
-                onboardingCompleted = o.optBoolean("onboardingCompleted", false)
+                onboardingCompleted = o.optBoolean("onboardingCompleted", false),
+                termsAccepted = o.optBoolean("termsAccepted", false),
+                lastBackupAtMs = o.optLong("lastBackupAtMs", 0L)
             )
         } catch (_: Exception) {
             AppPreferences()
@@ -460,202 +424,89 @@ class AttendXRepository(context: Context) {
     }
 
     /** Creates a portable JSON backup (no secrets, passwords, or device tokens included). */
-    fun buildBackupJson(data: PersistedData): String {
-        val root = JSONObject()
-            .put("schemaVersion", 2)
-            .put("app", "AttendX Nova")
-            .put("exportedAt", System.currentTimeMillis())
-        root.put("profile", JSONObject().apply {
-            put("repName", data.profile.repName)
-            put("repEmail", data.profile.repEmail)
-            put("repRoll", data.profile.repRoll)
-            put("institution", data.profile.institution)
-            put("department", data.profile.department)
-            put("branch", data.profile.branch)
-            put("semester", data.profile.semester)
-            put("year", data.profile.year)
-            put("section", data.profile.section)
-            put("tutorName", data.profile.tutorName)
-            put("phone", data.profile.phone)
-        })
-        root.put("studentsCount", data.students.size)
-        root.put("sessionsCount", data.sessions.size)
-        root.put("students", JSONArray().apply {
-            data.students.forEach { s ->
-                put(JSONObject().apply {
-                    put("id", s.id); put("name", s.name); put("rollNumber", s.rollNumber)
-                    put("registerNumber", s.registerNumber); put("phone", s.phone)
-                    put("email", s.email); put("gender", s.gender)
-                    put("accommodation", s.accommodation); put("semester", s.semester)
-                    put("isFavorite", s.isFavorite); put("createdAt", s.createdAt)
-                })
-            }
-        })
-        root.put("faculty", JSONArray().apply {
-            data.faculty.forEach { f ->
-                put(JSONObject().apply {
-                    put("id", f.id); put("name", f.name); put("title", f.title)
-                    put("department", f.department); put("staffCode", f.staffCode)
-                    put("phone", f.phone); put("email", f.email)
-                    put("subjects", JSONArray().apply { f.subjects.forEach { put(it) } })
-                    put("isActive", f.isActive); put("isFavorite", f.isFavorite)
-                })
-            }
-        })
-        root.put("periods", JSONArray().apply {
-            data.periods.forEach { p ->
-                put(JSONObject().apply {
-                    put("id", p.id); put("dayOfWeek", p.dayOfWeek); put("label", p.label)
-                    put("subject", p.subject); put("code", p.code); put("facultyName", p.facultyName)
-                    put("room", p.room); put("startMinutes", p.startMinutes)
-                    put("endMinutes", p.endMinutes); put("isBreak", p.isBreak)
-                })
-            }
-        })
-        root.put("holidays", JSONArray().apply {
-            data.holidays.forEach { h ->
-                put(JSONObject().apply {
-                    put("id", h.id); put("dateIso", h.dateIso); put("name", h.name)
-                    put("type", h.type.name); put("description", h.description); put("isCustom", h.isCustom)
-                })
-            }
-        })
-        root.put("sessions", JSONArray().apply {
-            data.sessions.forEach { s ->
-                put(JSONObject().apply {
-                    put("dateIso", s.dateIso); put("periodId", s.periodId)
-                    put("isLocked", s.isLocked); put("savedAt", s.savedAt)
-                    put("entries", JSONObject().apply {
-                        s.entries.forEach { (k, v) -> if (v != AttendanceStatus.UNMARKED) put(k, v.name) }
-                    })
-                })
-            }
-        })
-        return root.toString(2)
-    }
+    fun buildBackupJson(data: PersistedData): String = BackupCodec.buildBackupJson(data)
 
     /** Validates and parses a JSON backup before applying atomically. */
-    fun parseBackupJson(raw: String): Result<PersistedData> = runCatching {
-        require(raw.length <= 5_000_000) { "Backup file exceeds 5 MB safety limit." }
-        val root = JSONObject(raw)
-        val pObj = root.optJSONObject("profile")
-        val profile = if (pObj != null) {
-            ClassProfile(
-                repName = pObj.optString("repName", "Class Representative"),
-                repEmail = pObj.optString("repEmail"),
-                repRoll = pObj.optString("repRoll"),
-                institution = pObj.optString("institution"),
-                department = pObj.optString("department"),
-                branch = pObj.optString("branch"),
-                semester = pObj.optString("semester", "Semester 1"),
-                year = pObj.optString("year", "1st Year"),
-                section = pObj.optString("section", "Section A"),
-                tutorName = pObj.optString("tutorName"),
-                phone = pObj.optString("phone")
-            )
-        } else readProfile()
+    fun parseBackupJson(raw: String): Result<PersistedData> = BackupCodec.parseBackupJson(
+        raw = raw,
+        fallbackProfile = readProfile(),
+        fallbackPreferences = readPreferences(),
+        fallbackActivities = readActivities()
+    )
 
-        val studentsArr = root.optJSONArray("students") ?: JSONArray()
-        val students = (0 until studentsArr.length()).mapNotNull { i ->
-            val o = studentsArr.optJSONObject(i) ?: return@mapNotNull null
-            val name = o.optString("name").trim()
-            val roll = o.optString("rollNumber").trim()
-            if (name.isBlank()) return@mapNotNull null
-            Student(
-                id = o.optString("id").ifBlank { "stu_$i" },
-                name = name,
-                rollNumber = roll,
-                registerNumber = o.optString("registerNumber"),
-                phone = o.optString("phone"),
-                email = o.optString("email"),
-                gender = o.optString("gender", "Unspecified"),
-                accommodation = o.optString("accommodation", "Day Scholar"),
-                semester = o.optString("semester"),
-                isFavorite = o.optBoolean("isFavorite", false),
-                createdAt = o.optLong("createdAt", System.currentTimeMillis())
-            )
+    /** Atomically commits all restored entities in a single SharedPreferences transaction. */
+    fun saveAllForRestore(data: PersistedData): Boolean {
+        val profileJson = JSONObject()
+            .put("repName", data.profile.repName)
+            .put("repEmail", data.profile.repEmail)
+            .put("repRoll", data.profile.repRoll)
+            .put("institution", data.profile.institution)
+            .put("department", data.profile.department)
+            .put("branch", data.profile.branch)
+            .put("semester", data.profile.semester)
+            .put("year", data.profile.year)
+            .put("section", data.profile.section)
+            .put("tutorName", data.profile.tutorName)
+            .put("phone", data.profile.phone)
+            .toString()
+
+        val studentsArr = JSONArray().apply {
+            data.students.forEach { s ->
+                put(JSONObject()
+                    .put("id", s.id).put("name", s.name).put("rollNumber", s.rollNumber)
+                    .put("registerNumber", s.registerNumber).put("phone", s.phone)
+                    .put("email", s.email).put("gender", s.gender)
+                    .put("accommodation", s.accommodation).put("semester", s.semester)
+                    .put("isFavorite", s.isFavorite).put("createdAt", s.createdAt))
+            }
         }
-
-        val facultyArr = root.optJSONArray("faculty") ?: JSONArray()
-        val faculty = (0 until facultyArr.length()).mapNotNull { i ->
-            val o = facultyArr.optJSONObject(i) ?: return@mapNotNull null
-            val name = o.optString("name").trim()
-            if (name.isBlank()) return@mapNotNull null
-            val subArr = o.optJSONArray("subjects") ?: JSONArray()
-            Faculty(
-                id = o.optString("id").ifBlank { "fac_$i" },
-                name = name,
-                title = o.optString("title", "Assistant Professor"),
-                department = o.optString("department"),
-                staffCode = o.optString("staffCode"),
-                phone = o.optString("phone"),
-                email = o.optString("email"),
-                subjects = (0 until subArr.length()).mapNotNull { subArr.optString(it).takeIf(String::isNotBlank) },
-                isActive = o.optBoolean("isActive", true),
-                isFavorite = o.optBoolean("isFavorite", false)
-            )
+        val facultyArr = JSONArray().apply {
+            data.faculty.forEach { f ->
+                put(JSONObject()
+                    .put("id", f.id).put("name", f.name).put("title", f.title)
+                    .put("department", f.department).put("staffCode", f.staffCode)
+                    .put("phone", f.phone).put("email", f.email)
+                    .put("subjects", JSONArray().apply { f.subjects.forEach { put(it) } })
+                    .put("isActive", f.isActive).put("isFavorite", f.isFavorite))
+            }
         }
-
-        val periodsArr = root.optJSONArray("periods") ?: JSONArray()
-        val periods = (0 until periodsArr.length()).mapNotNull { i ->
-            val o = periodsArr.optJSONObject(i) ?: return@mapNotNull null
-            Period(
-                id = o.optString("id").ifBlank { "per_$i" },
-                dayOfWeek = o.optInt("dayOfWeek", 1),
-                label = o.optString("label"),
-                subject = o.optString("subject"),
-                code = o.optString("code"),
-                facultyName = o.optString("facultyName"),
-                room = o.optString("room"),
-                startMinutes = o.optInt("startMinutes", 540),
-                endMinutes = o.optInt("endMinutes", 590),
-                isBreak = o.optBoolean("isBreak", false)
-            )
+        val periodsArr = JSONArray().apply {
+            data.periods.forEach { p ->
+                put(JSONObject()
+                    .put("id", p.id).put("dayOfWeek", p.dayOfWeek).put("label", p.label)
+                    .put("subject", p.subject).put("code", p.code).put("facultyName", p.facultyName)
+                    .put("room", p.room).put("startMinutes", p.startMinutes)
+                    .put("endMinutes", p.endMinutes).put("isBreak", p.isBreak))
+            }
         }
-
-        val holidaysArr = root.optJSONArray("holidays") ?: JSONArray()
-        val holidays = if (holidaysArr.length() == 0) AttendXDefaults.referenceHolidays2026() else {
-            (0 until holidaysArr.length()).mapNotNull { i ->
-                val o = holidaysArr.optJSONObject(i) ?: return@mapNotNull null
-                val typeName = o.optString("type", HolidayType.CAMPUS.name)
-                Holiday(
-                    id = o.optString("id").ifBlank { "hol_$i" },
-                    dateIso = o.optString("dateIso"),
-                    name = o.optString("name"),
-                    type = HolidayType.entries.firstOrNull { it.name == typeName } ?: HolidayType.CAMPUS,
-                    description = o.optString("description"),
-                    isCustom = o.optBoolean("isCustom", false)
-                )
+        val holidaysArr = JSONArray().apply {
+            data.holidays.forEach { h ->
+                put(JSONObject()
+                    .put("id", h.id).put("dateIso", h.dateIso).put("name", h.name)
+                    .put("type", h.type.name).put("description", h.description).put("isCustom", h.isCustom))
+            }
+        }
+        val sessionsArr = JSONArray().apply {
+            data.sessions.forEach { s ->
+                val entriesObj = JSONObject()
+                s.entries.forEach { (stuId, status) ->
+                    if (status != AttendanceStatus.UNMARKED) entriesObj.put(stuId, status.name)
+                }
+                put(JSONObject()
+                    .put("dateIso", s.dateIso).put("periodId", s.periodId)
+                    .put("isLocked", s.isLocked).put("savedAt", s.savedAt)
+                    .put("entries", entriesObj))
             }
         }
 
-        val sessionsArr = root.optJSONArray("sessions") ?: JSONArray()
-        val sessions = (0 until sessionsArr.length()).mapNotNull { i ->
-            val o = sessionsArr.optJSONObject(i) ?: return@mapNotNull null
-            val dateIso = o.optString("dateIso")
-            if (dateIso.isBlank()) return@mapNotNull null
-            val entriesObj = o.optJSONObject("entries") ?: JSONObject()
-            val map = mutableMapOf<String, AttendanceStatus>()
-            entriesObj.keys().forEach { k -> map[k] = AttendanceStatus.fromLegacy(entriesObj.optString(k)) }
-            AttendanceSession(
-                dateIso = dateIso,
-                periodId = o.optString("periodId", "daily"),
-                entries = map,
-                isLocked = o.optBoolean("isLocked", false),
-                savedAt = o.optLong("savedAt", 0L)
-            )
-        }
-
-        PersistedData(
-            profile = profile,
-            preferences = readPreferences(),
-            students = students,
-            faculty = faculty,
-            periods = periods,
-            holidays = holidays,
-            sessions = sessions,
-            activities = readActivities()
-        )
+        return prefs.edit()
+            .putString("profile", profileJson)
+            .putString("students", studentsArr.toString())
+            .putString("faculty", facultyArr.toString())
+            .putString("periods", periodsArr.toString())
+            .putString("holidays", holidaysArr.toString())
+            .putString("sessions", sessionsArr.toString())
+            .commit()
     }
 
     fun clearAllSessionData() {

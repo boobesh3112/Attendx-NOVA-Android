@@ -44,6 +44,23 @@ object AttendXDefaults {
         val sessions: List<AttendanceSession>
     )
 
+    /** Standard 8-period college schedule (08:40–16:40 with breaks) matching Stitch Step 4 preview. */
+    fun defaultEightPeriodTimetable(): List<Period> = buildList {
+        for (day in 1..6) {
+            add(Period("tpl_${day}_1", day, "P1", "Period 1", "", "", "", 8 * 60 + 40, 9 * 60 + 30))
+            add(Period("tpl_${day}_2", day, "P2", "Period 2", "", "", "", 9 * 60 + 30, 10 * 60 + 20))
+            add(Period("tpl_${day}_b1", day, "BRK", "Morning Break", "", "", "", 10 * 60 + 20, 10 * 60 + 40, isBreak = true))
+            add(Period("tpl_${day}_3", day, "P3", "Period 3", "", "", "", 10 * 60 + 40, 11 * 60 + 30))
+            add(Period("tpl_${day}_4", day, "P4", "Period 4", "", "", "", 11 * 60 + 30, 12 * 60 + 20))
+            add(Period("tpl_${day}_b2", day, "LCH", "Lunch Break", "", "", "", 12 * 60 + 20, 13 * 60 + 10, isBreak = true))
+            add(Period("tpl_${day}_5", day, "P5", "Period 5", "", "", "", 13 * 60 + 10, 14 * 60 + 0))
+            add(Period("tpl_${day}_6", day, "P6", "Period 6", "", "", "", 14 * 60 + 0, 14 * 60 + 50))
+            add(Period("tpl_${day}_b3", day, "BRK", "Afternoon Break", "", "", "", 14 * 60 + 50, 15 * 60 + 0, isBreak = true))
+            add(Period("tpl_${day}_7", day, "P7", "Period 7", "", "", "", 15 * 60 + 0, 15 * 60 + 50))
+            add(Period("tpl_${day}_8", day, "P8", "Period 8", "", "", "", 15 * 60 + 50, 16 * 60 + 40))
+        }
+    }
+
     /** Explicit opt-in sample dataset for demo/preview exploration (never silently injected). */
     fun buildSampleClass(today: LocalDate = LocalDate.now()): SampleDataset {
         val profile = ClassProfile(

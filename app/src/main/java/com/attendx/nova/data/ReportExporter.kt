@@ -40,9 +40,10 @@ object ReportExporter {
         profile: ClassProfile,
         students: List<Student>,
         sessions: List<AttendanceSession>,
-        note: String = ""
+        note: String = "",
+        today: LocalDate = LocalDate.now()
     ): String {
-        val filtered = AttendanceAnalytics.filterSessionsByScope(sessions, scope)
+        val filtered = AttendanceAnalytics.filterSessionsByScope(sessions, scope, today)
         val daySeries = AttendanceAnalytics.computeDaySeries(filtered)
         val studentStats = AttendanceAnalytics.computeStudentStats(students, filtered)
             .sortedBy { it.student.rollNumber }
@@ -50,7 +51,7 @@ object ReportExporter {
         val totalPresent = daySeries.sumOf { it.attended }
         val totalAbsent = daySeries.sumOf { it.absent }
         val avgLabel = avg?.let { "%.1f%%".format(it) } ?: "No Data"
-        val generatedOn = LocalDate.now().format(displayDateFormatter)
+        val generatedOn = today.format(displayDateFormatter)
 
         return when (format) {
             ExportFormat.CSV -> buildString {
@@ -95,7 +96,7 @@ object ReportExporter {
             ExportFormat.JSON -> {
                 val root = JSONObject()
                     .put("app", "AttendX Nova")
-                    .put("generatedOn", LocalDate.now().toString())
+                    .put("generatedOn", today.toString())
                     .put("scope", scope.label)
                     .put("classLabel", profile.classLabel)
                     .put("daysLogged", daySeries.size)
