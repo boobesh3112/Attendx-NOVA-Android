@@ -33,6 +33,7 @@ object BackupCodec {
             .put("schemaVersion", 2)
             .put("app", "AttendX Nova")
             .put("exportedAt", exportedAtMs)
+        root.put("profilePhotoIncluded", false)
         root.put("profile", JSONObject().apply {
             put("repName", data.profile.repName)
             put("repEmail", data.profile.repEmail)
@@ -45,6 +46,12 @@ object BackupCodec {
             put("section", data.profile.section)
             put("tutorName", data.profile.tutorName)
             put("phone", data.profile.phone)
+            put("className", data.profile.className)
+            put("academicYearStart", data.profile.academicYearStart)
+            put("academicYearEnd", data.profile.academicYearEnd)
+            put("tutorPhone", data.profile.tutorPhone)
+            put("tutorEmail", data.profile.tutorEmail)
+            // Note: local profile photo image bytes are intentionally excluded from portable JSON backups.
         })
         root.put("studentsCount", data.students.size)
         root.put("sessionsCount", data.sessions.size)
@@ -75,7 +82,9 @@ object BackupCodec {
                 put(JSONObject().apply {
                     put("id", p.id); put("dayOfWeek", p.dayOfWeek); put("label", p.label)
                     put("subject", p.subject); put("code", p.code); put("facultyName", p.facultyName)
-                    put("room", p.room); put("startMinutes", p.startMinutes)
+                    put("facultyId", p.facultyId); put("room", p.room)
+                    put("colorHex", PeriodPalette.normalizeHex(p.colorHex))
+                    put("startMinutes", p.startMinutes)
                     put("endMinutes", p.endMinutes); put("isBreak", p.isBreak)
                 })
             }
@@ -134,6 +143,13 @@ object BackupCodec {
 
         val pObj = root.optJSONObject("profile")
         val profile = if (pObj != null) {
+            val rawStart = pObj.optInt("academicYearStart", 0)
+            val rawEnd = pObj.optInt("academicYearEnd", 0)
+            val (ayStart, ayEnd) = if (rawStart > 0 && rawEnd > rawStart && ProfileValidation.validateAcademicYearRange(rawStart, rawEnd) == null) {
+                rawStart to rawEnd
+            } else {
+                ProfileValidation.parseAcademicYearPair(pObj.optString("academicYear", ""))
+            }
             ClassProfile(
                 repName = pObj.optString("repName", "Class Representative").ifBlank { "Class Representative" },
                 repEmail = pObj.optString("repEmail"),
@@ -145,7 +161,14 @@ object BackupCodec {
                 year = pObj.optString("year", "1st Year"),
                 section = pObj.optString("section", "Section A"),
                 tutorName = pObj.optString("tutorName"),
-                phone = pObj.optString("phone")
+                phone = pObj.optString("phone"),
+                // Preserve existing local device avatar path since JSON backups do not carry image files.
+                photoPath = fallbackProfile.photoPath,
+                className = pObj.optString("className"),
+                academicYearStart = ayStart,
+                academicYearEnd = ayEnd,
+                tutorPhone = pObj.optString("tutorPhone"),
+                tutorEmail = pObj.optString("tutorEmail")
             )
         } else fallbackProfile
 
@@ -215,7 +238,9 @@ object BackupCodec {
                 subject = o.optString("subject").trim(),
                 code = o.optString("code"),
                 facultyName = o.optString("facultyName"),
+                facultyId = o.optString("facultyId"),
                 room = o.optString("room"),
+                colorHex = PeriodPalette.normalizeHex(o.optString("colorHex", "")),
                 startMinutes = start,
                 endMinutes = end,
                 isBreak = o.optBoolean("isBreak", false)

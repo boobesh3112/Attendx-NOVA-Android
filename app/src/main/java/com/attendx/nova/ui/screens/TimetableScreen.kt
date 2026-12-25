@@ -13,29 +13,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Coffee
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MeetingRoom
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -51,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.attendx.nova.data.PeriodPalette
 import com.attendx.nova.model.Period
 import com.attendx.nova.ui.components.EmptyStateCard
 import com.attendx.nova.ui.components.GlassCard
@@ -59,7 +53,6 @@ import com.attendx.nova.ui.components.ProgressBarTrack
 import com.attendx.nova.ui.components.StatusPill
 import com.attendx.nova.ui.theme.LocalAttendXColors
 import com.attendx.nova.ui.theme.MonoNumericStyle
-import com.attendx.nova.ui.theme.StatusAbsent
 import com.attendx.nova.ui.theme.StatusLeave
 import com.attendx.nova.ui.theme.StatusPresent
 import com.attendx.nova.viewmodel.AttendXUiState
@@ -211,8 +204,9 @@ fun TimetableScreen(
                         }
                     }
                 } else {
+                    val periodColor = Color(PeriodPalette.toArgbLong(period.colorHex))
                     GlassCard(
-                        borderColor = if (isLive) ext.accent else ext.glassBorder,
+                        borderColor = if (isLive) periodColor else periodColor.copy(alpha = 0.35f),
                         containerColor = if (isLive) ext.glassSurfaceElevated else ext.glassSurface,
                         contentPadding = PaddingValues(14.dp)
                     ) {
@@ -222,7 +216,14 @@ fun TimetableScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                StatusPill(text = period.label, color = ext.accent)
+                                Box(
+                                    modifier = Modifier
+                                        .width(4.dp)
+                                        .height(22.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(periodColor)
+                                )
+                                StatusPill(text = period.label, color = periodColor)
                                 Text(
                                     "${period.startTimeFormatted} – ${period.endTimeFormatted}",
                                     style = MonoNumericStyle.copy(fontSize = 12.sp),
@@ -233,7 +234,7 @@ fun TimetableScreen(
                                 when {
                                     isLive -> StatusPill(text = "LIVE • ${period.remainingMinutes(nowTime)}m", color = StatusPresent, leadingDot = true)
                                     isDone -> StatusPill(text = "Completed", color = ext.textSecondary)
-                                    isTodaySelected -> StatusPill(text = "Upcoming", color = ext.accent)
+                                    isTodaySelected -> StatusPill(text = "Upcoming", color = periodColor)
                                 }
                                 IconButton(onClick = { editingPeriod = period }) {
                                     Icon(Icons.Rounded.Edit, contentDescription = "Edit period", tint = ext.textSecondary, modifier = Modifier.size(18.dp))
@@ -255,7 +256,7 @@ fun TimetableScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             if (period.code.isNotBlank()) {
-                                Text(period.code, style = MonoNumericStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = ext.accent)
+                                Text(period.code, style = MonoNumericStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = periodColor)
                             }
                         }
                         Spacer(Modifier.height(6.dp))
@@ -286,12 +287,18 @@ fun TimetableScreen(
     }
 
     if (showAddForm || editingPeriod != null) {
-        PeriodFormDialog(
-            dayOfWeek = selectedDay,
+        PeriodFormSheet(
+            defaultDayOfWeek = selectedDay,
             existing = editingPeriod,
+            facultyList = state.faculty,
             onDismiss = {
                 showAddForm = false
                 editingPeriod = null
+            },
+            onOpenFacultyDirectory = {
+                showAddForm = false
+                editingPeriod = null
+                onOpenFaculty()
             },
             onSave = { p ->
                 val err = onUpsertPeriod(p)
@@ -307,103 +314,4 @@ fun TimetableScreen(
             }
         )
     }
-}
-
-@Composable
-private fun PeriodFormDialog(
-    dayOfWeek: Int,
-    existing: Period?,
-    onDismiss: () -> Unit,
-    onSave: (Period) -> String?,
-    onDelete: (String) -> Unit
-) {
-    var label by remember { mutableStateOf(existing?.label ?: "P1") }
-    var subject by remember { mutableStateOf(existing?.subject ?: "") }
-    var code by remember { mutableStateOf(existing?.code ?: "") }
-    var faculty by remember { mutableStateOf(existing?.facultyName ?: "") }
-    var room by remember { mutableStateOf(existing?.room ?: "") }
-    var startStr by remember { mutableStateOf(existing?.startTimeFormatted ?: "09:00") }
-    var endStr by remember { mutableStateOf(existing?.endTimeFormatted ?: "09:50") }
-    var isBreak by remember { mutableStateOf(existing?.isBreak ?: false) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    fun parseMinutes(text: String): Int? {
-        val parts = text.trim().split(":")
-        if (parts.size != 2) return null
-        val h = parts[0].toIntOrNull() ?: return null
-        val m = parts[1].toIntOrNull() ?: return null
-        if (h !in 0..23 || m !in 0..59) return null
-        return h * 60 + m
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Add Period" else "Edit Period") },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (error != null) Text(error!!, color = StatusAbsent, style = MaterialTheme.typography.bodySmall)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = isBreak, onCheckedChange = { isBreak = it })
-                    Text("This is a break slot")
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = label, onValueChange = { label = it }, label = { Text("Label") }, singleLine = true, modifier = Modifier.weight(0.4f))
-                    OutlinedTextField(value = subject, onValueChange = { subject = it }, label = { Text(if (isBreak) "Break Name *" else "Subject *") }, singleLine = true, modifier = Modifier.weight(0.6f))
-                }
-                if (!isBreak) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = code, onValueChange = { code = it }, label = { Text("Code") }, singleLine = true, modifier = Modifier.weight(0.4f))
-                        OutlinedTextField(value = room, onValueChange = { room = it }, label = { Text("Room") }, singleLine = true, modifier = Modifier.weight(0.6f))
-                    }
-                    OutlinedTextField(value = faculty, onValueChange = { faculty = it }, label = { Text("Faculty Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = startStr, onValueChange = { startStr = it }, label = { Text("Start (HH:MM)") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = endStr, onValueChange = { endStr = it }, label = { Text("End (HH:MM)") }, singleLine = true, modifier = Modifier.weight(1f))
-                }
-            }
-        },
-        confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (existing != null) {
-                    IconButton(onClick = { onDelete(existing.id) }) {
-                        Icon(Icons.Rounded.Delete, contentDescription = "Delete period", tint = StatusAbsent)
-                    }
-                }
-                Button(onClick = {
-                    val sMin = parseMinutes(startStr)
-                    val eMin = parseMinutes(endStr)
-                    if (sMin == null || eMin == null) {
-                        error = "Use 24-hour HH:MM format (e.g. 09:30)."
-                        return@Button
-                    }
-                    val p = existing?.copy(
-                        label = label.trim().ifBlank { if (isBreak) "BRK" else "P" },
-                        subject = subject.trim(),
-                        code = code.trim(),
-                        facultyName = faculty.trim(),
-                        room = room.trim(),
-                        startMinutes = sMin,
-                        endMinutes = eMin,
-                        isBreak = isBreak
-                    ) ?: Period(
-                        dayOfWeek = dayOfWeek,
-                        label = label.trim().ifBlank { if (isBreak) "BRK" else "P" },
-                        subject = subject.trim(),
-                        code = code.trim(),
-                        facultyName = faculty.trim(),
-                        room = room.trim(),
-                        startMinutes = sMin,
-                        endMinutes = eMin,
-                        isBreak = isBreak
-                    )
-                    error = onSave(p)
-                }) { Text("Save") }
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
-    )
 }

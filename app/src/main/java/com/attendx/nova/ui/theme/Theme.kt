@@ -69,6 +69,7 @@ val LocalAttendXColors = staticCompositionLocalOf {
 }
 
 val LocalAnimationMode = staticCompositionLocalOf { AnimationMode.BALANCED }
+val LocalAnimatedIconsEnabled = staticCompositionLocalOf { true }
 
 private val AttendXShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -83,16 +84,33 @@ fun AttendXNovaTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
     accentOption: AccentOption = AccentOption.PURPLE,
     animationMode: AnimationMode = AnimationMode.BALANCED,
+    animatedIconsEnabled: Boolean = true,
+    dynamicThemeEnabled: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val isDark = themeMode != ThemeMode.LIGHT
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val useDynamicScheme = dynamicThemeEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    val effectiveAccentPrimary = if (useDynamicScheme) {
+        if (themeMode == ThemeMode.LIGHT) {
+            androidx.compose.material3.dynamicLightColorScheme(context).primary
+        } else {
+            androidx.compose.material3.dynamicDarkColorScheme(context).primary
+        }
+    } else accentOption.primary
+    val effectiveAccentContainer = if (useDynamicScheme) {
+        if (themeMode == ThemeMode.LIGHT) {
+            androidx.compose.material3.dynamicLightColorScheme(context).primary
+        } else {
+            androidx.compose.material3.dynamicDarkColorScheme(context).primaryContainer
+        }
+    } else accentOption.container
 
     val colorScheme = when (themeMode) {
         ThemeMode.LIGHT -> lightColorScheme(
-            primary = accentOption.container,
+            primary = effectiveAccentContainer,
             onPrimary = Color.White,
-            primaryContainer = accentOption.primary.copy(alpha = 0.16f),
-            onPrimaryContainer = accentOption.container,
+            primaryContainer = effectiveAccentPrimary.copy(alpha = 0.16f),
+            onPrimaryContainer = effectiveAccentContainer,
             secondary = Color(0xFF6A4FA0),
             onSecondary = Color.White,
             secondaryContainer = Color(0xFFEADDFF),
@@ -116,11 +134,11 @@ fun AttendXNovaTheme(
         )
 
         ThemeMode.AMOLED -> darkColorScheme(
-            primary = accentOption.primary,
+            primary = effectiveAccentPrimary,
             onPrimary = Color(0xFF14002E),
-            primaryContainer = accentOption.container,
+            primaryContainer = effectiveAccentContainer,
             onPrimaryContainer = Color.White,
-            secondary = accentOption.primary,
+            secondary = effectiveAccentPrimary,
             onSecondary = Color(0xFF1F0D3D),
             secondaryContainer = Color(0xFF281845),
             onSecondaryContainer = Color(0xFFEADDFF),
@@ -143,9 +161,9 @@ fun AttendXNovaTheme(
         )
 
         ThemeMode.DARK -> darkColorScheme(
-            primary = accentOption.primary,
+            primary = effectiveAccentPrimary,
             onPrimary = Color(0xFF1D0045),
-            primaryContainer = accentOption.container,
+            primaryContainer = effectiveAccentContainer,
             onPrimaryContainer = Color.White,
             secondary = Color(0xFFD2BBFF),
             onSecondary = Color(0xFF3B1E6F),
@@ -175,29 +193,29 @@ fun AttendXNovaTheme(
             isDark = false,
             backgroundTop = LightBackgroundGlow,
             backgroundBottom = LightBackground,
-            backgroundGlow = accentOption.primary.copy(alpha = 0.14f),
+            backgroundGlow = effectiveAccentPrimary.copy(alpha = 0.14f),
             glassSurface = Color.White.copy(alpha = 0.84f),
             glassSurfaceElevated = Color.White.copy(alpha = 0.94f),
             glassBorder = LightOutlineVariant.copy(alpha = 0.72f),
             dockSurface = Color.White.copy(alpha = 0.94f),
-            accent = accentOption.primary,
-            accentContainer = accentOption.container,
+            accent = effectiveAccentPrimary,
+            accentContainer = effectiveAccentContainer,
             textPrimary = LightOnBackground,
             textSecondary = LightOnSurfaceVariant,
-            subtleFill = accentOption.container.copy(alpha = 0.06f)
+            subtleFill = effectiveAccentContainer.copy(alpha = 0.06f)
         )
 
         ThemeMode.AMOLED -> AttendXExtendedColors(
             isDark = true,
             backgroundTop = AmoledBackgroundGlow,
             backgroundBottom = Color.Black,
-            backgroundGlow = accentOption.container.copy(alpha = 0.22f),
+            backgroundGlow = effectiveAccentContainer.copy(alpha = 0.22f),
             glassSurface = AmoledSurfaceContainer.copy(alpha = 0.92f),
             glassSurfaceElevated = AmoledSurfaceHigh.copy(alpha = 0.96f),
             glassBorder = AmoledOutlineVariant.copy(alpha = 0.70f),
             dockSurface = Color(0xFF0E0916).copy(alpha = 0.96f),
-            accent = accentOption.primary,
-            accentContainer = accentOption.container,
+            accent = effectiveAccentPrimary,
+            accentContainer = effectiveAccentContainer,
             textPrimary = DarkOnBackground,
             textSecondary = DarkOnSurfaceVariant,
             subtleFill = Color.White.copy(alpha = 0.05f)
@@ -207,13 +225,13 @@ fun AttendXNovaTheme(
             isDark = true,
             backgroundTop = DarkBackgroundGlow,
             backgroundBottom = DarkBackground,
-            backgroundGlow = accentOption.container.copy(alpha = 0.26f),
+            backgroundGlow = effectiveAccentContainer.copy(alpha = 0.26f),
             glassSurface = DarkSurfaceContainer.copy(alpha = 0.76f),
             glassSurfaceElevated = DarkSurfaceHigh.copy(alpha = 0.86f),
             glassBorder = DarkOutlineVariant.copy(alpha = 0.56f),
             dockSurface = DarkSurfaceHigh.copy(alpha = 0.94f),
-            accent = accentOption.primary,
-            accentContainer = accentOption.container,
+            accent = effectiveAccentPrimary,
+            accentContainer = effectiveAccentContainer,
             textPrimary = DarkOnBackground,
             textSecondary = DarkOnSurfaceVariant,
             subtleFill = Color.White.copy(alpha = 0.06f)
@@ -222,7 +240,8 @@ fun AttendXNovaTheme(
 
     CompositionLocalProvider(
         LocalAttendXColors provides extendedColors,
-        LocalAnimationMode provides animationMode
+        LocalAnimationMode provides animationMode,
+        LocalAnimatedIconsEnabled provides animatedIconsEnabled
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

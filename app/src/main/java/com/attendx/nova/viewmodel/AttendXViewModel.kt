@@ -9,28 +9,42 @@ import androidx.lifecycle.AndroidViewModel
 import com.attendx.nova.data.AttendXDefaults
 import com.attendx.nova.data.AttendXRepository
 import com.attendx.nova.data.AttendanceAnalytics
+import com.attendx.nova.data.FacultyLinkSync
+import com.attendx.nova.data.NetworkMonitor
+import com.attendx.nova.data.NetworkStatusState
+import com.attendx.nova.data.NovaChatRepository
+import com.attendx.nova.data.NovaChatUiState
+import com.attendx.nova.data.PeriodPalette
 import com.attendx.nova.data.PersistedData
 import com.attendx.nova.data.ReportExporter
+import com.attendx.nova.data.UnavailableNovaChatService
+import com.attendx.nova.data.BackupReminderFrequency
+import com.attendx.nova.data.CompanionStyle
+import com.attendx.nova.data.StorageBreakdown
 import com.attendx.nova.model.ActivityEntry
 import com.attendx.nova.model.AppDestination
 import com.attendx.nova.model.AppPreferences
 import com.attendx.nova.model.AttendanceSession
 import com.attendx.nova.model.AttendanceStatus
+import com.attendx.nova.model.BackupHistoryEntry
 import com.attendx.nova.model.ClassProfile
 import com.attendx.nova.model.ExportFormat
 import com.attendx.nova.model.ExportScope
 import com.attendx.nova.model.Faculty
 import com.attendx.nova.model.Holiday
+import com.attendx.nova.model.LoginHistoryEntry
 import com.attendx.nova.model.Period
 import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.model.Student
 import com.attendx.nova.ui.theme.AccentOption
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.ThemeMode
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
@@ -47,6 +61,9 @@ data class AttendXUiState(
     val holidays: List<Holiday> = emptyList(),
     val sessions: List<AttendanceSession> = emptyList(),
     val activities: List<ActivityEntry> = emptyList(),
+    val backupHistory: List<BackupHistoryEntry> = emptyList(),
+    val loginHistory: List<LoginHistoryEntry> = emptyList(),
+    val storageBreakdown: StorageBreakdown = StorageBreakdown(),
     val selectedDate: LocalDate = LocalDate.now(),
     val selectedPeriodId: String = "daily",
     val draftEntries: Map<String, AttendanceStatus> = emptyMap(),
@@ -54,7 +71,8 @@ data class AttendXUiState(
     val snackbarMessage: String? = null,
     val lastDeletedHoliday: Holiday? = null,
     val pendingRestoreData: PersistedData? = null,
-    val isSampleLoaded: Boolean = false
+    val isSampleLoaded: Boolean = false,
+    val avatarVersion: Int = 0
 ) {
     val themeMode: ThemeMode
         get() = ThemeMode.entries.firstOrNull { it.name == preferences.themeModeName } ?: ThemeMode.DARK
@@ -77,8 +95,15 @@ data class AttendXUiState(
 class AttendXViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = AttendXRepository(application)
+    private val networkMonitor = NetworkMonitor(application)
+    private val novaChatRepo = NovaChatRepository(
+        service = UnavailableNovaChatService(),
+        isOnlineProvider = { networkMonitor.state.value.isOnline }
+    )
     private val _state = MutableStateFlow(AttendXUiState())
     val state: StateFlow<AttendXUiState> = _state.asStateFlow()
+    val networkStatus: StateFlow<NetworkStatusState> = networkMonitor.state
+    val novaChatState: StateFlow<NovaChatUiState> = novaChatRepo.state
 
     init {
         val loaded = repo.loadAll()
@@ -95,11 +120,57 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             holidays = loaded.holidays,
             sessions = loaded.sessions,
             activities = loaded.activities,
+            backupHistory = loaded.backupHistory,
+            loginHistory = loaded.loginHistory,
+            storageBreakdown = repo.measureStorage(application),
             selectedDate = today,
             selectedPeriodId = "daily",
             draftEntries = todaySession?.entries ?: emptyMap(),
             hasUnsavedDraft = false
         )
+        viewModelScope.launch {
+            networkMonitor.state.collect { net ->
+                novaChatRepo.updateConnectivity(net.isOnline)
+            }
+        }
+    }
+
+    fun startNetworkMonitor() {
+        networkMonitor.start()
+    }
+
+    fun stopNetworkMonitor() {
+        networkMonitor.stop()
+    }
+
+    fun refreshNetworkStatus() {
+        networkMonitor.refresh()
+        novaChatRepo.updateConnectivity(networkMonitor.state.value.isOnline)
+    }
+
+    override fun onCleared() {
+        networkMonitor.stop()
+        super.onCleared()
+    }
+
+    fun setNovaPrivacyAccepted(accepted: Boolean) {
+        novaChatRepo.setPrivacyAccepted(accepted)
+    }
+
+    fun sendNovaMessage(text: String) {
+        viewModelScope.launch {
+            novaChatRepo.sendUserMessage(text)
+        }
+    }
+
+    fun retryNovaMessage(messageId: String) {
+        viewModelScope.launch {
+            novaChatRepo.retryMessage(messageId)
+        }
+    }
+
+    fun clearNovaConversation() {
+        novaChatRepo.clearConversation()
     }
 
     fun dismissSplash() {
@@ -181,6 +252,9 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun openSecondary(route: SecondaryRoute) {
+        if (route == SecondaryRoute.SETTINGS_STORAGE) {
+            refreshStorage()
+        }
         _state.update { it.copy(secondaryRoute = route) }
     }
 
@@ -193,9 +267,15 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
     }
 
     // --- Profile & Preferences ---
-    fun updateProfile(profile: ClassProfile) {
+    fun updateProfile(profile: ClassProfile, avatarChanged: Boolean = false) {
         repo.saveProfile(profile)
-        _state.update { it.copy(profile = profile, snackbarMessage = "Profile updated") }
+        _state.update {
+            it.copy(
+                profile = profile,
+                avatarVersion = if (avatarChanged) it.avatarVersion + 1 else it.avatarVersion,
+                snackbarMessage = "Profile updated"
+            )
+        }
         recordActivity("Updated class profile", profile.classLabel)
     }
 
@@ -239,6 +319,44 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         val updated = _state.value.preferences.copy(lowAttendanceThreshold = threshold.coerceIn(50, 95))
         repo.savePreferences(updated)
         _state.update { it.copy(preferences = updated) }
+    }
+
+    fun updatePreferences(transform: AppPreferences.() -> AppPreferences) {
+        val updated = _state.value.preferences.transform()
+        repo.savePreferences(updated)
+        _state.update { it.copy(preferences = updated) }
+    }
+
+    fun setAiCompanion(style: CompanionStyle) {
+        updatePreferences { copy(aiCompanionId = style.id) }
+        _state.update {
+            it.copy(
+                snackbarMessage = if (style.isEnabled) "${style.displayName} selected as companion"
+                else "Floating assistant hidden"
+            )
+        }
+    }
+
+    fun setBackupReminder(frequency: BackupReminderFrequency) {
+        updatePreferences { copy(backupReminderFrequency = frequency.id) }
+        _state.update { it.copy(snackbarMessage = "Backup reminder set to ${frequency.label}") }
+    }
+
+    fun refreshStorage() {
+        val measured = repo.measureStorage(getApplication())
+        _state.update { it.copy(storageBreakdown = measured) }
+    }
+
+    fun clearExportCache() {
+        val freed = repo.clearExportCache(getApplication())
+        val updated = repo.measureStorage(getApplication())
+        val formatted = com.attendx.nova.data.StorageCalculator.formatByteSize(freed)
+        _state.update {
+            it.copy(
+                storageBreakdown = updated,
+                snackbarMessage = "Cleared export cache ($formatted freed)"
+            )
+        }
     }
 
     // --- Attendance Marking ---
@@ -404,7 +522,22 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             _state.value.faculty + cleaned
         }.sortedBy { it.name }
         repo.saveFaculty(updated)
-        _state.update { it.copy(faculty = updated, snackbarMessage = if (exists) "Updated ${cleaned.name}" else "Added ${cleaned.name}") }
+        val syncResult = if (exists) {
+            FacultyLinkSync.syncOnFacultyUpdated(_state.value.periods, cleaned)
+        } else null
+        val updatedPeriods = if (syncResult != null && syncResult.affectedCount > 0) {
+            repo.savePeriods(syncResult.periods)
+            syncResult.periods
+        } else {
+            _state.value.periods
+        }
+        val msg = when {
+            exists && (syncResult?.affectedCount ?: 0) > 0 ->
+                "Updated ${cleaned.name} • Synced ${syncResult!!.affectedCount} period(s)"
+            exists -> "Updated ${cleaned.name}"
+            else -> "Added ${cleaned.name}"
+        }
+        _state.update { it.copy(faculty = updated, periods = updatedPeriods, snackbarMessage = msg) }
         return null
     }
 
@@ -420,7 +553,19 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         val target = _state.value.faculty.firstOrNull { it.id == facultyId } ?: return
         val updated = _state.value.faculty.filterNot { it.id == facultyId }
         repo.saveFaculty(updated)
-        _state.update { it.copy(faculty = updated, snackbarMessage = "Removed ${target.name}") }
+        val unlinkResult = FacultyLinkSync.unlinkOnFacultyDeleted(_state.value.periods, facultyId)
+        val updatedPeriods = if (unlinkResult.affectedCount > 0) {
+            repo.savePeriods(unlinkResult.periods)
+            unlinkResult.periods
+        } else {
+            _state.value.periods
+        }
+        val msg = if (unlinkResult.affectedCount > 0) {
+            "Removed ${target.name} • Kept ${unlinkResult.affectedCount} period(s) with saved name"
+        } else {
+            "Removed ${target.name}"
+        }
+        _state.update { it.copy(faculty = updated, periods = updatedPeriods, snackbarMessage = msg) }
     }
 
     // --- Timetable Periods CRUD ---
@@ -435,14 +580,22 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         }
         if (overlap) return "Overlaps with another period on this day."
 
-        val exists = _state.value.periods.any { it.id == period.id }
+        val cleanedPeriod = period.copy(
+            subject = period.subject.trim(),
+            code = period.code.trim(),
+            facultyName = if (period.isBreak) "" else period.facultyName.trim(),
+            facultyId = if (period.isBreak) "" else period.facultyId.trim(),
+            room = period.room.trim(),
+            colorHex = PeriodPalette.normalizeHex(period.colorHex)
+        )
+        val exists = _state.value.periods.any { it.id == cleanedPeriod.id }
         val updated = (if (exists) {
-            _state.value.periods.map { if (it.id == period.id) period else it }
+            _state.value.periods.map { if (it.id == cleanedPeriod.id) cleanedPeriod else it }
         } else {
-            _state.value.periods + period
+            _state.value.periods + cleanedPeriod
         }).sortedWith(compareBy({ it.dayOfWeek }, { it.startMinutes }))
         repo.savePeriods(updated)
-        _state.update { it.copy(periods = updated, snackbarMessage = if (exists) "Updated ${period.subject}" else "Added ${period.subject}") }
+        _state.update { it.copy(periods = updated, snackbarMessage = if (exists) "Updated ${cleanedPeriod.subject}" else "Added ${cleanedPeriod.subject}") }
         return null
     }
 
@@ -538,10 +691,19 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             val dir = java.io.File(ctx.cacheDir, "exports").apply { mkdirs() }
             val file = java.io.File(dir, "attendx_backup_${LocalDate.now()}.json")
             file.writeText(json, Charsets.UTF_8)
+            val jsonBytes = json.toByteArray(Charsets.UTF_8).size.toLong()
             val nowMs = System.currentTimeMillis()
             val updatedPrefs = _state.value.preferences.copy(lastBackupAtMs = nowMs)
             repo.savePreferences(updatedPrefs)
             _state.update { it.copy(preferences = updatedPrefs) }
+            recordBackupEvent(
+                action = "BACKUP",
+                studentsCount = _state.value.students.size,
+                sessionsCount = _state.value.sessions.size,
+                sizeBytes = jsonBytes,
+                timestampMs = nowMs
+            )
+            refreshStorage()
             val shared = ReportExporter.shareFile(ctx, file, "application/json", "AttendX Nova Backup")
             if (!shared) {
                 _state.update { it.copy(snackbarMessage = "Backup saved locally (${file.name}), no share app found") }
@@ -597,6 +759,13 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 snackbarMessage = "Restored ${data.students.size} students & ${data.sessions.size} sessions"
             )
         }
+        recordBackupEvent(
+            action = "RESTORE",
+            studentsCount = data.students.size,
+            sessionsCount = data.sessions.size,
+            sizeBytes = repo.buildBackupJson(data).toByteArray(Charsets.UTF_8).size.toLong()
+        )
+        refreshStorage()
         recordActivity("Restored backup", "${data.students.size} students • ${data.sessions.size} sessions")
     }
 
@@ -611,6 +780,28 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 snackbarMessage = "Attendance sessions cleared for new semester"
             )
         }
+        refreshStorage()
+    }
+
+    private fun recordBackupEvent(
+        action: String,
+        studentsCount: Int,
+        sessionsCount: Int,
+        sizeBytes: Long,
+        timestampMs: Long = System.currentTimeMillis()
+    ) {
+        val entry = BackupHistoryEntry(
+            id = UUID.randomUUID().toString(),
+            action = action,
+            format = "JSON",
+            studentsCount = studentsCount,
+            sessionsCount = sessionsCount,
+            sizeBytes = sizeBytes,
+            timestampMs = timestampMs
+        )
+        val updated = (listOf(entry) + _state.value.backupHistory).take(30)
+        repo.saveBackupHistory(updated)
+        _state.update { it.copy(backupHistory = updated) }
     }
 
     private fun recordActivity(title: String, subtitle: String) {

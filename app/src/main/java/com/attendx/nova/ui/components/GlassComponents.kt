@@ -1,6 +1,7 @@
 package com.attendx.nova.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,14 +25,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckBox
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
@@ -46,17 +47,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.attendx.nova.data.NavigationHelper
 import com.attendx.nova.model.AppDestination
+import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.LocalAnimationMode
 import com.attendx.nova.ui.theme.LocalAttendXColors
@@ -332,6 +339,7 @@ fun EmptyStateCard(
 @Composable
 fun AttendXBottomDock(
     selectedTab: AppDestination,
+    secondaryRoute: SecondaryRoute = SecondaryRoute.NONE,
     onSelect: (AppDestination) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -363,23 +371,37 @@ fun AttendXBottomDock(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AppDestination.entries.forEach { dest ->
-                    val selected = dest == selectedTab
+                    val isSelected = when (dest) {
+                        AppDestination.MORE -> NavigationHelper.isMoreDestinationHighlighted(selectedTab, secondaryRoute)
+                        AppDestination.SETTINGS -> NavigationHelper.isSettingsDestinationHighlighted(selectedTab, secondaryRoute)
+                        else -> secondaryRoute == SecondaryRoute.NONE && dest == selectedTab
+                    }
                     val bg by animateColorAsState(
-                        targetValue = if (selected) ext.accentContainer else Color.Transparent,
+                        targetValue = if (isSelected) ext.accentContainer else Color.Transparent,
                         animationSpec = tween(duration),
                         label = "dock_bg_${dest.name}"
                     )
                     val fg by animateColorAsState(
-                        targetValue = if (selected) Color.White else ext.textSecondary,
+                        targetValue = if (isSelected) Color.White else ext.textSecondary,
                         animationSpec = tween(duration),
                         label = "dock_fg_${dest.name}"
                     )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (isSelected && animMode != AnimationMode.OFF) 1.08f else 1f,
+                        animationSpec = tween(duration),
+                        label = "dock_scale_${dest.name}"
+                    )
                     val icon = when (dest) {
-                        AppDestination.HOME -> if (selected) Icons.Rounded.Home else Icons.Outlined.Home
-                        AppDestination.MARK -> if (selected) Icons.Rounded.CheckBox else Icons.Outlined.CheckBox
-                        AppDestination.SCHEDULE -> if (selected) Icons.Rounded.CalendarMonth else Icons.Outlined.CalendarMonth
-                        AppDestination.REPORTS -> if (selected) Icons.Rounded.BarChart else Icons.Outlined.BarChart
-                        AppDestination.SETTINGS -> if (selected) Icons.Rounded.Settings else Icons.Outlined.Settings
+                        AppDestination.HOME -> if (isSelected) Icons.Rounded.Home else Icons.Outlined.Home
+                        AppDestination.MARK -> if (isSelected) Icons.Rounded.CheckBox else Icons.Outlined.CheckBox
+                        AppDestination.SCHEDULE -> if (isSelected) Icons.Rounded.CalendarMonth else Icons.Outlined.CalendarMonth
+                        AppDestination.MORE -> if (isSelected) Icons.Rounded.GridView else Icons.Outlined.GridView
+                        AppDestination.SETTINGS -> if (isSelected) Icons.Rounded.Settings else Icons.Outlined.Settings
+                    }
+                    val cdText = if (dest == AppDestination.MORE) {
+                        "More. Open Students, Faculty, and Reports"
+                    } else {
+                        dest.label
                     }
                     Column(
                         modifier = Modifier
@@ -388,15 +410,21 @@ fun AttendXBottomDock(
                             .clip(RoundedCornerShape(18.dp))
                             .background(bg)
                             .clickable { onSelect(dest) }
+                            .semantics {
+                                contentDescription = cdText
+                                this.selected = isSelected
+                            }
                             .testTag("nav_${dest.name.lowercase()}"),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
                         Icon(
                             imageVector = icon,
-                            contentDescription = dest.label,
+                            contentDescription = null,
                             tint = fg,
-                            modifier = Modifier.size(21.dp)
+                            modifier = Modifier
+                                .size(21.dp)
+                                .scale(iconScale)
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(

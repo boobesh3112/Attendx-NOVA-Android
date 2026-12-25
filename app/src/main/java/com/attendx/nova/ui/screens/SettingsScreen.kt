@@ -1,10 +1,12 @@
 package com.attendx.nova.ui.screens
 
-import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,405 +17,361 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.People
-import androidx.compose.material.icons.rounded.Policy
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.attendx.nova.data.CompanionStyle
 import com.attendx.nova.model.ClassProfile
 import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.ui.components.GlassCard
+import com.attendx.nova.ui.components.ProfileAvatar
+import com.attendx.nova.ui.components.SettingsHubRowCard
 import com.attendx.nova.ui.components.StatusPill
-import com.attendx.nova.ui.theme.AccentOption
+import com.attendx.nova.ui.theme.AccentPink
 import com.attendx.nova.ui.theme.AnimationMode
+import com.attendx.nova.ui.theme.LocalAnimationMode
 import com.attendx.nova.ui.theme.LocalAttendXColors
-import com.attendx.nova.ui.theme.MonoNumericStyle
 import com.attendx.nova.ui.theme.StatusAbsent
-import com.attendx.nova.ui.theme.ThemeMode
+import com.attendx.nova.ui.theme.StatusInfo
+import com.attendx.nova.ui.theme.StatusLeave
+import com.attendx.nova.ui.theme.StatusPresent
 import com.attendx.nova.viewmodel.AttendXUiState
 
+/**
+ * Profile / Settings hub matching Reference Image 1 in dark plum glassmorphic style.
+ * Surfaces all 8 dedicated subpages and keeps the 5-tab navigation contract intact.
+ */
 @Composable
 fun SettingsScreen(
     state: AttendXUiState,
-    onUpdateProfile: (ClassProfile) -> Unit,
-    onSetThemeMode: (ThemeMode) -> Unit,
-    onSetAccent: (AccentOption) -> Unit,
-    onSetAnimationMode: (AnimationMode) -> Unit,
-    onToggleSound: (Boolean) -> Unit,
-    onToggleHaptics: (Boolean) -> Unit,
-    onToggleVoice: (Boolean) -> Unit,
-    onSetThreshold: (Int) -> Unit,
+    onUpdateProfile: (ClassProfile, Boolean) -> Unit,
     onOpenSecondary: (SecondaryRoute) -> Unit,
-    onShareBackup: () -> Unit,
-    onPreviewRestore: (String) -> String?,
-    onApplyRestore: () -> Unit,
-    onDismissRestore: () -> Unit,
-    onEndSemesterReset: () -> Unit,
-    onLoadSampleClass: () -> Unit,
+    onGoHome: () -> Unit,
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
-    val context = LocalContext.current
-
+    val animMode = LocalAnimationMode.current
     var showEditProfile by remember { mutableStateOf(false) }
-    var showRestoreDialog by remember { mutableStateOf(false) }
-    var showResetConfirm by remember { mutableStateOf(false) }
-    var restoreText by remember { mutableStateOf("") }
-    var restoreError by remember { mutableStateOf<String?>(null) }
+    var showLogoutInfo by remember { mutableStateOf(false) }
+    var visible by remember { mutableStateOf(animMode == AnimationMode.OFF) }
+    LaunchedEffect(Unit) { visible = true }
+
+    val activeCompanion = remember(state.preferences.aiCompanionId) {
+        CompanionStyle.fromId(state.preferences.aiCompanionId)
+    }
 
     LazyColumn(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_hub_screen")
     ) {
+        // Hub Header
         item {
-            Column {
-                Text("Profile & Settings", style = MaterialTheme.typography.headlineLarge, color = ext.textPrimary)
-                Text("Appearance, alerts, data backup & preferences", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
-            }
-        }
-
-        // Profile Card
-        item {
-            GlassCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(ext.accentContainer)
-                            .border(2.dp, ext.accent, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            state.profile.repName.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("").ifBlank { "CR" },
-                            style = MaterialTheme.typography.titleLarge,
-                            color = Color.White
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(state.profile.repName, style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
-                            StatusPill("Class Rep", ext.accent)
-                        }
-                        if (state.profile.repEmail.isNotBlank()) {
-                            Text(state.profile.repEmail, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
-                        }
-                        Text(state.profile.classLabel, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
-                    }
-                    TextButton(onClick = { showEditProfile = true }) {
-                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text(" Edit")
-                    }
-                }
-            }
-        }
-
-        // Appearance Card
-        item {
-            GlassCard {
-                Text("APPEARANCE", style = MaterialTheme.typography.labelSmall, color = ext.accent)
-                Spacer(Modifier.height(10.dp))
-                Text("Theme", style = MaterialTheme.typography.titleSmall, color = ext.textPrimary)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    ThemeMode.entries.forEach { mode ->
-                        val selected = state.themeMode == mode
-                        val swatchBg = when (mode) {
-                            ThemeMode.DARK -> Color(0xFF1A0F2E)
-                            ThemeMode.LIGHT -> Color(0xFFF3ECFA)
-                            ThemeMode.AMOLED -> Color.Black
-                        }
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (selected) ext.accent.copy(alpha = 0.2f) else ext.subtleFill)
-                                .border(1.5.dp, if (selected) ext.accent else ext.glassBorder, RoundedCornerShape(14.dp))
-                                .clickable { onSetThemeMode(mode) }
-                                .padding(10.dp)
-                                .testTag("theme_${mode.name.lowercase()}"),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(28.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(swatchBg)
-                                    .border(0.5.dp, ext.glassBorder, RoundedCornerShape(8.dp))
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(mode.label, style = MaterialTheme.typography.labelMedium, color = ext.textPrimary)
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("Accent Color • ${state.accentOption.label}", style = MaterialTheme.typography.titleSmall, color = ext.textPrimary)
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    AccentOption.entries.forEach { opt ->
-                        val selected = state.accentOption == opt
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(opt.primary)
-                                .border(if (selected) 2.5.dp else 0.dp, Color.White, RoundedCornerShape(12.dp))
-                                .clickable { onSetAccent(opt) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (selected) Icon(Icons.Rounded.Check, contentDescription = opt.label, tint = Color.White, modifier = Modifier.size(20.dp))
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("Animation Level", style = MaterialTheme.typography.titleSmall, color = ext.textPrimary)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    AnimationMode.entries.forEach { mode ->
-                        val selected = state.animationMode == mode
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(42.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (selected) ext.accentContainer else ext.subtleFill)
-                                .clickable { onSetAnimationMode(mode) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(mode.label, style = MaterialTheme.typography.labelMedium, color = if (selected) Color.White else ext.textPrimary)
-                        }
-                    }
-                }
-            }
-        }
-
-        // Alerts & Feedback
-        item {
-            GlassCard {
-                Text("ALERTS & FEEDBACK", style = MaterialTheme.typography.labelSmall, color = ext.accent)
-                Spacer(Modifier.height(8.dp))
-                SettingToggleRow("Sound Effects", "Chimes on attendance save", Icons.Rounded.VolumeUp, state.preferences.soundEnabled, onToggleSound)
-                SettingToggleRow("Haptic Feedback", "Tactile tap on student status", Icons.Rounded.Vibration, state.preferences.hapticsEnabled, onToggleHaptics)
-                SettingToggleRow("Voice Alerts", "Spoken cues preference", Icons.Rounded.RecordVoiceOver, state.preferences.voiceAlertsEnabled, onToggleVoice)
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.Notifications, contentDescription = null, tint = ext.accent, modifier = Modifier.size(18.dp))
-                        Text("Low Attendance Warning", style = MaterialTheme.typography.titleSmall, color = ext.textPrimary)
-                    }
-                    Text("${state.preferences.lowAttendanceThreshold}%", style = MonoNumericStyle.copy(fontSize = 14.sp), color = ext.accent)
-                }
-                Slider(
-                    value = state.preferences.lowAttendanceThreshold.toFloat(),
-                    onValueChange = { onSetThreshold(it.toInt()) },
-                    valueRange = 50f..95f
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "Profile",
+                    style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
+                    color = ext.textPrimary,
+                    modifier = Modifier.semantics { heading() }
+                )
+                Text(
+                    text = "Your account & settings hub",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ext.textSecondary
                 )
             }
         }
 
-        // Management Links
+        // Featured Profile Card
         item {
-            GlassCard {
-                Text("ACADEMIC & DATA", style = MaterialTheme.typography.labelSmall, color = ext.accent)
-                Spacer(Modifier.height(6.dp))
-                SettingLinkRow("Students Directory", "${state.students.size} students enrolled", Icons.Rounded.People) { onOpenSecondary(SecondaryRoute.STUDENTS) }
-                SettingLinkRow("Faculty Directory", "${state.faculty.size} teaching staff", Icons.Rounded.School) { onOpenSecondary(SecondaryRoute.FACULTY) }
-                SettingLinkRow("Holiday Calendar", "${state.holidays.size} holidays configured", Icons.Rounded.CalendarMonth) { onOpenSecondary(SecondaryRoute.HOLIDAYS) }
-                SettingLinkRow("Export & Reports", "PDF, CSV, Markdown, JSON & TXT", Icons.Rounded.Download) { onOpenSecondary(SecondaryRoute.EXPORT) }
-                SettingLinkRow("Backup Data (JSON)", "Export portable device backup", Icons.Rounded.Backup, onClick = onShareBackup)
-                SettingLinkRow("Restore from JSON", "Validate & preview before applying", Icons.Rounded.Restore) { showRestoreDialog = true }
-                SettingLinkRow("Load Sample Class", "Populate demo data for testing", Icons.Rounded.AutoAwesome, onClick = onLoadSampleClass)
+            AnimatedVisibility(
+                visible = visible,
+                enter = if (animMode == AnimationMode.OFF) fadeIn(tween(0))
+                else fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 10 }
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    ext.accentContainer.copy(alpha = 0.22f),
+                                    AccentPink.copy(alpha = 0.08f),
+                                    ext.glassSurface
+                                )
+                            ),
+                            shape = RoundedCornerShape(22.dp)
+                        )
+                        .border(
+                            1.dp,
+                            Brush.linearGradient(listOf(ext.accent.copy(alpha = 0.55f), ext.glassBorder)),
+                            RoundedCornerShape(22.dp)
+                        )
+                        .padding(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        ProfileAvatar(
+                            photoPath = state.profile.photoPath,
+                            initials = state.profile.initials,
+                            size = 62.dp,
+                            borderWidth = 2.dp,
+                            avatarVersion = state.avatarVersion
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                text = state.profile.repName,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                color = ext.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                StatusPill(text = "Class Rep", color = ext.accent)
+                            }
+                            Text(
+                                text = state.profile.repEmail.ifBlank { "No email set" },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ext.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { showEditProfile = true },
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, ext.accent.copy(alpha = 0.55f)),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("settings_edit_profile_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = null,
+                                tint = ext.accent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text("Edit", color = ext.textPrimary)
+                        }
+                    }
+                }
             }
         }
 
-        // About & Danger Zone
+        // Exact 8 ordered Settings Hub cards per Reference Image 1
         item {
-            GlassCard {
-                Text("ABOUT & MAINTENANCE", style = MaterialTheme.typography.labelSmall, color = ext.accent)
-                Spacer(Modifier.height(6.dp))
-                SettingLinkRow("Share AttendX Nova", "Tell fellow Class Reps", Icons.Rounded.Share) {
-                    val share = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, "AttendX Nova — Offline-first attendance, timetable & analytics manager for college class representatives.")
-                    }
-                    context.startActivity(Intent.createChooser(share, "Share AttendX Nova"))
+            SettingsHubRowCard(
+                title = "Account",
+                subtitle = "Profile • Email • College",
+                icon = Icons.Rounded.Person,
+                accent = ext.accent,
+                testTag = "settings_card_account",
+                onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_ACCOUNT) }
+            )
+        }
+        item {
+            SettingsHubRowCard(
+                title = "Security",
+                subtitle = "Password • PIN • Biometrics",
+                icon = Icons.Rounded.Lock,
+                accent = StatusLeave,
+                statusText = "Local",
+                statusColor = StatusLeave,
+                testTag = "settings_card_security",
+                onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_SECURITY) }
+            )
+        }
+        item {
+            SettingsHubRowCard(
+                title = "Appearance",
+                subtitle = "Theme • Animations • Sound",
+                icon = Icons.Rounded.Palette,
+                accent = AccentPink,
+                statusText = state.themeMode.label,
+                statusColor = AccentPink,
+                testTag = "settings_card_appearance",
+                onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_APPEARANCE) }
+            )
+        }
+        item {
+            SettingsHubRowCard(
+                title = "Notifications",
+                subtitle = "Push • Alerts • Reminders",
+                icon = Icons.Rounded.Notifications,
+                accent = StatusInfo,
+                testTag = "settings_card_notifications",
+                onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_NOTIFICATIONS) }
+            )
+        }
+        item {
+            SettingsHubRowCard(
+                title = "AI Companion",
+                subtitle = "Assistant • Voice • Style",
+                icon = Icons.Rounded.AutoAwesome,
+                accent = Color(activeCompanion.accentHex),
+                statusText = activeCompanion.displayName,
+                statusColor = Color(activeCompanion.accentHex),
+                testTag = "settings_card_ai_companion",
+                onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_AI_COMPANION) }
+            )
+        }
+        item {
+            SettingsHubRowCard(
+                title = "Data & Backup",
+                subtitle = "Backup • Restore • Timetable",
+                icon = Icons.Rounded.Backup,
+                accent = StatusPresent,
+                testTag = "settings_card_data_backup",
+                onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_DATA_BACKUP) }
+            )
+        }
+        item {
+            SettingsHubRowCard(
+                title = "Storage",
+                subtitle = "Usage • Cache • Optimize",
+                icon = Icons.Rounded.Storage,
+                accent = StatusInfo,
+                testTag = "settings_card_storage",
+                onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_STORAGE) }
+            )
+        }
+        item {
+            SettingsHubRowCard(
+                title = "About AttendX",
+                subtitle = "Version • Developer • Social",
+                icon = Icons.Rounded.Info,
+                accent = ext.accent,
+                testTag = "settings_card_about",
+                onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_ABOUT) }
+            )
+        }
+
+        // Honest Logout button at bottom
+        item {
+            Spacer(Modifier.height(4.dp))
+            Surface(
+                onClick = { showLogoutInfo = true },
+                shape = RoundedCornerShape(18.dp),
+                color = StatusAbsent.copy(alpha = 0.14f),
+                border = BorderStroke(1.dp, StatusAbsent.copy(alpha = 0.45f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .testTag("settings_logout_button")
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.Logout,
+                        contentDescription = null,
+                        tint = StatusAbsent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Logout",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = StatusAbsent
+                    )
                 }
-                SettingLinkRow("Privacy Policy", "On-device storage & data rights", Icons.Rounded.Policy) { onOpenSecondary(SecondaryRoute.PRIVACY_POLICY) }
-                SettingLinkRow("Terms & Conditions", "Academic use & local backups", Icons.Rounded.Policy) { onOpenSecondary(SecondaryRoute.TERMS_CONDITIONS) }
-                SettingLinkRow("End Semester Reset", "Clear attendance logs safely", Icons.Rounded.DeleteForever, tint = StatusAbsent) { showResetConfirm = true }
             }
+            Text(
+                text = "Local-only workspace • Cloud account sign-in is not configured",
+                style = MaterialTheme.typography.labelSmall,
+                color = ext.textSecondary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
         }
     }
 
     if (showEditProfile) {
-        EditProfileDialog(state.profile, onDismiss = { showEditProfile = false }) {
-            onUpdateProfile(it)
-            showEditProfile = false
-        }
-    }
-
-    if (showRestoreDialog) {
-        AlertDialog(
-            onDismissRequest = { showRestoreDialog = false; restoreError = null },
-            title = { Text("Restore Backup JSON") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Paste your AttendX Nova backup JSON below to validate before applying.", style = MaterialTheme.typography.bodySmall)
-                    if (restoreError != null) Text(restoreError!!, color = StatusAbsent, style = MaterialTheme.typography.bodySmall)
-                    OutlinedTextField(
-                        value = restoreText,
-                        onValueChange = { restoreText = it; restoreError = null },
-                        label = { Text("Backup JSON") },
-                        minLines = 4,
-                        maxLines = 8,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    val err = onPreviewRestore(restoreText)
-                    if (err == null) showRestoreDialog = false else restoreError = err
-                }) { Text("Validate") }
-            },
-            dismissButton = { TextButton(onClick = { showRestoreDialog = false }) { Text("Cancel") } }
+        EditProfileSheet(
+            profile = state.profile,
+            avatarVersion = state.avatarVersion,
+            onDismiss = { showEditProfile = false },
+            onSave = { updated, avatarChanged ->
+                onUpdateProfile(updated, avatarChanged)
+                showEditProfile = false
+            }
         )
     }
 
-    state.pendingRestoreData?.let { preview ->
+    if (showLogoutInfo) {
         AlertDialog(
-            onDismissRequest = onDismissRestore,
-            title = { Text("Apply Validated Backup?") },
+            onDismissRequest = { showLogoutInfo = false },
+            title = { Text("Account Sign-Out Unavailable") },
             text = {
-                Text("This backup contains:\n• ${preview.students.size} students\n• ${preview.faculty.size} faculty\n• ${preview.periods.size} timetable periods\n• ${preview.sessions.size} attendance sessions\n\nApply to replace current local data?")
+                Text(
+                    "AttendX Nova is currently running in local-only mode without an active cloud account or sign-in session. " +
+                        "There is nothing to sign out of, and all your attendance records stay safely stored on this device.\n\n" +
+                        "To clear semester attendance data safely, use Settings → Data & Backup → End Semester."
+                )
             },
-            confirmButton = {
-                Button(onClick = onApplyRestore) { Text("Restore Now") }
-            },
-            dismissButton = { TextButton(onClick = onDismissRestore) { Text("Cancel") } }
-        )
-    }
-
-    if (showResetConfirm) {
-        AlertDialog(
-            onDismissRequest = { showResetConfirm = false },
-            title = { Text("End Semester Reset?") },
-            text = { Text("This clears all saved attendance sessions for a fresh semester. Your student roster, faculty, and timetable remain intact. Consider backing up first.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = StatusAbsent),
-                    onClick = { onEndSemesterReset(); showResetConfirm = false }
-                ) { Text("Clear Sessions") }
+                    onClick = { showLogoutInfo = false; onGoHome() },
+                    colors = ButtonDefaults.buttonColors(containerColor = ext.accentContainer, contentColor = Color.White)
+                ) {
+                    Text("Keep Data & Go Home")
+                }
             },
-            dismissButton = { TextButton(onClick = { showResetConfirm = false }) { Text("Cancel") } }
+            dismissButton = {
+                TextButton(onClick = { showLogoutInfo = false }) {
+                    Text("Close")
+                }
+            }
         )
-    }
-}
-
-@Composable
-private fun SettingToggleRow(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val ext = LocalAttendXColors.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(icon, contentDescription = null, tint = ext.accent, modifier = Modifier.size(20.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = ext.textPrimary)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-@Composable
-private fun SettingLinkRow(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    tint: Color = LocalAttendXColors.current.accent,
-    onClick: () -> Unit
-) {
-    val ext = LocalAttendXColors.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = ext.textPrimary)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = ext.textSecondary)
     }
 }

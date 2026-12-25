@@ -6,14 +6,17 @@ import com.attendx.nova.model.ActivityEntry
 import com.attendx.nova.model.AppPreferences
 import com.attendx.nova.model.AttendanceSession
 import com.attendx.nova.model.AttendanceStatus
+import com.attendx.nova.model.BackupHistoryEntry
 import com.attendx.nova.model.ClassProfile
 import com.attendx.nova.model.Faculty
 import com.attendx.nova.model.Holiday
 import com.attendx.nova.model.HolidayType
+import com.attendx.nova.model.LoginHistoryEntry
 import com.attendx.nova.model.Period
 import com.attendx.nova.model.Student
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 
 data class PersistedData(
     val profile: ClassProfile = ClassProfile(),
@@ -23,7 +26,9 @@ data class PersistedData(
     val periods: List<Period> = emptyList(),
     val holidays: List<Holiday> = AttendXDefaults.referenceHolidays2026(),
     val sessions: List<AttendanceSession> = emptyList(),
-    val activities: List<ActivityEntry> = emptyList()
+    val activities: List<ActivityEntry> = emptyList(),
+    val backupHistory: List<BackupHistoryEntry> = emptyList(),
+    val loginHistory: List<LoginHistoryEntry> = emptyList()
 )
 
 class AttendXRepository(
@@ -42,6 +47,8 @@ class AttendXRepository(
         val holidays = readHolidays()
         val sessions = readSessions()
         var activities = readActivities()
+        val backupHistory = readBackupHistory()
+        val loginHistory = readLoginHistory()
         if (migratedCount > 0) {
             activities = listOf(
                 ActivityEntry(
@@ -51,7 +58,18 @@ class AttendXRepository(
             ) + activities
             saveActivities(activities)
         }
-        return PersistedData(profile, preferences, students, faculty, periods, holidays, sessions, activities)
+        return PersistedData(
+            profile = profile,
+            preferences = preferences,
+            students = students,
+            faculty = faculty,
+            periods = periods,
+            holidays = holidays,
+            sessions = sessions,
+            activities = activities,
+            backupHistory = backupHistory,
+            loginHistory = loginHistory
+        )
     }
 
     /**
@@ -107,27 +125,42 @@ class AttendXRepository(
     }
 
     fun saveProfile(profile: ClassProfile) {
-        val obj = JSONObject()
-            .put("repName", profile.repName)
-            .put("repEmail", profile.repEmail)
-            .put("repRoll", profile.repRoll)
-            .put("institution", profile.institution)
-            .put("department", profile.department)
-            .put("branch", profile.branch)
-            .put("semester", profile.semester)
-            .put("year", profile.year)
-            .put("section", profile.section)
-            .put("tutorName", profile.tutorName)
-            .put("phone", profile.phone)
+        val obj = serializeProfile(profile)
         prefs.edit().putString("profile", obj.toString()).apply()
     }
+
+    private fun serializeProfile(profile: ClassProfile): JSONObject = JSONObject()
+        .put("repName", profile.repName)
+        .put("repEmail", profile.repEmail)
+        .put("repRoll", profile.repRoll)
+        .put("institution", profile.institution)
+        .put("department", profile.department)
+        .put("branch", profile.branch)
+        .put("semester", profile.semester)
+        .put("year", profile.year)
+        .put("section", profile.section)
+        .put("tutorName", profile.tutorName)
+        .put("phone", profile.phone)
+        .put("photoPath", profile.photoPath)
+        .put("className", profile.className)
+        .put("academicYearStart", profile.academicYearStart)
+        .put("academicYearEnd", profile.academicYearEnd)
+        .put("tutorPhone", profile.tutorPhone)
+        .put("tutorEmail", profile.tutorEmail)
 
     private fun readProfile(): ClassProfile {
         val raw = prefs.getString("profile", null) ?: return ClassProfile()
         return try {
             val o = JSONObject(raw)
+            val rawStart = o.optInt("academicYearStart", 0)
+            val rawEnd = o.optInt("academicYearEnd", 0)
+            val (ayStart, ayEnd) = if (rawStart > 0 && rawEnd > rawStart) {
+                rawStart to rawEnd
+            } else {
+                ProfileValidation.parseAcademicYearPair(o.optString("academicYear", ""))
+            }
             ClassProfile(
-                repName = o.optString("repName", "Class Representative"),
+                repName = o.optString("repName", "Class Representative").ifBlank { "Class Representative" },
                 repEmail = o.optString("repEmail"),
                 repRoll = o.optString("repRoll"),
                 institution = o.optString("institution"),
@@ -137,7 +170,13 @@ class AttendXRepository(
                 year = o.optString("year", "1st Year"),
                 section = o.optString("section", "Section A"),
                 tutorName = o.optString("tutorName"),
-                phone = o.optString("phone")
+                phone = o.optString("phone"),
+                photoPath = o.optString("photoPath"),
+                className = o.optString("className"),
+                academicYearStart = ayStart,
+                academicYearEnd = ayEnd,
+                tutorPhone = o.optString("tutorPhone"),
+                tutorEmail = o.optString("tutorEmail")
             )
         } catch (_: Exception) {
             ClassProfile()
@@ -156,6 +195,24 @@ class AttendXRepository(
             .put("onboardingCompleted", p.onboardingCompleted)
             .put("termsAccepted", p.termsAccepted)
             .put("lastBackupAtMs", p.lastBackupAtMs)
+            .put("dynamicThemeEnabled", p.dynamicThemeEnabled)
+            .put("animatedIconsEnabled", p.animatedIconsEnabled)
+            .put("soundVolume", p.soundVolume.toDouble())
+            .put("hapticIntensity", p.hapticIntensity.toDouble())
+            .put("hapticPattern", p.hapticPattern)
+            .put("ttsSpeed", p.ttsSpeed.toDouble())
+            .put("ttsVolume", p.ttsVolume.toDouble())
+            .put("ttsGreetingEnabled", p.ttsGreetingEnabled)
+            .put("pushNotificationsEnabled", p.pushNotificationsEnabled)
+            .put("lowAttendanceAlertEnabled", p.lowAttendanceAlertEnabled)
+            .put("periodReminderEnabled", p.periodReminderEnabled)
+            .put("shakeGestureEnabled", p.shakeGestureEnabled)
+            .put("shakeSensitivity", p.shakeSensitivity.toDouble())
+            .put("shakeAction", p.shakeAction)
+            .put("shakeBaselineOffset", p.shakeBaselineOffset.toDouble())
+            .put("aiCompanionId", p.aiCompanionId)
+            .put("backupReminderFrequency", p.backupReminderFrequency)
+            .put("autoLogoutTimeout", p.autoLogoutTimeout)
         prefs.edit().putString("preferences", obj.toString()).apply()
     }
 
@@ -173,7 +230,25 @@ class AttendXRepository(
                 lowAttendanceThreshold = o.optInt("lowAttendanceThreshold", 75),
                 onboardingCompleted = o.optBoolean("onboardingCompleted", false),
                 termsAccepted = o.optBoolean("termsAccepted", false),
-                lastBackupAtMs = o.optLong("lastBackupAtMs", 0L)
+                lastBackupAtMs = o.optLong("lastBackupAtMs", 0L),
+                dynamicThemeEnabled = o.optBoolean("dynamicThemeEnabled", false),
+                animatedIconsEnabled = o.optBoolean("animatedIconsEnabled", true),
+                soundVolume = o.optDouble("soundVolume", 0.8).toFloat().coerceIn(0f, 1f),
+                hapticIntensity = o.optDouble("hapticIntensity", 0.7).toFloat().coerceIn(0.1f, 1f),
+                hapticPattern = o.optString("hapticPattern", "SINGLE").ifBlank { "SINGLE" },
+                ttsSpeed = o.optDouble("ttsSpeed", 1.0).toFloat().coerceIn(0.5f, 2f),
+                ttsVolume = o.optDouble("ttsVolume", 0.8).toFloat().coerceIn(0f, 1f),
+                ttsGreetingEnabled = o.optBoolean("ttsGreetingEnabled", false),
+                pushNotificationsEnabled = o.optBoolean("pushNotificationsEnabled", false),
+                lowAttendanceAlertEnabled = o.optBoolean("lowAttendanceAlertEnabled", true),
+                periodReminderEnabled = o.optBoolean("periodReminderEnabled", false),
+                shakeGestureEnabled = o.optBoolean("shakeGestureEnabled", false),
+                shakeSensitivity = o.optDouble("shakeSensitivity", 0.65).toFloat().coerceIn(0f, 1f),
+                shakeAction = o.optString("shakeAction", "OPEN_MARK").ifBlank { "OPEN_MARK" },
+                shakeBaselineOffset = o.optDouble("shakeBaselineOffset", 0.0).toFloat().coerceIn(-1f, 1f),
+                aiCompanionId = CompanionStyle.fromId(o.optString("aiCompanionId", "ALEX")).id,
+                backupReminderFrequency = BackupReminderFrequency.fromId(o.optString("backupReminderFrequency", "NEVER")).id,
+                autoLogoutTimeout = AutoLogoutOption.fromId(o.optString("autoLogoutTimeout", "NEVER")).id
             )
         } catch (_: Exception) {
             AppPreferences()
@@ -294,7 +369,9 @@ class AttendXRepository(
                     .put("subject", p.subject)
                     .put("code", p.code)
                     .put("facultyName", p.facultyName)
+                    .put("facultyId", p.facultyId)
                     .put("room", p.room)
+                    .put("colorHex", PeriodPalette.normalizeHex(p.colorHex))
                     .put("startMinutes", p.startMinutes)
                     .put("endMinutes", p.endMinutes)
                     .put("isBreak", p.isBreak)
@@ -318,7 +395,9 @@ class AttendXRepository(
                             subject = o.optString("subject"),
                             code = o.optString("code"),
                             facultyName = o.optString("facultyName"),
+                            facultyId = o.optString("facultyId"),
                             room = o.optString("room"),
+                            colorHex = PeriodPalette.normalizeHex(o.optString("colorHex", "")),
                             startMinutes = o.optInt("startMinutes", 540),
                             endMinutes = o.optInt("endMinutes", 590),
                             isBreak = o.optBoolean("isBreak", false)
@@ -473,19 +552,7 @@ class AttendXRepository(
 
     /** Atomically commits all restored entities in a single SharedPreferences transaction. */
     fun saveAllForRestore(data: PersistedData): Boolean {
-        val profileJson = JSONObject()
-            .put("repName", data.profile.repName)
-            .put("repEmail", data.profile.repEmail)
-            .put("repRoll", data.profile.repRoll)
-            .put("institution", data.profile.institution)
-            .put("department", data.profile.department)
-            .put("branch", data.profile.branch)
-            .put("semester", data.profile.semester)
-            .put("year", data.profile.year)
-            .put("section", data.profile.section)
-            .put("tutorName", data.profile.tutorName)
-            .put("phone", data.profile.phone)
-            .toString()
+        val profileJson = serializeProfile(data.profile).toString()
 
         val studentsArr = JSONArray().apply {
             data.students.forEach { s ->
@@ -512,7 +579,9 @@ class AttendXRepository(
                 put(JSONObject()
                     .put("id", p.id).put("dayOfWeek", p.dayOfWeek).put("label", p.label)
                     .put("subject", p.subject).put("code", p.code).put("facultyName", p.facultyName)
-                    .put("room", p.room).put("startMinutes", p.startMinutes)
+                    .put("facultyId", p.facultyId).put("room", p.room)
+                    .put("colorHex", PeriodPalette.normalizeHex(p.colorHex))
+                    .put("startMinutes", p.startMinutes)
                     .put("endMinutes", p.endMinutes).put("isBreak", p.isBreak))
             }
         }
@@ -551,5 +620,97 @@ class AttendXRepository(
             .remove("sessions")
             .remove("activities")
             .apply()
+    }
+
+    fun saveBackupHistory(list: List<BackupHistoryEntry>) {
+        val arr = JSONArray()
+        list.take(30).forEach { e ->
+            arr.put(
+                JSONObject()
+                    .put("id", e.id)
+                    .put("action", e.action)
+                    .put("format", e.format)
+                    .put("studentsCount", e.studentsCount)
+                    .put("sessionsCount", e.sessionsCount)
+                    .put("sizeBytes", e.sizeBytes)
+                    .put("timestampMs", e.timestampMs)
+            )
+        }
+        prefs.edit().putString("backup_history", arr.toString()).apply()
+    }
+
+    private fun readBackupHistory(): List<BackupHistoryEntry> {
+        val raw = prefs.getString("backup_history", null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    add(
+                        BackupHistoryEntry(
+                            id = o.optString("id"),
+                            action = o.optString("action", "BACKUP"),
+                            format = o.optString("format", "JSON"),
+                            studentsCount = o.optInt("studentsCount", 0),
+                            sessionsCount = o.optInt("sessionsCount", 0),
+                            sizeBytes = o.optLong("sizeBytes", 0L),
+                            timestampMs = o.optLong("timestampMs", 0L)
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun readLoginHistory(): List<LoginHistoryEntry> {
+        val raw = prefs.getString("login_history", null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    add(
+                        LoginHistoryEntry(
+                            id = o.optString("id"),
+                            method = o.optString("method"),
+                            status = o.optString("status"),
+                            detail = o.optString("detail"),
+                            timestampMs = o.optLong("timestampMs", 0L)
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun measureStorage(context: Context): StorageBreakdown {
+        val avatarPath = readProfile().photoPath
+        val avatarFile = if (avatarPath.isNotBlank()) File(avatarPath) else ProfilePhotoStorage.avatarFile(context)
+        val exportCacheDir = File(context.applicationContext.cacheDir, "exports")
+        return StorageCalculator.buildBreakdown(
+            studentsJson = prefs.getString("students", null),
+            sessionsJson = prefs.getString("sessions", null),
+            profileJson = prefs.getString("profile", null),
+            preferencesJson = prefs.getString("preferences", null),
+            facultyJson = prefs.getString("faculty", null),
+            periodsJson = prefs.getString("periods", null),
+            holidaysJson = prefs.getString("holidays", null),
+            activitiesJson = prefs.getString("activities", null),
+            backupHistoryJson = prefs.getString("backup_history", null),
+            loginHistoryJson = prefs.getString("login_history", null),
+            avatarFile = avatarFile,
+            exportCacheDir = exportCacheDir
+        )
+    }
+
+    /** Clears ONLY temporary exported files inside cacheDir/exports/; never touches user records. */
+    fun clearExportCache(context: Context): Long {
+        val cacheRoot = context.applicationContext.cacheDir
+        val exportCacheDir = File(cacheRoot, "exports")
+        return StorageCalculator.clearExportCacheSafely(exportCacheDir, cacheRoot)
     }
 }

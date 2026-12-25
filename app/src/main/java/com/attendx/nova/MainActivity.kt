@@ -27,9 +27,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,21 +41,38 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.attendx.nova.data.BackNavigationResult
+import com.attendx.nova.data.CompanionStyle
+import com.attendx.nova.data.LifecycleShakeEffect
+import com.attendx.nova.data.NavigationHelper
+import com.attendx.nova.data.ShakeAction
 import com.attendx.nova.model.AppDestination
 import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.ui.components.AttendXBackground
 import com.attendx.nova.ui.components.AttendXBottomDock
+import com.attendx.nova.ui.components.NovaChatFab
+import com.attendx.nova.ui.components.NovaChatSheet
 import com.attendx.nova.ui.screens.AttendanceCalendarScreen
+import com.attendx.nova.ui.screens.EditProfileSheet
 import com.attendx.nova.ui.screens.ExportCenterScreen
 import com.attendx.nova.ui.screens.FacultyScreen
 import com.attendx.nova.ui.screens.HolidayCalendarScreen
 import com.attendx.nova.ui.screens.HomeDashboardScreen
 import com.attendx.nova.ui.screens.LaunchIntroScreen
 import com.attendx.nova.ui.screens.MarkAttendanceScreen
+import com.attendx.nova.ui.screens.MoreHubScreen
 import com.attendx.nova.ui.screens.OnboardingWizardScreen
 import com.attendx.nova.ui.screens.PrivacyPolicyScreen
 import com.attendx.nova.ui.screens.ReportsAnalyticsScreen
+import com.attendx.nova.ui.screens.SettingsAboutScreen
+import com.attendx.nova.ui.screens.SettingsAccountScreen
+import com.attendx.nova.ui.screens.SettingsAiCompanionScreen
+import com.attendx.nova.ui.screens.SettingsAppearanceScreen
+import com.attendx.nova.ui.screens.SettingsDataBackupScreen
+import com.attendx.nova.ui.screens.SettingsNotificationsScreen
 import com.attendx.nova.ui.screens.SettingsScreen
+import com.attendx.nova.ui.screens.SettingsSecurityScreen
+import com.attendx.nova.ui.screens.SettingsStorageScreen
 import com.attendx.nova.ui.screens.StudentsScreen
 import com.attendx.nova.ui.screens.TermsConditionsScreen
 import com.attendx.nova.ui.screens.TimetableScreen
@@ -77,7 +97,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
+    val novaChatState by viewModel.novaChatState.collectAsStateWithLifecycle()
+    var showNovaChat by remember { mutableStateOf(false) }
+    var showMarkEditProfile by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    DisposableEffect(viewModel) {
+        viewModel.startNetworkMonitor()
+        onDispose { viewModel.stopNetworkMonitor() }
+    }
 
     LaunchedEffect(state.snackbarMessage) {
         val msg = state.snackbarMessage ?: return@LaunchedEffect
@@ -92,10 +121,34 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
         viewModel.clearSnackbar()
     }
 
+    val activeCompanion = remember(state.preferences.aiCompanionId) {
+        CompanionStyle.fromId(state.preferences.aiCompanionId)
+    }
+    val activeShakeAction = remember(state.preferences.shakeAction) {
+        ShakeAction.fromId(state.preferences.shakeAction)
+    }
+
+    LifecycleShakeEffect(
+        enabled = !state.showSplash && !state.showOnboarding &&
+            state.preferences.shakeGestureEnabled && activeShakeAction != ShakeAction.NONE,
+        sensitivity = state.preferences.shakeSensitivity,
+        baselineOffsetG = state.preferences.shakeBaselineOffset,
+        onShakeTriggered = {
+            when (activeShakeAction) {
+                ShakeAction.OPEN_MARK -> viewModel.selectTab(AppDestination.MARK)
+                ShakeAction.OPEN_SCHEDULE -> viewModel.selectTab(AppDestination.SCHEDULE)
+                ShakeAction.REFRESH_STATUS -> viewModel.refreshNetworkStatus()
+                ShakeAction.NONE -> Unit
+            }
+        }
+    )
+
     AttendXNovaTheme(
         themeMode = state.themeMode,
         accentOption = state.accentOption,
-        animationMode = state.animationMode
+        animationMode = state.animationMode,
+        animatedIconsEnabled = state.preferences.animatedIconsEnabled,
+        dynamicThemeEnabled = state.preferences.dynamicThemeEnabled
     ) {
         when {
             state.showSplash -> {
@@ -112,11 +165,11 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
             }
 
             else -> {
-                BackHandler(enabled = state.secondaryRoute != SecondaryRoute.NONE || state.currentTab != AppDestination.HOME) {
-                    if (state.secondaryRoute != SecondaryRoute.NONE) {
-                        viewModel.closeSecondary()
-                    } else if (state.currentTab != AppDestination.HOME) {
-                        viewModel.selectTab(AppDestination.HOME)
+                BackHandler(enabled = NavigationHelper.resolveBackNavigation(state.currentTab, state.secondaryRoute) != BackNavigationResult.EXIT_APP) {
+                    when (NavigationHelper.resolveBackNavigation(state.currentTab, state.secondaryRoute)) {
+                        BackNavigationResult.CLOSE_SECONDARY -> viewModel.closeSecondary()
+                        BackNavigationResult.RETURN_TO_HOME -> viewModel.selectTab(AppDestination.HOME)
+                        BackNavigationResult.EXIT_APP -> Unit
                     }
                 }
 
@@ -132,6 +185,7 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                         bottomBar = {
                             AttendXBottomDock(
                                 selectedTab = state.currentTab,
+                                secondaryRoute = state.secondaryRoute,
                                 onSelect = viewModel::selectTab
                             )
                         }
@@ -261,6 +315,8 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
 
                                         key == "tab:HOME" -> HomeDashboardScreen(
                                             state = state,
+                                            networkStatus = networkStatus,
+                                            onRecheckNetwork = viewModel::refreshNetworkStatus,
                                             onNavigateTab = viewModel::selectTab,
                                             onOpenSecondary = viewModel::openSecondary,
                                             onUpdateProfile = viewModel::updateProfile,
@@ -282,6 +338,7 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             onUnlockSession = viewModel::unlockAttendanceSession,
                                             onOpenStudents = { viewModel.openSecondary(SecondaryRoute.STUDENTS) },
                                             onOpenExport = { viewModel.openSecondary(SecondaryRoute.EXPORT) },
+                                            onOpenEditProfile = { showMarkEditProfile = true },
                                             contentPadding = screenPadding
                                         )
 
@@ -293,7 +350,14 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             contentPadding = screenPadding
                                         )
 
-                                        key == "tab:REPORTS" -> ReportsAnalyticsScreen(
+                                        key == "sec:REPORTS" -> ReportsAnalyticsScreen(
+                                            state = state,
+                                            onOpenSecondary = viewModel::openSecondary,
+                                            onBack = viewModel::closeSecondary,
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "tab:MORE" -> MoreHubScreen(
                                             state = state,
                                             onOpenSecondary = viewModel::openSecondary,
                                             contentPadding = screenPadding
@@ -302,25 +366,131 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                         key == "tab:SETTINGS" -> SettingsScreen(
                                             state = state,
                                             onUpdateProfile = viewModel::updateProfile,
+                                            onOpenSecondary = viewModel::openSecondary,
+                                            onGoHome = { viewModel.selectTab(AppDestination.HOME) },
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "sec:SETTINGS_ACCOUNT" -> SettingsAccountScreen(
+                                            profile = state.profile,
+                                            avatarVersion = state.avatarVersion,
+                                            onBack = viewModel::closeSecondary,
+                                            onUpdateProfile = viewModel::updateProfile,
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "sec:SETTINGS_SECURITY" -> SettingsSecurityScreen(
+                                            loginHistory = state.loginHistory,
+                                            autoLogoutTimeout = state.preferences.autoLogoutTimeout,
+                                            onBack = viewModel::closeSecondary,
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "sec:SETTINGS_APPEARANCE" -> SettingsAppearanceScreen(
+                                            themeMode = state.themeMode,
+                                            accentOption = state.accentOption,
+                                            animationMode = state.animationMode,
+                                            preferences = state.preferences,
+                                            onBack = viewModel::closeSecondary,
                                             onSetThemeMode = viewModel::setThemeMode,
                                             onSetAccent = viewModel::setAccentOption,
                                             onSetAnimationMode = viewModel::setAnimationMode,
-                                            onToggleSound = viewModel::toggleSound,
-                                            onToggleHaptics = viewModel::toggleHaptics,
-                                            onToggleVoice = viewModel::toggleVoiceAlerts,
-                                            onSetThreshold = viewModel::setLowThreshold,
+                                            onUpdatePreferences = viewModel::updatePreferences,
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "sec:SETTINGS_NOTIFICATIONS" -> SettingsNotificationsScreen(
+                                            preferences = state.preferences,
+                                            onBack = viewModel::closeSecondary,
+                                            onUpdatePreferences = viewModel::updatePreferences,
+                                            onOpenVoiceSuite = { viewModel.openSecondary(SecondaryRoute.SETTINGS_APPEARANCE) },
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "sec:SETTINGS_AI_COMPANION" -> SettingsAiCompanionScreen(
+                                            selectedCompanionId = state.preferences.aiCompanionId,
+                                            backendConfigured = novaChatState.backendConfigured,
+                                            onBack = viewModel::closeSecondary,
+                                            onSelectCompanion = viewModel::setAiCompanion,
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "sec:SETTINGS_DATA_BACKUP" -> {
+                                            val estBytes = remember(state.students.size, state.sessions.size, state.periods.size, state.faculty.size) {
+                                                viewModel.exportBackupJson().toByteArray(Charsets.UTF_8).size.toLong()
+                                            }
+                                            SettingsDataBackupScreen(
+                                                state = state,
+                                                estimatedBackupBytes = estBytes,
+                                                onBack = viewModel::closeSecondary,
+                                                onOpenTimetable = { viewModel.selectTab(AppDestination.SCHEDULE) },
+                                                onShareBackup = viewModel::shareBackupFile,
+                                                onPreviewRestore = viewModel::previewRestoreJson,
+                                                onApplyRestore = viewModel::applyPendingRestore,
+                                                onDismissRestore = viewModel::dismissRestorePreview,
+                                                onSetBackupReminder = viewModel::setBackupReminder,
+                                                onEndSemesterReset = viewModel::endSemesterResetSessions,
+                                                contentPadding = screenPadding
+                                            )
+                                        }
+
+                                        key == "sec:SETTINGS_STORAGE" -> SettingsStorageScreen(
+                                            breakdown = state.storageBreakdown,
+                                            onBack = viewModel::closeSecondary,
+                                            onRefresh = viewModel::refreshStorage,
+                                            onClearExportCache = viewModel::clearExportCache,
+                                            contentPadding = screenPadding
+                                        )
+
+                                        key == "sec:SETTINGS_ABOUT" -> SettingsAboutScreen(
+                                            onBack = viewModel::closeSecondary,
                                             onOpenSecondary = viewModel::openSecondary,
-                                            onShareBackup = viewModel::shareBackupFile,
-                                            onPreviewRestore = viewModel::previewRestoreJson,
-                                            onApplyRestore = viewModel::applyPendingRestore,
-                                            onDismissRestore = viewModel::dismissRestorePreview,
-                                            onEndSemesterReset = viewModel::endSemesterResetSessions,
-                                            onLoadSampleClass = viewModel::loadSampleClass,
                                             contentPadding = screenPadding
                                         )
                                     }
                                 }
+
+                                // Dock-safe floating Nova Chat button (hidden while sheet is open, on Mark, or when companion == None)
+                                if (activeCompanion.isEnabled && !showNovaChat && state.secondaryRoute == SecondaryRoute.NONE && state.currentTab != AppDestination.MARK) {
+                                    NovaChatFab(
+                                        isOffline = novaChatState.isOffline,
+                                        backendConfigured = novaChatState.backendConfigured,
+                                        companion = activeCompanion,
+                                        onClick = { showNovaChat = true },
+                                        modifier = Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .padding(
+                                                end = 16.dp,
+                                                bottom = innerPadding.calculateBottomPadding() + 14.dp
+                                            )
+                                    )
+                                }
                             }
+                        }
+
+                        if (showNovaChat) {
+                            NovaChatSheet(
+                                state = novaChatState,
+                                companion = activeCompanion,
+                                onAcceptPrivacy = viewModel::setNovaPrivacyAccepted,
+                                onSendMessage = viewModel::sendNovaMessage,
+                                onRetryMessage = viewModel::retryNovaMessage,
+                                onClearConversation = viewModel::clearNovaConversation,
+                                onMinimize = { showNovaChat = false },
+                                onDismiss = { showNovaChat = false }
+                            )
+                        }
+
+                        if (showMarkEditProfile) {
+                            EditProfileSheet(
+                                profile = state.profile,
+                                avatarVersion = state.avatarVersion,
+                                onDismiss = { showMarkEditProfile = false },
+                                onSave = { updated, avatarChanged ->
+                                    viewModel.updateProfile(updated, avatarChanged)
+                                    showMarkEditProfile = false
+                                }
+                            )
                         }
                     }
                 }

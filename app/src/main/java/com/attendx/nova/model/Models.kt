@@ -76,7 +76,9 @@ data class Period(
     val room: String = "",
     val startMinutes: Int, // minutes from midnight (e.g. 8:40 = 520)
     val endMinutes: Int,
-    val isBreak: Boolean = false
+    val isBreak: Boolean = false,
+    val facultyId: String = "",
+    val colorHex: String = ""
 ) {
     val startTimeFormatted: String get() = formatMinutes(startMinutes)
     val endTimeFormatted: String get() = formatMinutes(endMinutes)
@@ -157,10 +159,30 @@ data class ClassProfile(
     val year: String = "1st Year",
     val section: String = "Section A",
     val tutorName: String = "",
-    val phone: String = ""
+    val phone: String = "",
+    val photoPath: String = "",
+    val className: String = "",
+    val academicYearStart: Int = 0,
+    val academicYearEnd: Int = 0,
+    val tutorPhone: String = "",
+    val tutorEmail: String = ""
 ) {
+    val academicYearLabel: String
+        get() = if (academicYearStart > 0 && academicYearEnd > academicYearStart) {
+            "$academicYearStart–$academicYearEnd"
+        } else ""
+
+    val initials: String
+        get() = repName
+            .trim()
+            .split(Regex("\\s+"))
+            .mapNotNull { it.firstOrNull()?.uppercase() }
+            .take(2)
+            .joinToString("")
+            .ifBlank { "CR" }
+
     val classLabel: String
-        get() = listOf(department, section)
+        get() = listOf(className.ifBlank { department }, section)
             .filter { it.isNotBlank() }
             .joinToString(" • ")
             .ifBlank { "Set up your class" }
@@ -176,7 +198,43 @@ data class AppPreferences(
     val lowAttendanceThreshold: Int = 75,
     val onboardingCompleted: Boolean = false,
     val termsAccepted: Boolean = false,
-    val lastBackupAtMs: Long = 0L
+    val lastBackupAtMs: Long = 0L,
+    val dynamicThemeEnabled: Boolean = false,
+    val animatedIconsEnabled: Boolean = true,
+    val soundVolume: Float = 0.8f,
+    val hapticIntensity: Float = 0.7f,
+    val hapticPattern: String = "SINGLE",
+    val ttsSpeed: Float = 1.0f,
+    val ttsVolume: Float = 0.8f,
+    val ttsGreetingEnabled: Boolean = false,
+    val pushNotificationsEnabled: Boolean = false,
+    val lowAttendanceAlertEnabled: Boolean = true,
+    val periodReminderEnabled: Boolean = false,
+    val shakeGestureEnabled: Boolean = false,
+    val shakeSensitivity: Float = 0.65f,
+    val shakeAction: String = "OPEN_MARK",
+    val shakeBaselineOffset: Float = 0f,
+    val aiCompanionId: String = "ALEX",
+    val backupReminderFrequency: String = "NEVER",
+    val autoLogoutTimeout: String = "NEVER"
+)
+
+data class BackupHistoryEntry(
+    val id: String = UUID.randomUUID().toString(),
+    val action: String, // "BACKUP" or "RESTORE"
+    val format: String = "JSON",
+    val studentsCount: Int = 0,
+    val sessionsCount: Int = 0,
+    val sizeBytes: Long = 0L,
+    val timestampMs: Long = System.currentTimeMillis()
+)
+
+data class LoginHistoryEntry(
+    val id: String = UUID.randomUUID().toString(),
+    val method: String,
+    val status: String,
+    val detail: String = "",
+    val timestampMs: Long = System.currentTimeMillis()
 )
 
 data class ActivityEntry(
@@ -246,7 +304,7 @@ enum class AppDestination(val label: String) {
     HOME("Home"),
     MARK("Mark"),
     SCHEDULE("Schedule"),
-    REPORTS("Reports"),
+    MORE("More"),
     SETTINGS("Settings")
 }
 
@@ -254,9 +312,18 @@ enum class SecondaryRoute {
     NONE,
     STUDENTS,
     FACULTY,
+    REPORTS,
     CALENDAR,
     HOLIDAYS,
     EXPORT,
     PRIVACY_POLICY,
-    TERMS_CONDITIONS
+    TERMS_CONDITIONS,
+    SETTINGS_ACCOUNT,
+    SETTINGS_SECURITY,
+    SETTINGS_APPEARANCE,
+    SETTINGS_NOTIFICATIONS,
+    SETTINGS_AI_COMPANION,
+    SETTINGS_DATA_BACKUP,
+    SETTINGS_STORAGE,
+    SETTINGS_ABOUT
 }

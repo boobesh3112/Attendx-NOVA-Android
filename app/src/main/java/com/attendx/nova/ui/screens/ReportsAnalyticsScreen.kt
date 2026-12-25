@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Cancel
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,14 +48,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.attendx.nova.data.AttendanceAnalytics
+import com.attendx.nova.data.FacultyDistributionCalculator
 import com.attendx.nova.model.ExportScope
 import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.ui.components.ClassRadarChart
 import com.attendx.nova.ui.components.EmptyStateCard
+import com.attendx.nova.ui.components.FacultyDistributionPieChartCard
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.MetricTile
 import com.attendx.nova.ui.components.PrimaryPillButton
-import com.attendx.nova.ui.components.ProgressBarTrack
 import com.attendx.nova.ui.components.StatusPill
 import com.attendx.nova.ui.components.TrendLineChart
 import com.attendx.nova.ui.components.WeekdayBarChart
@@ -71,10 +74,14 @@ import java.time.format.DateTimeFormatter
 fun ReportsAnalyticsScreen(
     state: AttendXUiState,
     onOpenSecondary: (SecondaryRoute) -> Unit,
+    onBack: (() -> Unit)? = null,
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
     var scope by remember { mutableStateOf(ExportScope.LAST_30_DAYS) }
+    val facultyDistribution = remember(state.periods, state.faculty) {
+        FacultyDistributionCalculator.compute(state.periods, state.faculty)
+    }
 
     val filteredSessions = remember(state.sessions, scope) {
         AttendanceAnalytics.filterSessionsByScope(state.sessions, scope)
@@ -128,9 +135,24 @@ fun ReportsAnalyticsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Analytics", style = MaterialTheme.typography.headlineLarge, color = ext.textPrimary)
-                    Text("${state.profile.classLabel} • Insights", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = "Navigate back",
+                                tint = ext.textPrimary
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Analytics", style = MaterialTheme.typography.headlineLarge, color = ext.textPrimary)
+                        Text("${state.profile.classLabel} • Insights", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+                    }
                 }
                 PrimaryPillButton(
                     text = "Export",
@@ -191,6 +213,9 @@ fun ReportsAnalyticsScreen(
                     title = "No attendance data in this period",
                     message = "Mark attendance sessions or choose a wider date range to unlock trends, rankings, and alerts."
                 )
+            }
+            item {
+                FacultyDistributionPieChartCard(result = facultyDistribution)
             }
         } else {
             // 4 KPI Tiles
@@ -377,39 +402,9 @@ fun ReportsAnalyticsScreen(
                 }
             }
 
-            // Faculty Period Distribution (derived from real timetable periods)
-            val facultyCounts = state.periods
-                .filter { !it.isBreak && it.facultyName.isNotBlank() }
-                .groupingBy { it.facultyName }
-                .eachCount()
-                .entries
-                .sortedByDescending { it.value }
-            if (facultyCounts.isNotEmpty()) {
-                item {
-                    val totalPeriodsCount = facultyCounts.sumOf { it.value }.coerceAtLeast(1)
-                    GlassCard {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Faculty Distribution", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
-                            Text("Weekly slots", style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        facultyCounts.take(6).forEach { (facName, count) ->
-                            val frac = count.toFloat() / totalPeriodsCount.toFloat()
-                            Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(facName, style = MaterialTheme.typography.bodySmall, color = ext.textPrimary)
-                                    Text("$count slots (${(frac * 100).toInt()}%)", style = MonoNumericStyle.copy(fontSize = 11.sp), color = ext.accent)
-                                }
-                                Spacer(Modifier.height(4.dp))
-                                ProgressBarTrack(progress = frac, color = ext.accent, height = 6.dp)
-                            }
-                        }
-                    }
-                }
+            // Faculty Distribution Pie Chart (assigned timetable periods; honest empty state if none)
+            item {
+                FacultyDistributionPieChartCard(result = facultyDistribution)
             }
 
             // Compact Monthly Attendance Heatmap
