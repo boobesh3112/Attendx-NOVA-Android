@@ -78,8 +78,13 @@ fun AttendanceCalendarScreen(
     var month by remember { mutableStateOf(YearMonth.now()) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
 
+    val daySeriesByDate = remember(state.sessions) {
+        AttendanceAnalytics.computeDaySeries(state.sessions).associateBy { it.date.toString() }
+    }
     val sessionsByDate = remember(state.sessions) {
-        state.sessions.filter { it.markedCount > 0 }.associateBy { it.dateIso }
+        state.sessions.filter { it.markedCount > 0 }
+            .groupBy { it.dateIso }
+            .mapValues { (_, list) -> list.sortedByDescending { if (it.periodId == "daily") Long.MAX_VALUE else it.savedAt } }
     }
     val holidaysByDate = remember(state.holidays) { state.holidays.associateBy { it.dateIso } }
 
@@ -109,13 +114,13 @@ fun AttendanceCalendarScreen(
                 onSelectDate = { selectedDate = it },
                 dayColorProvider = { date ->
                     val iso = date.toString()
-                    val session = sessionsByDate[iso]
+                    val point = daySeriesByDate[iso]
+                    val pct = point?.percentage
                     when {
                         holidaysByDate.containsKey(iso) -> StatusHoliday
-                        session == null -> null
-                        session.markedCount == 0 -> null
-                        (session.attendedCount * 100f / session.markedCount) >= 90f -> StatusPresent
-                        (session.attendedCount * 100f / session.markedCount) >= state.preferences.lowAttendanceThreshold -> ext.accent
+                        pct == null -> null
+                        pct >= 90f -> StatusPresent
+                        pct >= state.preferences.lowAttendanceThreshold -> ext.accent
                         else -> StatusAbsent
                     }
                 }
@@ -124,7 +129,9 @@ fun AttendanceCalendarScreen(
 
         item {
             val iso = selectedDate.toString()
-            val session = sessionsByDate[iso]
+            val dayPoint = daySeriesByDate[iso]
+            val daySessions = sessionsByDate[iso].orEmpty()
+            val primarySession = daySessions.firstOrNull()
             val holiday = holidaysByDate[iso]
             GlassCard {
                 Row(
@@ -144,17 +151,25 @@ fun AttendanceCalendarScreen(
                     Text("Holiday: ${holiday.name}", style = MaterialTheme.typography.titleSmall, color = StatusHoliday)
                 }
                 Spacer(Modifier.height(8.dp))
-                if (session == null) {
+                if (dayPoint == null || primarySession == null) {
                     Text("No attendance recorded for this date.", style = MaterialTheme.typography.bodyMedium, color = ext.textSecondary)
                 } else {
+                    val pctLabel = dayPoint.percentage?.let { "%.1f%%".format(it) } ?: "No Data"
                     Text(
-                        "Present: ${session.presentCount} • On Duty: ${session.onDutyCount} • Absent: ${session.absentCount} • Leave: ${session.leaveCount}",
-                        style = MonoNumericStyle.copy(fontSize = 13.sp),
+                        "$pctLabel • P: ${dayPoint.present} • OD: ${dayPoint.onDuty} • A: ${dayPoint.absent} • L: ${dayPoint.leave} • O: ${dayPoint.other}",
+                        style = MonoNumericStyle.copy(fontSize = 12.sp),
                         color = ext.textPrimary
                     )
+                    if (daySessions.size > 1) {
+                        Text(
+                            "Aggregated across ${daySessions.size} sessions; showing roster statuses from ${if (primarySession.periodId == "daily") "Daily" else primarySession.periodId}.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ext.textSecondary
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                     state.students.take(15).forEach { stu ->
-                        val st = session.entries[stu.id] ?: AttendanceStatus.UNMARKED
+                        val st = primarySession.entries[stu.id] ?: AttendanceStatus.UNMARKED
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

@@ -1,6 +1,7 @@
 package com.attendx.nova.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.attendx.nova.model.ActivityEntry
 import com.attendx.nova.model.AppPreferences
 import com.attendx.nova.model.AttendanceSession
@@ -25,10 +26,11 @@ data class PersistedData(
     val activities: List<ActivityEntry> = emptyList()
 )
 
-class AttendXRepository(context: Context) {
-
-    private val prefs = context.applicationContext.getSharedPreferences("attendx_nova_v2", Context.MODE_PRIVATE)
-    private val legacyPrefs = context.applicationContext.getSharedPreferences("attendx_native", Context.MODE_PRIVATE)
+class AttendXRepository(
+    context: Context,
+    private val prefs: SharedPreferences = context.applicationContext.getSharedPreferences("attendx_nova_v2", Context.MODE_PRIVATE),
+    private val legacyPrefs: SharedPreferences = context.applicationContext.getSharedPreferences("attendx_native", Context.MODE_PRIVATE)
+) {
 
     fun loadAll(): PersistedData {
         val migratedCount = migrateLegacyPrototypeIfNeeded()
@@ -52,9 +54,22 @@ class AttendXRepository(context: Context) {
         return PersistedData(profile, preferences, students, faculty, periods, holidays, sessions, activities)
     }
 
-    /** Idempotent, non-destructive migration from the original AttendX Nova prototype store. */
+    /**
+     * Idempotent, atomic, non-destructive migration from the original AttendX Nova prototype store.
+     * - Leaves `attendx_native` completely untouched.
+     * - Refuses to overwrite existing `students`/`sessions` if current JSON is corrupt/unparseable.
+     * - Commits migrated records AND `legacy_migrated_v1 = true` in a single atomic commit();
+     *   if commit() returns false, migration marker is NOT set so next launch can safely retry.
+     */
     private fun migrateLegacyPrototypeIfNeeded(): Int {
         if (prefs.getBoolean("legacy_migrated_v1", false)) return 0
+
+        val existingStudentsRaw = prefs.getString("students", null)
+        val existingSessionsRaw = prefs.getString("sessions", null)
+        if (!isJsonArrayReadableOrAbsent(existingStudentsRaw) || !isJsonArrayReadableOrAbsent(existingSessionsRaw)) {
+            return 0
+        }
+
         val legacyStudentsRaw = legacyPrefs.getString("students", null)
         val legacyAttendance = legacyPrefs.all
             .filter { (k, v) -> k.startsWith("attendance:") && v is String }
@@ -67,10 +82,28 @@ class AttendXRepository(context: Context) {
             legacyStudentsRaw = legacyStudentsRaw,
             legacyAttendanceByDate = legacyAttendance
         )
-        if (result.migratedStudents > 0) saveStudents(result.students)
-        if (result.migratedSessions > 0) saveSessions(result.sessions)
-        prefs.edit().putBoolean("legacy_migrated_v1", true).apply()
-        return result.migratedStudents + result.migratedSessions
+
+        val editor = prefs.edit()
+        if (result.migratedStudents > 0) {
+            editor.putString("students", serializeStudents(result.students).toString())
+        }
+        if (result.migratedSessions > 0) {
+            editor.putString("sessions", serializeSessions(result.sessions).toString())
+        }
+        editor.putBoolean("legacy_migrated_v1", true)
+        editor.putInt("legacy_migrated_skipped_count", result.skippedMalformed)
+        val committed = editor.commit()
+        return if (committed) result.migratedStudents + result.migratedSessions else 0
+    }
+
+    private fun isJsonArrayReadableOrAbsent(raw: String?): Boolean {
+        if (raw.isNullOrBlank()) return true
+        return try {
+            JSONArray(raw)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun saveProfile(profile: ClassProfile) {
@@ -148,9 +181,12 @@ class AttendXRepository(context: Context) {
     }
 
     fun saveStudents(students: List<Student>) {
-        val arr = JSONArray()
+        prefs.edit().putString("students", serializeStudents(students).toString()).apply()
+    }
+
+    private fun serializeStudents(students: List<Student>): JSONArray = JSONArray().apply {
         students.forEach { s ->
-            arr.put(
+            put(
                 JSONObject()
                     .put("id", s.id)
                     .put("name", s.name)
@@ -165,7 +201,6 @@ class AttendXRepository(context: Context) {
                     .put("createdAt", s.createdAt)
             )
         }
-        prefs.edit().putString("students", arr.toString()).apply()
     }
 
     private fun readStudents(): List<Student> {
@@ -339,7 +374,10 @@ class AttendXRepository(context: Context) {
     }
 
     fun saveSessions(list: List<AttendanceSession>) {
-        val arr = JSONArray()
+        prefs.edit().putString("sessions", serializeSessions(list).toString()).apply()
+    }
+
+    private fun serializeSessions(list: List<AttendanceSession>): JSONArray = JSONArray().apply {
         list.forEach { s ->
             val entriesObj = JSONObject()
             s.entries.forEach { (stuId, status) ->
@@ -347,7 +385,7 @@ class AttendXRepository(context: Context) {
                     entriesObj.put(stuId, status.name)
                 }
             }
-            arr.put(
+            put(
                 JSONObject()
                     .put("dateIso", s.dateIso)
                     .put("periodId", s.periodId)
@@ -356,7 +394,6 @@ class AttendXRepository(context: Context) {
                     .put("entries", entriesObj)
             )
         }
-        prefs.edit().putString("sessions", arr.toString()).apply()
     }
 
     private fun readSessions(): List<AttendanceSession> {

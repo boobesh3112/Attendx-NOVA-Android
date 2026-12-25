@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.attendx.nova.R
+import com.attendx.nova.data.StudentCodeEncoder
 import com.attendx.nova.model.ClassProfile
 import com.attendx.nova.model.Student
 import com.attendx.nova.model.StudentAttendanceStat
@@ -272,7 +273,7 @@ fun StudentProfileModalSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(44.dp)
+                            .height(48.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(if (selected) ext.accentContainer else Color.Transparent)
                             .clickable { selectedTab = idx },
@@ -338,47 +339,51 @@ fun StudentProfileModalSheet(
                     }
 
                     1 -> {
+                        val qrPayload = remember(student) { StudentCodeEncoder.buildMinimalQrPayload(student) }
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             VisualQrCard(
-                                payload = "${student.rollNumber}|${student.registerNumber}|${student.id}",
-                                caption = idSummary.ifBlank { student.id.take(12) }
+                                payload = qrPayload,
+                                caption = idSummary.ifBlank { qrPayload.ifBlank { "UNASSIGNED" } }
                             )
                             Text(
-                                "Visual student ID matrix generated deterministically from roll & registration numbers.",
+                                "Standards-compliant QR Code (ISO/IEC 18004, UTF-8, ECC-M, 4-module quiet zone). Encodes minimal ID only — no phone, email, or name.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = ext.textSecondary
                             )
                             PrimaryPillButton(
                                 text = "Copy ID Payload",
                                 icon = Icons.Rounded.ContentCopy,
-                                onClick = { copyToClipboard("Student ID", idSummary.ifBlank { student.id }) },
+                                onClick = { copyToClipboard("Student QR Payload", qrPayload) },
+                                enabled = qrPayload.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
 
                     else -> {
+                        val barcodePayload = remember(student) { StudentCodeEncoder.buildBarcodePayload(student) }
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             VisualBarcodeCard(
-                                code = student.registerNumber.ifBlank { student.rollNumber }
+                                code = barcodePayload
                             )
                             Text(
-                                "High-contrast student barcode graphic for quick visual lookup.",
+                                "Standards-compliant Code 128 barcode (printable ASCII with quiet zone). Device camera scanning requires physical verification.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = ext.textSecondary
                             )
                             PrimaryPillButton(
                                 text = "Copy Number",
                                 icon = Icons.Rounded.ContentCopy,
-                                onClick = { copyToClipboard("Reg/Roll Number", student.registerNumber.ifBlank { student.rollNumber }) },
+                                onClick = { copyToClipboard("Reg/Roll Number", barcodePayload) },
+                                enabled = barcodePayload.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
