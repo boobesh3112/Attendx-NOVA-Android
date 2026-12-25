@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security &amp; Score — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes shieldDraw {
+      from { stroke-dashoffset: var(--dash-len, 64); opacity: 0.35; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes scoreRingFill {
+      from { stroke-dashoffset: 213.6; }
+      to { stroke-dashoffset: 32; }
+    }
+    @keyframes checklistReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .svg-shield-draw {
+      stroke-dasharray: var(--dash-len, 64);
+      stroke-dashoffset: var(--dash-len, 64);
+      animation: shieldDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--icon-delay, 80ms) forwards;
+    }
+    .score-ring-draw {
+      stroke-dasharray: 213.6;
+      stroke-dashoffset: 213.6;
+      animation: scoreRingFill 720ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+    }
+    .score-item-reveal {
+      animation: checklistReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--item-delay, 0ms) both;
+    }
+    .sec-row {
+      transition: transform 130ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease;
+    }
+    .sec-row:active {
+      transform: scale(0.988);
+      background-color: rgba(145, 70, 255, 0.08);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-shield-draw,
+      .score-ring-draw,
+      .score-item-reveal,
+      .sec-row {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .svg-shield-draw { stroke-dashoffset: 0 !important; }
+      .score-ring-draw { stroke-dashoffset: 32 !important; }
+      .sec-row:active { transform: none !important; }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Header -->
+      <section aria-label="Security Header" class="flex items-center gap-gutter-sm">
+        <a href="../profile-settings/ProfileSettings.html" aria-label="Back to Profile and Settings" class="sec-row min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="w-10 h-10 rounded-full bg-dark-primary-container/25 border border-dark-primary/40 text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path class="svg-shield-draw" style="--dash-len: 64; --icon-delay: 80ms;" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path class="svg-shield-draw" style="--dash-len: 16; --icon-delay: 240ms;" d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Security</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">App lock, credentials &amp; access log</span>
+        </div>
+      </section>
+
+      <!-- Security Score Card -->
+      <section aria-label="Security Score" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-primary/40 p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 80 80" class="w-20 h-20 -rotate-90" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" fill="none" class="text-dark-primary/20" stroke="currentColor" stroke-width="7"></circle>
+              <circle cx="40" cy="40" r="34" fill="none" class="text-present score-ring-draw" stroke="currentColor" stroke-width="7" stroke-linecap="round"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="security-score-num" data-design-text-token="headline-md" class="font-headline text-headline-md text-present leading-none tabular-nums">85</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">/100</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col flex-1 min-w-0 gap-1">
+            <div class="flex items-center gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Strong Protection</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-present/15 border border-present/40 font-label text-label-sm text-present">Good</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">3 of 4 lock layers active. Add a backup Pattern Lock to reach 100.</p>
+          </div>
+        </div>
+
+        <!-- Honest Capability & Protection Checklist -->
+        <div class="grid grid-cols-2 gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant/30">
+          <div class="score-item-reveal rounded-lg bg-dark-surface-container-lowest/70 border border-present/35 px-gutter-sm py-gutter-xs flex items-center gap-1.5" style="--item-delay: 140ms;">
+            <span class="material-symbols-outlined text-[16px] text-present shrink-0" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface truncate">Password Set</span>
+          </div>
+          <div class="score-item-reveal rounded-lg bg-dark-surface-container-lowest/70 border border-present/35 px-gutter-sm py-gutter-xs flex items-center gap-1.5" style="--item-delay: 195ms;">
+            <span class="material-symbols-outlined text-[16px] text-present shrink-0" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface truncate">4-Digit PIN</span>
+          </div>
+          <div class="score-item-reveal rounded-lg bg-dark-surface-container-lowest/70 border border-present/35 px-gutter-sm py-gutter-xs flex items-center gap-1.5" style="--item-delay: 250ms;">
+            <span class="material-symbols-outlined text-[16px] text-present shrink-0" aria-hidden="true">fingerprint</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface truncate">BiometricPrompt</span>
+          </div>
+          <div class="score-item-reveal rounded-lg bg-dark-surface-container-lowest/70 border border-leave/40 px-gutter-sm py-gutter-xs flex items-center gap-1.5" style="--item-delay: 305ms;">
+            <span class="material-symbols-outlined text-[16px] text-leave shrink-0" aria-hidden="true">pending</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-leave truncate">Pattern Not Set</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lock & Credential Controls -->
+      <section aria-label="Security Controls" class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-dark-primary uppercase tracking-wider px-gutter-xs">Credentials &amp; Locks</h2>
+
+        <div class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 divide-y divide-dark-outline-variant/25 overflow-hidden">
+          <a href="../security-password/SecurityPassword.html" class="sec-row min-h-[48px] px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">password</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Change Password</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">Last updated 14 days ago</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../security-pin/SecurityPin.html" class="sec-row min-h-[48px] px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pin</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">4-Digit PIN</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">Active · Quick app unlock</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../security-pattern/SecurityPattern.html" class="sec-row min-h-[48px] px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-leave flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pattern</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Pattern Lock</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">Not configured · Tap to set</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../security-biometrics/SecurityBiometrics.html" class="sec-row min-h-[48px] px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-present flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fingerprint</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Biometric Availability</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">Android BiometricPrompt ready</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Activity & Transparency -->
+      <section aria-label="Activity and Device Security" class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-dark-primary uppercase tracking-wider px-gutter-xs">Monitoring</h2>
+
+        <div class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 divide-y divide-dark-outline-variant/25 overflow-hidden">
+          <a href="../security-history/SecurityHistory.html" class="sec-row min-h-[48px] px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Login &amp; Unlock History</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">Last unlock: Today, 9:40 AM</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="rounded-xl bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">App lock credentials protect local access on this device. Biometric verification uses the Android system BiometricPrompt when supported by device hardware.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../mark-attendance/MarkAttendance.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span>
+      </a>
+      <a href="../timetable/Timetable.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span>
+      </a>
+      <a href="../analytics/Analytics.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </a>
+      <a href="../profile-settings/ProfileSettings.html" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/80 text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      const scoreEl = document.getElementById('security-score-num');
+      if (!scoreEl) return;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const target = 85;
+      if (reduced) {
+        scoreEl.textContent = String(target);
+        return;
+      }
+      const duration = 680;
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        scoreEl.textContent = String(Math.round(target * eased));
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+
+
+</body></html>

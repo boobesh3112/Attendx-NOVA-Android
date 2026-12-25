@@ -1,0 +1,861 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Export Center — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes svgPathDraw {
+      from { stroke-dashoffset: var(--dash-len, 64); opacity: 0.35; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes rangeExpandIn {
+      from { opacity: 0; transform: translateY(-6px) scaleY(0.96); }
+      to { opacity: 1; transform: translateY(0) scaleY(1); }
+    }
+    @keyframes previewCrossfade {
+      from { opacity: 0.25; transform: scale(0.99); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes bannerSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes exportRingSweep {
+      0% { stroke-dashoffset: 62.8; }
+      65% { stroke-dashoffset: 14; }
+      100% { stroke-dashoffset: 4; }
+    }
+    @keyframes exportBarProgress {
+      0% { width: 8%; }
+      65% { width: 78%; }
+      100% { width: 96%; }
+    }
+
+    .spin-slow { animation: spinSlow 1.2s linear infinite; }
+
+    .fmt-btn,
+    .dur-btn,
+    .style-btn,
+    .scale-btn,
+    button {
+      transition: transform 130ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .fmt-draw-active .fmt-svg-path {
+      stroke-dasharray: var(--dash-len, 64);
+      stroke-dashoffset: var(--dash-len, 64);
+      animation: svgPathDraw 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .fmt-draw-active .fmt-svg-path-delay {
+      stroke-dasharray: var(--dash-len, 32);
+      stroke-dashoffset: var(--dash-len, 32);
+      animation: svgPathDraw 280ms cubic-bezier(0.22, 1, 0.36, 1) 110ms forwards;
+    }
+
+    .range-expand-in {
+      transform-origin: top center;
+      animation: rangeExpandIn 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .preview-crossfade {
+      animation: previewCrossfade 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .banner-slide-in {
+      animation: bannerSlideIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .export-ring-progress {
+      stroke-dasharray: 62.8;
+      stroke-dashoffset: 62.8;
+      animation: exportRingSweep 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .export-bar-fill {
+      animation: exportBarProgress 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .svg-check-draw {
+      stroke-dasharray: var(--dash-len, 28);
+      stroke-dashoffset: var(--dash-len, 28);
+      animation: svgPathDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 60ms forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spin-slow,
+      .fmt-draw-active .fmt-svg-path,
+      .fmt-draw-active .fmt-svg-path-delay,
+      .range-expand-in,
+      .preview-crossfade,
+      .banner-slide-in,
+      .export-ring-progress,
+      .export-bar-fill,
+      .svg-check-draw {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+      .export-bar-fill {
+        width: 75% !important;
+      }
+      .fmt-btn,
+      .dur-btn,
+      .style-btn,
+      .scale-btn,
+      button {
+        transition: none !important;
+      }
+      button:active {
+        transform: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- 1. Header with Back to Analytics -->
+      <section aria-label="Export Center Header" class="flex items-center gap-gutter-sm">
+        <button id="btn-back-analytics" type="button" aria-label="Back to Analytics" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Export Center</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">II B.Tech AI &amp; DS · Reports &amp; Data</span>
+        </div>
+      </section>
+
+      <!-- State Preview Switcher (Ready / Generating / Success / Error) -->
+      <div role="group" aria-label="Export state preview" class="grid grid-cols-4 gap-gutter-xs rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+        <button id="btn-state-ready" type="button" aria-pressed="true" class="min-h-[48px] px-gutter-xs rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Ready</button>
+        <button id="btn-state-gen" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm">Generating</button>
+        <button id="btn-state-ok" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm">Success</button>
+        <button id="btn-state-err" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm">Error</button>
+      </div>
+
+      <!-- Status Banners: Generating / Success / Error -->
+      <div id="banner-generating" hidden role="status" class="rounded-xl bg-dark-primary-container/25 border border-dark-primary/50 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="shrink-0 text-dark-primary" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="2.5"></circle>
+            <circle id="export-ring-circle" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90 12 12)" class="export-ring-progress"></circle>
+          </svg>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span id="gen-title" data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Generating export...</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Compiling attendance records &amp; formatting layout</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-dark-surface-container-lowest/80 overflow-hidden" aria-hidden="true">
+          <div id="export-bar-fill" class="h-full rounded-full bg-dark-primary export-bar-fill"></div>
+        </div>
+      </div>
+
+      <div id="banner-success" hidden role="status" class="rounded-xl bg-present/15 border border-present/50 p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-8 h-8 rounded-full bg-present/20 border border-present/50 flex items-center justify-center shrink-0 text-present">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path id="ok-check-path" d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="--dash-len: 28" class="svg-check-draw"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span id="ok-title" data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface truncate">Export ready</span>
+            <span id="ok-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-present truncate">AttendX_ThisMonth.png · 1.4 MB</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="banner-error" hidden role="alert" class="rounded-xl bg-dark-error-container/70 border border-absent/60 p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
+          <span class="material-symbols-outlined text-[22px] text-dark-error shrink-0" aria-hidden="true">error</span>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-error">Export failed</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">No attendance records found for the selected range. Try another duration.</span>
+          </div>
+        </div>
+        <button id="btn-retry-export" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-error/20 border border-dark-error/60 text-dark-error font-label text-label-sm inline-flex items-center gap-1 shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+          <span>Retry</span>
+        </button>
+      </div>
+
+      <!-- 2. Selectable Export Formats (PNG, Excel, PDF, CSV, Markdown, JSON, TXT) -->
+      <section aria-label="Export Formats" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Export Format</h2>
+          <span id="selected-fmt-label" data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-primary">PNG Image</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-gutter-xs">
+          <button type="button" data-fmt="png" aria-pressed="true" class="fmt-btn fmt-draw-active min-h-[56px] p-gutter-xs rounded-xl bg-dark-primary-container border border-dark-primary ring-2 ring-dark-primary/70 text-dark-on-primary-container flex flex-col items-center justify-center gap-1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="--dash-len: 64" class="fmt-svg-path"></path>
+              <path d="M14 3v5h5M8 17l3-3 2.5 2.5L16 14l2 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="--dash-len: 32" class="fmt-svg-path-delay"></path>
+            </svg>
+            <span class="font-label text-label-sm">PNG</span>
+          </button>
+          <button type="button" data-fmt="xlsx" aria-pressed="false" class="fmt-btn min-h-[56px] p-gutter-xs rounded-xl bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center gap-1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="--dash-len: 64" class="fmt-svg-path"></path>
+              <path d="M8.5 12h7M8.5 15.5h7M12 12v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="--dash-len: 28" class="fmt-svg-path-delay"></path>
+            </svg>
+            <span class="font-label text-label-sm">Excel</span>
+          </button>
+          <button type="button" data-fmt="pdf" aria-pressed="false" class="fmt-btn min-h-[56px] p-gutter-xs rounded-xl bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center gap-1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="--dash-len: 64" class="fmt-svg-path"></path>
+              <path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="--dash-len: 28" class="fmt-svg-path-delay"></path>
+            </svg>
+            <span class="font-label text-label-sm">PDF</span>
+          </button>
+          <button type="button" data-fmt="csv" aria-pressed="false" class="fmt-btn min-h-[56px] p-gutter-xs rounded-xl bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center gap-1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="--dash-len: 64" class="fmt-svg-path"></path>
+              <path d="M8.5 12h2M13.5 12h2M8.5 15.5h2M13.5 15.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="--dash-len: 20" class="fmt-svg-path-delay"></path>
+            </svg>
+            <span class="font-label text-label-sm">CSV</span>
+          </button>
+          <button type="button" data-fmt="md" aria-pressed="false" class="fmt-btn min-h-[56px] p-gutter-xs rounded-xl bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center gap-1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="--dash-len: 64" class="fmt-svg-path"></path>
+              <path d="M8 16v-4l2 2 2-2v4M15.5 12v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="--dash-len: 28" class="fmt-svg-path-delay"></path>
+            </svg>
+            <span class="font-label text-label-sm">Markdown</span>
+          </button>
+          <button type="button" data-fmt="json" aria-pressed="false" class="fmt-btn min-h-[56px] p-gutter-xs rounded-xl bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center gap-1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="--dash-len: 64" class="fmt-svg-path"></path>
+              <path d="M10 11.5c-.8 0-1 .5-1 1v1c0 .5-.4.8-.8.8.4 0 .8.3.8.8v1c0 .5.2 1 1 1M14 11.5c.8 0 1 .5 1 1v1c0 .5.4.8.8.8-.4 0-.8.3-.8.8v1c0 .5-.2 1-1 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="--dash-len: 28" class="fmt-svg-path-delay"></path>
+            </svg>
+            <span class="font-label text-label-sm">JSON</span>
+          </button>
+          <button type="button" data-fmt="txt" aria-pressed="false" class="fmt-btn min-h-[56px] p-gutter-xs rounded-xl bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center gap-1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="--dash-len: 64" class="fmt-svg-path"></path>
+              <path d="M8.5 12h7M8.5 15h5M8.5 18h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="--dash-len: 24" class="fmt-svg-path-delay"></path>
+            </svg>
+            <span class="font-label text-label-sm">TXT</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Duration Choices (All 9 Durations) -->
+      <section aria-label="Duration Choices" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Duration</h2>
+          <span id="selected-dur-label" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">This Month</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs flex-wrap">
+          <button type="button" data-dur="Today" aria-pressed="false" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm">Today</button>
+          <button type="button" data-dur="Yesterday" aria-pressed="false" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm">Yesterday</button>
+          <button type="button" data-dur="Specific Date" aria-pressed="false" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm">Specific Date</button>
+          <button type="button" data-dur="This Week" aria-pressed="false" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm">This Week</button>
+          <button type="button" data-dur="Last 7 Days" aria-pressed="false" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm">Last 7 Days</button>
+          <button type="button" data-dur="This Month" aria-pressed="true" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-sm">This Month</button>
+          <button type="button" data-dur="Last 30 Days" aria-pressed="false" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm">Last 30 Days</button>
+          <button type="button" data-dur="Semester" aria-pressed="false" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm">Semester</button>
+          <button type="button" data-dur="Custom Range" aria-pressed="false" class="dur-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm">Custom Range</button>
+        </div>
+
+        <!-- Specific Date / Custom Range Pickers -->
+        <div id="specific-date-wrap" hidden class="pt-gutter-xs">
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Select Date</span>
+            <input type="date" value="2026-12-17" class="w-full min-h-[48px] px-gutter-md rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface font-mono text-mono-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+          </label>
+        </div>
+
+        <div id="custom-range-wrap" hidden class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Start Date</span>
+            <input type="date" value="2026-12-01" class="w-full min-h-[48px] px-gutter-sm rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface font-mono text-mono-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">End Date</span>
+            <input type="date" value="2026-12-24" class="w-full min-h-[48px] px-gutter-sm rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface font-mono text-mono-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+          </label>
+        </div>
+      </section>
+
+      <!-- 4. Format-Specific Settings (Visual Styles & Scale OR Data Options) -->
+      <section aria-label="Format Settings" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Format Settings</h2>
+
+        <!-- Visual Styles (Glass / Obsidian / Editorial / Neon) -->
+        <div id="visual-style-group" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Visual Style</span>
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <button type="button" data-style="Glass" aria-pressed="true" class="style-btn min-h-[48px] px-gutter-md rounded-xl bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-sm flex items-center justify-between">
+              <span>Glass</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-brand-violet border border-dark-on-primary-container/60"></span>
+            </button>
+            <button type="button" data-style="Obsidian" aria-pressed="false" class="style-btn min-h-[48px] px-gutter-md rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm flex items-center justify-between">
+              <span>Obsidian</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-dark-surface-container-highest border border-dark-outline"></span>
+            </button>
+            <button type="button" data-style="Editorial" aria-pressed="false" class="style-btn min-h-[48px] px-gutter-md rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm flex items-center justify-between">
+              <span>Editorial</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-dark-on-surface border border-dark-outline"></span>
+            </button>
+            <button type="button" data-style="Neon" aria-pressed="false" class="style-btn min-h-[48px] px-gutter-md rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm flex items-center justify-between">
+              <span>Neon</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-brand-magenta border border-on-duty"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Image Scale Choices (1x / 2x / 3x) -->
+        <div id="scale-group" class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Image Scale</span>
+            <span id="scale-res-label" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">2160 × 3840 px</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button type="button" data-scale="1x" data-res="1080 × 1920 px" aria-pressed="false" class="scale-btn min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-mono text-mono-md">1x</button>
+            <button type="button" data-scale="2x" data-res="2160 × 3840 px" aria-pressed="true" class="scale-btn min-h-[48px] rounded-xl bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-mono text-mono-md">2x</button>
+            <button type="button" data-scale="3x" data-res="3240 × 5760 px" aria-pressed="false" class="scale-btn min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-mono text-mono-md">3x</button>
+          </div>
+        </div>
+
+        <!-- Data Format Options (Shown for Excel / CSV / Markdown / JSON / TXT) -->
+        <div id="data-options-group" hidden class="flex flex-col gap-gutter-sm">
+          <label class="flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Include roll numbers &amp; timestamps</span>
+            <input type="checkbox" checked class="w-5 h-5 rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-dark-primary">
+          </label>
+          <label class="flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Include summary statistics header</span>
+            <input type="checkbox" checked class="w-5 h-5 rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-dark-primary">
+          </label>
+        </div>
+
+        <!-- Optional Notes -->
+        <div class="flex flex-col gap-1">
+          <label for="export-notes" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Optional Notes</label>
+          <textarea id="export-notes" rows="2" placeholder="Add remark or faculty signature note (optional)..." class="w-full p-gutter-md rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/30 focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none"></textarea>
+        </div>
+      </section>
+
+      <!-- 5. Live Export Preview -->
+      <section aria-label="Live Export Preview" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Live Export Preview</h2>
+          <span id="preview-badge" data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-dark-primary-container/35 border border-dark-primary/40 font-mono text-label-sm text-dark-primary">PNG · Glass · 2x</span>
+        </div>
+
+        <!-- Visual Card Preview (PNG / PDF) -->
+        <div id="preview-visual" class="rounded-xl bg-gradient-to-br from-dark-primary-container/45 via-dark-surface-container-high to-dark-surface-container-lowest border border-dark-primary/50 p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-headline text-title-md text-dark-on-surface">AttendX Nova Report</span>
+            <span id="preview-dur-chip" class="font-mono text-label-sm text-dark-primary">This Month</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-xs text-center">
+            <div class="rounded-lg bg-dark-surface-container-lowest/60 p-gutter-xs">
+              <span class="block font-label text-label-sm text-dark-on-surface-variant">Avg</span>
+              <span class="font-headline text-title-md text-present">88.4%</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/60 p-gutter-xs">
+              <span class="block font-label text-label-sm text-dark-on-surface-variant">Present</span>
+              <span class="font-headline text-title-md text-dark-on-surface">1,316</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/60 p-gutter-xs">
+              <span class="block font-label text-label-sm text-dark-on-surface-variant">Absent</span>
+              <span class="font-headline text-title-md text-dark-error">172</span>
+            </div>
+          </div>
+          <p id="preview-note-text" hidden class="font-body text-body-sm text-dark-on-surface-variant italic border-t border-dark-outline-variant/30 pt-gutter-xs"></p>
+        </div>
+
+        <!-- Code / Table Preview (Excel / CSV / MD / JSON / TXT) -->
+        <pre id="preview-code" hidden class="rounded-xl bg-dark-surface-container-lowest/90 border border-dark-outline-variant/40 p-gutter-md font-mono text-label-sm text-dark-on-surface overflow-x-auto leading-relaxed"></pre>
+      </section>
+
+      <!-- 6. Export / Copy / Share Actions -->
+      <section aria-label="Export Actions" class="flex flex-col gap-gutter-sm">
+        <button id="btn-export-primary" type="button" class="min-h-[48px] w-full rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">ios_share</span>
+          <span id="btn-export-label">Export PNG (2x)</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="btn-copy-export" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">content_copy</span>
+            <span>Copy</span>
+          </button>
+          <button id="btn-share-export" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">share</span>
+            <span>Share</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Subtle Feedback Toast -->
+    <div id="export-toast" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest/95 border border-dark-primary/50 text-dark-on-surface font-label text-label-sm shadow-xl whitespace-nowrap"></div>
+
+    <!-- Persistent Floating Bottom Navigation Bar (Reports Active) -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </button>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      let fmt = 'png';
+      let dur = 'This Month';
+      let style = 'Glass';
+      let scale = '2x';
+      let notes = '';
+
+      const fmtNames = {
+        png: 'PNG Image', xlsx: 'Excel (.xlsx)', pdf: 'PDF Document',
+        csv: 'CSV Table', md: 'Markdown', json: 'JSON Data', txt: 'Plain Text'
+      };
+
+      const toastEl = document.getElementById('export-toast');
+      const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let toastTimer;
+      let exportTimer;
+
+      function prefersReducedMotion() {
+        return reduceMotionQuery.matches;
+      }
+
+      function restartAnim(el, cls) {
+        if (!el || prefersReducedMotion()) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+      }
+
+      function setExportState(state) {
+        clearTimeout(exportTimer);
+        const map = {
+          ready: document.getElementById('btn-state-ready'),
+          gen: document.getElementById('btn-state-gen'),
+          ok: document.getElementById('btn-state-ok'),
+          err: document.getElementById('btn-state-err')
+        };
+        Object.entries(map).forEach(([k, b]) => {
+          const act = k === state;
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+          b.className = act
+            ? 'min-h-[48px] px-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+            : 'min-h-[48px] px-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm';
+        });
+
+        const genBanner = document.getElementById('banner-generating');
+        const okBanner = document.getElementById('banner-success');
+        const errBanner = document.getElementById('banner-error');
+
+        genBanner.hidden = state !== 'gen';
+        okBanner.hidden = state !== 'ok';
+        errBanner.hidden = state !== 'err';
+
+        if (state === 'gen') {
+          document.getElementById('gen-title').textContent = `Generating ${fmt.toUpperCase()} export...`;
+          restartAnim(genBanner, 'banner-slide-in');
+          restartAnim(document.getElementById('export-ring-circle'), 'export-ring-progress');
+          restartAnim(document.getElementById('export-bar-fill'), 'export-bar-fill');
+        } else if (state === 'ok') {
+          document.getElementById('ok-sub').textContent = `AttendX_${dur.replace(/\s+/g, '')}.${fmt} · Ready to share`;
+          restartAnim(okBanner, 'banner-slide-in');
+          restartAnim(document.getElementById('ok-check-path'), 'svg-check-draw');
+        } else if (state === 'err') {
+          restartAnim(errBanner, 'banner-slide-in');
+        }
+      }
+
+      function runExportFlow() {
+        setExportState('gen');
+        exportTimer = setTimeout(() => {
+          setExportState('ok');
+        }, prefersReducedMotion() ? 250 : 900);
+      }
+
+      function updatePreview(crossfade = false) {
+        const isVisual = fmt === 'png' || fmt === 'pdf';
+        document.getElementById('visual-style-group').hidden = !isVisual;
+        document.getElementById('scale-group').hidden = fmt !== 'png';
+        document.getElementById('data-options-group').hidden = isVisual;
+
+        document.getElementById('selected-fmt-label').textContent = fmtNames[fmt];
+        document.getElementById('selected-dur-label').textContent = dur;
+        document.getElementById('preview-dur-chip').textContent = dur;
+
+        const badge = isVisual
+          ? `${fmt.toUpperCase()} · ${style}${fmt === 'png' ? ` · ${scale}` : ''}`
+          : `${fmt.toUpperCase()} · ${dur}`;
+        document.getElementById('preview-badge').textContent = badge;
+        document.getElementById('btn-export-label').textContent = fmt === 'png'
+          ? `Export PNG (${scale})`
+          : `Export ${fmt.toUpperCase()}`;
+
+        const visEl = document.getElementById('preview-visual');
+        const codeEl = document.getElementById('preview-code');
+
+        if (isVisual) {
+          visEl.hidden = false;
+          codeEl.hidden = true;
+          const styleClasses = {
+            Glass: 'rounded-xl bg-gradient-to-br from-dark-primary-container/45 via-dark-surface-container-high to-dark-surface-container-lowest border border-dark-primary/50 p-gutter-md flex flex-col gap-gutter-sm',
+            Obsidian: 'rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm',
+            Editorial: 'rounded-xl bg-dark-surface-container-high border border-leave/50 p-gutter-md flex flex-col gap-gutter-sm',
+            Neon: 'rounded-xl bg-gradient-to-br from-brand-magenta/30 via-dark-surface-container-lowest to-on-duty/30 border border-brand-magenta/60 p-gutter-md flex flex-col gap-gutter-sm'
+          };
+          visEl.className = styleClasses[style];
+          const noteEl = document.getElementById('preview-note-text');
+          if (notes.trim()) {
+            noteEl.textContent = `Note: ${notes.trim()}`;
+            noteEl.hidden = false;
+          } else {
+            noteEl.hidden = true;
+          }
+          if (crossfade) restartAnim(visEl, 'preview-crossfade');
+        } else {
+          visEl.hidden = true;
+          codeEl.hidden = false;
+          const noteLine = notes.trim() ? `\n# Note: ${notes.trim()}` : '';
+          if (fmt === 'json') {
+            codeEl.textContent = `{\n  "class": "II B.Tech AI & DS",\n  "range": "${dur}",\n  "average": "88.4%",\n  "present": 1316,\n  "absent": 172\n}`;
+          } else if (fmt === 'md') {
+            codeEl.textContent = `# AttendX Nova (${dur})\n- **Average:** 88.4%\n- **Present:** 1,316 | **Absent:** 172${noteLine}`;
+          } else if (fmt === 'csv' || fmt === 'xlsx') {
+            codeEl.textContent = `RollNo,Name,Present,Absent,Percent\n25AD003,ANFIYA SAALIM M,24,0,100%\n25AD019,KARTHIK RAJA V,23,1,95.8%`;
+          } else {
+            codeEl.textContent = `ATTENDX NOVA REPORT (${dur})\nAverage: 88.4% | Present: 1,316 | Absent: 172${noteLine}`;
+          }
+          if (crossfade) restartAnim(codeEl, 'preview-crossfade');
+        }
+      }
+
+      document.querySelectorAll('.fmt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          fmt = btn.getAttribute('data-fmt');
+          document.querySelectorAll('.fmt-btn').forEach(b => {
+            const act = b === btn;
+            b.setAttribute('aria-pressed', act ? 'true' : 'false');
+            b.className = act
+              ? 'fmt-btn min-h-[56px] p-gutter-xs rounded-xl bg-dark-primary-container border border-dark-primary ring-2 ring-dark-primary/70 text-dark-on-primary-container flex flex-col items-center justify-center gap-1'
+              : 'fmt-btn min-h-[56px] p-gutter-xs rounded-xl bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center gap-1';
+          });
+          restartAnim(btn, 'fmt-draw-active');
+          updatePreview(true);
+        });
+      });
+
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          dur = btn.getAttribute('data-dur');
+          document.querySelectorAll('.dur-btn').forEach(b => {
+            const act = b === btn;
+            b.setAttribute('aria-pressed', act ? 'true' : 'false');
+            b.className = act
+              ? 'dur-btn min-h-[48px] px-gutter-md rounded-full bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-sm'
+              : 'dur-btn min-h-[48px] px-gutter-md rounded-full bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm';
+          });
+
+          const specWrap = document.getElementById('specific-date-wrap');
+          const custWrap = document.getElementById('custom-range-wrap');
+          const showSpec = dur === 'Specific Date';
+          const showCust = dur === 'Custom Range';
+
+          specWrap.hidden = !showSpec;
+          custWrap.hidden = !showCust;
+          if (showSpec) restartAnim(specWrap, 'range-expand-in');
+          if (showCust) restartAnim(custWrap, 'range-expand-in');
+
+          updatePreview(true);
+        });
+      });
+
+      document.querySelectorAll('.style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          style = btn.getAttribute('data-style');
+          document.querySelectorAll('.style-btn').forEach(b => {
+            const act = b === btn;
+            b.setAttribute('aria-pressed', act ? 'true' : 'false');
+            b.className = act
+              ? 'style-btn min-h-[48px] px-gutter-md rounded-xl bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-sm flex items-center justify-between'
+              : 'style-btn min-h-[48px] px-gutter-md rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm flex items-center justify-between';
+          });
+          updatePreview(true);
+        });
+      });
+
+      document.querySelectorAll('.scale-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          scale = btn.getAttribute('data-scale');
+          document.getElementById('scale-res-label').textContent = btn.getAttribute('data-res');
+          document.querySelectorAll('.scale-btn').forEach(b => {
+            const act = b === btn;
+            b.setAttribute('aria-pressed', act ? 'true' : 'false');
+            b.className = act
+              ? 'scale-btn min-h-[48px] rounded-xl bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-mono text-mono-md'
+              : 'scale-btn min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-mono text-mono-md';
+          });
+          updatePreview(true);
+        });
+      });
+
+      document.querySelectorAll('#data-options-group input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => updatePreview(true));
+      });
+
+      document.getElementById('export-notes').addEventListener('input', (e) => {
+        notes = e.target.value;
+        updatePreview(false);
+      });
+
+      document.getElementById('btn-state-ready').addEventListener('click', () => setExportState('ready'));
+      document.getElementById('btn-state-gen').addEventListener('click', () => setExportState('gen'));
+      document.getElementById('btn-state-ok').addEventListener('click', () => setExportState('ok'));
+      document.getElementById('btn-state-err').addEventListener('click', () => setExportState('err'));
+
+      document.getElementById('btn-export-primary').addEventListener('click', runExportFlow);
+      document.getElementById('btn-retry-export').addEventListener('click', runExportFlow);
+      document.getElementById('btn-copy-export').addEventListener('click', () => showToast(`Copied ${fmt.toUpperCase()} preview to clipboard`));
+      document.getElementById('btn-share-export').addEventListener('click', () => showToast(`Sharing ${fmt.toUpperCase()} report`));
+      document.getElementById('btn-back-analytics').addEventListener('click', () => showToast('Returning to Analytics'));
+
+      updatePreview(false);
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Settings &amp; Appearance — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-purple': '#8B5CF6',
+        'accent-blue': '#3B82F6',
+        'accent-green': '#22C55E',
+        'accent-orange': '#F97316',
+        'accent-pink': '#EC4899',
+        'accent-teal': '#14B8A6',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'info': '#38BDF8',
+        'on-info': '#082F49',
+        'holiday': '#F43F5E',
+        'on-holiday': '#1E1E1E',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#6A4FA0',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EADDFF',
+        'light-on-secondary-container': '#3B1E6F',
+        'light-tertiary': '#0D9488',
+        'light-on-tertiary': '#1D1D1D',
+        'light-tertiary-container': '#CCFBF1',
+        'light-on-tertiary-container': '#115E59',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F2FC',
+        'light-on-background': '#1D1A24',
+        'light-surface': '#FEF7FF',
+        'light-surface-dim': '#DFD7E6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F3EBFA',
+        'light-surface-container-high': '#EDE5F4',
+        'light-surface-container-highest': '#E8DFEE',
+        'light-on-surface': '#1D1A24',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#332F39',
+        'light-inverse-on-surface': '#F6EEFC',
+        'light-inverse-primary': '#D2BBFF',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#25005A',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#F7EDFF',
+        'dark-secondary': '#D2BBFF',
+        'dark-on-secondary': '#3B1E6F',
+        'dark-secondary-container': '#3B1E6F',
+        'dark-on-secondary-container': '#EADDFF',
+        'dark-tertiary': '#2DD4BF',
+        'dark-on-tertiary': '#042F2E',
+        'dark-tertiary-container': '#115E59',
+        'dark-on-tertiary-container': '#CCFBF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B0612',
+        'dark-on-background': '#F5F0FF',
+        'dark-surface': '#12091E',
+        'dark-surface-dim': '#09050F',
+        'dark-surface-bright': '#2A1845',
+        'dark-surface-container-lowest': '#09050F',
+        'dark-surface-container-low': '#180D29',
+        'dark-surface-container': '#211236',
+        'dark-surface-container-high': '#2C1947',
+        'dark-surface-container-highest': '#382257',
+        'dark-on-surface': '#F5F0FF',
+        'dark-surface-variant': '#33204D',
+        'dark-on-surface-variant': '#CBC0DE',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A3569',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#5A00C6',
+        'dark-inverse-primary': '#630ED4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .atmosphere-bg {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.34), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.22), transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(99, 14, 212, 0.25), transparent 55%);
+    }
+    html:not(.dark) .atmosphere-bg {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.10), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.08), transparent 50%);
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-accent-purple/30">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto relative atmosphere-bg flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android Edge-to-Edge Status Bar Inset -->
+    <div class="px-gutter-lg pt-gutter-md pb-gutter-xs flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1:49</span>
+      <div class="flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+        <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">39%</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_3_bar</span>
+      </div>
+    </div>
+
+    <!-- Top App Bar (Shared Shell) -->
+    <header class="px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm flex-wrap">
+        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Settings</h1>
+        <span class="px-gutter-sm py-1 rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container/90 border border-light-outline-variant/60 dark:border-dark-outline-variant/60 text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm" data-design-text-token="mono-sm">v2.4</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle light or dark preview" onclick="toggleThemeMode()" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-light-surface-container/80 dark:bg-dark-surface-container/80 backdrop-blur-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-95 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-light-surface-container/80 dark:bg-dark-surface-container/80 backdrop-blur-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-95 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-lg">
+
+      <!-- Class Rep Profile Identity Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container/85 dark:bg-dark-surface-container/80 backdrop-blur-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/50 p-gutter-lg shadow-xl shadow-accent-purple/10 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-12 h-12 rounded-full bg-light-primary-container dark:bg-dark-primary-container p-0.5 ring-2 ring-accent-green shrink-0 flex items-center justify-center">
+            <span class="font-headline text-title-lg text-light-on-primary-container dark:text-dark-on-primary-container" data-design-text-token="title-lg">BJ</span>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-md">Boobesh J</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Class Rep • AIDS 102</p>
+          </div>
+        </div>
+        <span class="px-gutter-sm py-1 rounded-full bg-light-tertiary-container/80 dark:bg-dark-tertiary-container/60 text-light-on-tertiary-container dark:text-dark-on-tertiary-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Verified</span>
+      </article>
+
+      <!-- Theme & Accent Customization -->
+      <section aria-label="Appearance" class="rounded-xl bg-light-surface-container/85 dark:bg-dark-surface-container/80 backdrop-blur-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/50 p-gutter-lg flex flex-col gap-gutter-md">
+        <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Appearance</h3>
+
+        <!-- Theme Mode Selector -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Theme Surface</span>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+            <button type="button" onclick="setTheme(&#39;amoled&#39;, this)" class="theme-opt min-h-[40px] rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm transition duration-state-change">AMOLED</button>
+            <button type="button" onclick="setTheme(&#39;dark&#39;, this)" class="theme-opt min-h-[40px] rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition duration-state-change">Plum Dark</button>
+            <button type="button" onclick="setTheme(&#39;light&#39;, this)" class="theme-opt min-h-[40px] rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition duration-state-change">Light</button>
+          </div>
+        </div>
+
+        <!-- 6 Accent Color Swatches -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Accent Color</span>
+            <span id="accent-name" class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Purple</span>
+          </div>
+          <div class="grid grid-cols-6 gap-gutter-sm">
+            <button type="button" aria-label="Purple accent" onclick="selectAccent(&#39;Purple&#39;, this)" class="accent-swatch w-11 h-11 rounded-full bg-accent-purple ring-2 ring-offset-2 ring-offset-dark-surface-container ring-accent-purple flex items-center justify-center text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+            </button>
+            <button type="button" aria-label="Blue accent" onclick="selectAccent(&#39;Blue&#39;, this)" class="accent-swatch w-11 h-11 rounded-full bg-accent-blue flex items-center justify-center text-light-on-primary"></button>
+            <button type="button" aria-label="Green accent" onclick="selectAccent(&#39;Green&#39;, this)" class="accent-swatch w-11 h-11 rounded-full bg-accent-green flex items-center justify-center text-light-on-primary"></button>
+            <button type="button" aria-label="Orange accent" onclick="selectAccent(&#39;Orange&#39;, this)" class="accent-swatch w-11 h-11 rounded-full bg-accent-orange flex items-center justify-center text-light-on-primary"></button>
+            <button type="button" aria-label="Pink accent" onclick="selectAccent(&#39;Pink&#39;, this)" class="accent-swatch w-11 h-11 rounded-full bg-accent-pink flex items-center justify-center text-light-on-primary"></button>
+            <button type="button" aria-label="Teal accent" onclick="selectAccent(&#39;Teal&#39;, this)" class="accent-swatch w-11 h-11 rounded-full bg-accent-teal flex items-center justify-center text-light-on-primary"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sync & Notifications -->
+      <section aria-label="Class preferences" class="rounded-xl bg-light-surface-container/85 dark:bg-dark-surface-container/80 backdrop-blur-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/50 p-gutter-lg flex flex-col gap-gutter-md">
+        <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Preferences</h3>
+
+        <div class="flex items-center justify-between gap-gutter-md min-h-[44px]">
+          <div>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Low Attendance Alerts</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Notify when student drops below 75%</p>
+          </div>
+          <input type="checkbox" checked aria-label="Low Attendance Alerts" class="w-5 h-5 rounded-sm text-accent-purple focus:ring-accent-purple bg-light-surface-variant dark:bg-dark-surface-variant border-light-outline-variant dark:border-dark-outline-variant">
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-md min-h-[44px] pt-gutter-xs border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+          <div>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">API Sync</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Connected • Synced 2m ago</p>
+          </div>
+          <span class="px-gutter-sm py-1 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+        </div>
+      </section>
+
+      <!-- Isolated Sign Out Action -->
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[48px] px-gutter-xl py-gutter-md rounded-full bg-light-error-container/80 dark:bg-dark-error-container/70 border border-holiday/40 text-light-on-error-container dark:text-dark-on-error-container font-label text-label-lg hover:opacity-90 active:scale-[0.98] transition duration-state-change ease-state-change flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-lg">Sign Out</span>
+      </button>
+
+    </main>
+
+    <!-- Floating Translucent Bottom Navigation (Shared Shell) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40">
+      <div class="rounded-full bg-light-surface-container-high/90 dark:bg-dark-surface-container-high/85 backdrop-blur-2xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-1.5 shadow-2xl shadow-accent-purple/20 grid grid-cols-4 gap-1">
+        <a href="../dashboard/Dashboard.html" class="min-h-[48px] rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface flex flex-col items-center justify-center gap-0.5 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../mark-attendance/MarkAttendance.html" class="min-h-[48px] rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface flex flex-col items-center justify-center gap-0.5 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_box</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Mark</span>
+        </a>
+        <a href="../reports/AttendanceReports.html" class="min-h-[48px] rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface flex flex-col items-center justify-center gap-0.5 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Reports</span>
+        </a>
+        <a href="SettingsAppearance.html" aria-current="page" class="min-h-[48px] rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    function toggleThemeMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function setTheme(mode, btn) {
+      if (mode === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+      document.querySelectorAll('.theme-opt').forEach(el => {
+        el.className = 'theme-opt min-h-[40px] rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition duration-state-change';
+      });
+      btn.className = 'theme-opt min-h-[40px] rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm transition duration-state-change';
+    }
+
+    function selectAccent(name, btn) {
+      document.getElementById('accent-name').textContent = name;
+      document.querySelectorAll('.accent-swatch').forEach(el => {
+        el.classList.remove('ring-2', 'ring-offset-2', 'ring-offset-dark-surface-container', 'ring-accent-purple');
+        el.innerHTML = '';
+      });
+      btn.classList.add('ring-2', 'ring-offset-2', 'ring-offset-dark-surface-container', 'ring-accent-purple');
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>';
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Launch Intro — Motion Storyboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body p-gutter-xl">
+
+  <section class="w-full flex flex-col gap-gutter-lg">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Launch Intro — Start, Middle &amp; Final Keyframes</h2>
+        <p data-design-text-token="body-sm" class="text-body-sm text-dark-on-surface-variant">Calm, premium Android splash sequence fading smoothly into the ClassRep welcome screen.</p>
+      </div>
+      <span data-design-text-token="mono-md" class="px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant/40 font-mono text-mono-md text-dark-primary">Total: ~2.4s</span>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+
+      <!-- Start Keyframe -->
+      <article class="h-full p-gutter-lg rounded-md bg-dark-surface-container border border-dark-outline-variant/40 flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">START KEYFRAME</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">0–400ms</span>
+          </div>
+          <div class="h-28 rounded-DEFAULT bg-amoled-background border border-amoled-outline flex flex-col items-center justify-center gap-gutter-xs relative overflow-hidden">
+            <div class="absolute -top-4 -left-4 w-16 h-16 rounded-full bg-present/20 blur-lg"></div>
+            <span class="relative font-label text-label-sm tracking-widest text-dark-on-surface-variant">
+              <span class="text-dark-on-surface">STEP I</span><span class="text-dark-outline">NTO</span>
+            </span>
+            <div class="relative font-display text-title-md tracking-widest font-bold text-dark-outline">ATTENDX</div>
+          </div>
+        </div>
+        <div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Letter-by-Letter Soft Fade</h3>
+          <p data-design-text-token="body-sm" class="text-body-sm text-dark-on-surface-variant">“STEP INTO” fades in letter by letter (40ms stagger) as the background gradient and subtle particles begin drifting.</p>
+        </div>
+      </article>
+
+      <!-- Middle Keyframe -->
+      <article class="h-full p-gutter-lg rounded-md bg-dark-surface-container border border-dark-outline-variant/40 flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">MIDDLE KEYFRAME</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">380–1850ms</span>
+          </div>
+          <div class="h-28 rounded-DEFAULT bg-amoled-background border border-amoled-outline flex flex-col items-center justify-center gap-gutter-xs relative overflow-hidden">
+            <div class="absolute w-32 h-10 rounded-full bg-brand-violet/35 blur-xl"></div>
+            <span data-design-text-token="label-sm" class="relative font-label text-label-sm tracking-widest text-dark-on-surface-variant">STEP INTO</span>
+            <div class="relative font-display text-title-md tracking-widest font-bold flex items-center">
+              <span class="bg-gradient-to-r from-on-duty via-brand-violet to-dark-primary bg-clip-text text-transparent">ATTEN</span><span class="text-dark-outline">DX</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Left-to-Right Reveal &amp; Glow</h3>
+          <p data-design-text-token="body-sm" class="text-body-sm text-dark-on-surface-variant">ATTENDX wipes smoothly from left to right, followed by a restrained blue-to-violet glow traveling across the letters.</p>
+        </div>
+      </article>
+
+      <!-- Final Keyframe -->
+      <article class="h-full p-gutter-lg rounded-md bg-dark-surface-container border border-dark-outline-variant/40 flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-brand-magenta">FINAL KEYFRAME</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">2100–2480ms</span>
+          </div>
+          <div class="h-28 rounded-DEFAULT bg-dark-surface-container-low border border-dark-outline-variant/50 flex flex-col items-center justify-center gap-gutter-xs px-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">arrow_forward</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">ClassRep Welcome</span>
+          </div>
+        </div>
+        <div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Smooth Welcome Fade</h3>
+          <p data-design-text-token="body-sm" class="text-body-sm text-dark-on-surface-variant">The intro cross-dissolves calmly over 380ms into the ClassRep welcome screen with zero spinning or jarring effects.</p>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Reduced Motion Accessibility Spec -->
+    <footer class="p-gutter-lg rounded-md bg-dark-surface-container-low border border-dark-outline-variant/40 flex items-center gap-gutter-md">
+      <span class="material-symbols-outlined text-[20px] text-dark-primary shrink-0" aria-hidden="true">accessibility_new</span>
+      <p data-design-text-token="body-sm" class="text-body-sm text-dark-on-surface-variant">
+        <strong class="text-dark-on-surface font-semibold">Reduced Motion:</strong> When <span class="font-mono text-mono-md text-dark-primary">prefers-reduced-motion: reduce</span> is enabled, ambient drift, particles, glow sweep, and letter staggers are disabled—rendering the wordmark immediately with a calm opacity crossfade into ClassRep Welcome.
+      </p>
+    </footer>
+  </section>
+
+
+
+</body></html>

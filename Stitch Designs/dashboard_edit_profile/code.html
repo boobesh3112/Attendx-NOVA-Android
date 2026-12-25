@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes scrimFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scrimFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translate3d(0, 28px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes sheetSlideDown {
+      from { opacity: 1; transform: translate3d(0, 0, 0); }
+      to { opacity: 0; transform: translate3d(0, 28px, 0); }
+    }
+
+    @keyframes cameraOutlineDraw {
+      0% { stroke-dashoffset: 72; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes checkStrokeDraw {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .profile-scrim {
+      animation: scrimFadeIn 180ms ease-out both;
+    }
+
+    .profile-scrim.is-dismissing {
+      animation: scrimFadeOut 220ms ease-in forwards;
+    }
+
+    .profile-sheet {
+      animation: sheetSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .profile-sheet.is-dismissing {
+      animation: sheetSlideDown 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    .camera-outline-path {
+      stroke-dasharray: 72;
+      stroke-dashoffset: 0;
+    }
+
+    .camera-btn-animate .camera-outline-path {
+      animation: cameraOutlineDraw 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .save-check-path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+    }
+
+    .save-check-animate .save-check-path {
+      animation: checkStrokeDraw 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .profile-input {
+      transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    }
+
+    .validation-slot {
+      transition: opacity 180ms ease;
+    }
+
+    button {
+      transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 160ms ease, border-color 160ms ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .profile-scrim,
+      .profile-scrim.is-dismissing,
+      .profile-sheet,
+      .profile-sheet.is-dismissing,
+      .camera-btn-animate .camera-outline-path,
+      .save-check-animate .save-check-path {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+      .profile-input,
+      .validation-slot,
+      button {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dimmed Dashboard Context Behind Overlay -->
+    <div aria-hidden="true" class="pointer-events-none select-none opacity-35 px-gutter-lg pt-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between text-dark-on-surface-variant">
+        <span class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[16px]">wifi</span>
+          <span class="material-symbols-outlined text-[16px]">battery_full</span>
+        </div>
+      </div>
+      <span class="font-headline text-headline-lg text-dark-on-surface">Dashboard</span>
+    </div>
+
+    <!-- Reopen Trigger (visible after sheet dismisses) -->
+    <div id="reopen-wrap" hidden class="relative z-10 px-gutter-lg pt-gutter-lg">
+      <button id="reopen-profile" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Reopen Edit Profile</button>
+    </div>
+
+    <!-- Scrim -->
+    <div id="profile-scrim" aria-hidden="true" class="profile-scrim fixed inset-0 bg-dark-surface-container-lowest/65 backdrop-blur-sm z-10"></div>
+
+    <!-- Bottom Sheet Overlay: Edit Profile (Keyboard-Safe Scrollable Form) -->
+    <section id="profile-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" class="profile-sheet relative z-20 mt-gutter-lg flex-1 w-full max-w-md mx-auto rounded-t-xl bg-dark-surface-container/95 backdrop-blur-xl border-t border-x border-dark-outline-variant/50 shadow-2xl flex flex-col overflow-hidden">
+
+      <!-- Sheet Drag Handle -->
+      <div class="pt-gutter-sm flex justify-center shrink-0">
+        <div aria-hidden="true" class="w-10 h-1 rounded-full bg-dark-outline-variant/60"></div>
+      </div>
+
+      <!-- Header -->
+      <div class="px-gutter-xl pt-gutter-sm pb-gutter-md border-b border-dark-outline-variant/30 flex items-center justify-between gap-gutter-sm shrink-0">
+        <div class="flex flex-col">
+          <h1 id="edit-profile-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Edit Profile</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Update ClassRep &amp; academic details</span>
+        </div>
+        <button id="close-profile" type="button" aria-label="Close edit profile" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Keyboard-Safe Form -->
+      <form id="profile-form" class="flex-1 overflow-y-auto px-gutter-xl py-gutter-md flex flex-col gap-gutter-sm" novalidate>
+
+        <!-- Profile Photo Control -->
+        <div class="flex items-center justify-between gap-gutter-sm rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 px-gutter-md py-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-12 h-12 rounded-full bg-dark-primary-container/35 border border-brand-violet/60 flex items-center justify-center shrink-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-primary">BN</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Profile Photo</span>
+              <span id="photo-status" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">ClassRep avatar</span>
+            </div>
+          </div>
+          <button id="photo-btn" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container border border-dark-outline-variant/50 text-dark-primary font-label text-label-sm inline-flex items-center gap-gutter-xs shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-violet">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="camera-outline-path" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Change</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="prof-name" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Full Name</label>
+          <input id="prof-name" type="text" value="Boobesh N" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-email" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Email</label>
+            <input id="prof-email" type="email" value="boobesh@college.edu" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-phone" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Phone</label>
+            <input id="prof-phone" type="tel" value="+91 98765 43210" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="prof-college" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">College</label>
+          <input id="prof-college" type="text" value="St. Xavier&#39;s Institute of Technology" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-dept" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Department</label>
+            <input id="prof-dept" type="text" value="AI &amp; Data Science" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-branch" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Branch</label>
+            <input id="prof-branch" type="text" value="B.Tech AI &amp; DS" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-sem" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Semester</label>
+            <input id="prof-sem" type="text" value="Sem 3" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-year" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Year</label>
+            <input id="prof-year" type="text" value="2nd Year" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-sec" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Section</label>
+            <input id="prof-sec" type="text" value="A" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-class" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Class</label>
+            <input id="prof-class" type="text" value="AIDS 102" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-acad-year" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Academic Year</label>
+            <input id="prof-acad-year" type="text" value="2026–2027" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-tutor" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Tutor Name</label>
+            <input id="prof-tutor" type="text" value="Dr. Meera Nair" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="prof-tutor-phone" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Tutor Phone</label>
+            <input id="prof-tutor-phone" type="tel" value="+91 98400 11223" class="profile-input min-h-[48px] w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/50 px-gutter-md text-body-md text-dark-on-surface focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet">
+          </div>
+        </div>
+
+        <!-- Reserved Non-Shifting Validation Slot -->
+        <div id="validation-slot" role="alert" aria-live="polite" class="validation-slot h-5 flex items-center text-body-sm text-dark-error opacity-0 pointer-events-none">
+          <span id="validation-text"></span>
+        </div>
+
+        <div id="save-toast" hidden role="status" class="rounded-DEFAULT bg-success/15 border border-success/40 px-gutter-md py-gutter-sm text-body-sm text-present flex items-center gap-gutter-xs">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="save-check-path" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span>Profile changes saved.</span>
+        </div>
+
+      </form>
+
+      <!-- Pinned Keyboard-Safe Action Bar -->
+      <div class="px-gutter-xl py-gutter-md bg-dark-surface-container border-t border-dark-outline-variant/30 flex items-center gap-gutter-sm shrink-0">
+        <button id="cancel-profile" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-primary font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Cancel</button>
+        <button id="save-profile" type="button" class="min-h-[48px] flex-1 px-gutter-xl rounded-lg bg-dark-on-surface text-dark-surface-container-lowest font-label text-label-lg shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-violet">Save Changes</button>
+      </div>
+
+      <!-- Android Gesture Pill -->
+      <div class="pb-gutter-sm flex justify-center bg-dark-surface-container shrink-0">
+        <div aria-hidden="true" class="w-28 h-1 rounded-full bg-dark-on-surface/30"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const sheet = document.getElementById('profile-sheet');
+      const scrim = document.getElementById('profile-scrim');
+      const reopenWrap = document.getElementById('reopen-wrap');
+      const reopenBtn = document.getElementById('reopen-profile');
+      const closeBtn = document.getElementById('close-profile');
+      const cancelBtn = document.getElementById('cancel-profile');
+      const saveBtn = document.getElementById('save-profile');
+      const photoBtn = document.getElementById('photo-btn');
+      const photoStatus = document.getElementById('photo-status');
+      const nameInput = document.getElementById('prof-name');
+      const emailInput = document.getElementById('prof-email');
+      const validationSlot = document.getElementById('validation-slot');
+      const validationText = document.getElementById('validation-text');
+      const saveToast = document.getElementById('save-toast');
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function triggerOnce(el, cls) {
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function dismissSheet() {
+        if (reducedMotion) {
+          sheet.hidden = true;
+          scrim.hidden = true;
+          reopenWrap.hidden = false;
+          return;
+        }
+        sheet.classList.add('is-dismissing');
+        scrim.classList.add('is-dismissing');
+        setTimeout(() => {
+          sheet.hidden = true;
+          scrim.hidden = true;
+          sheet.classList.remove('is-dismissing');
+          scrim.classList.remove('is-dismissing');
+          reopenWrap.hidden = false;
+        }, 220);
+      }
+
+      function reopenSheet() {
+        reopenWrap.hidden = true;
+        saveToast.hidden = true;
+        saveToast.classList.remove('save-check-animate');
+        sheet.hidden = false;
+        scrim.hidden = false;
+      }
+
+      function showValidation(msg, badInput) {
+        validationText.textContent = msg;
+        validationSlot.classList.remove('opacity-0');
+        validationSlot.classList.add('opacity-100');
+        if (badInput) {
+          badInput.classList.add('border-dark-error');
+          badInput.focus();
+        }
+      }
+
+      function clearValidation() {
+        validationSlot.classList.remove('opacity-100');
+        validationSlot.classList.add('opacity-0');
+        nameInput.classList.remove('border-dark-error');
+        emailInput.classList.remove('border-dark-error');
+      }
+
+      photoBtn.addEventListener('click', () => {
+        triggerOnce(photoBtn, 'camera-btn-animate');
+        photoStatus.textContent = 'Ready to update photo';
+      });
+
+      [nameInput, emailInput].forEach((inp) => {
+        inp.addEventListener('input', clearValidation);
+      });
+
+      saveBtn.addEventListener('click', () => {
+        clearValidation();
+        const nameVal = nameInput.value.trim();
+        const emailVal = emailInput.value.trim();
+
+        if (!nameVal) {
+          showValidation('Please enter your full name.', nameInput);
+          return;
+        }
+        if (!emailVal || emailVal.indexOf('@') === -1) {
+          showValidation('Please enter a valid email address.', emailInput);
+          return;
+        }
+
+        saveToast.hidden = false;
+        triggerOnce(saveToast, 'save-check-animate');
+        setTimeout(dismissSheet, reducedMotion ? 150 : 650);
+      });
+
+      closeBtn.addEventListener('click', dismissSheet);
+      cancelBtn.addEventListener('click', dismissSheet);
+      reopenBtn.addEventListener('click', reopenSheet);
+    })();
+  </script>
+
+
+
+</body></html>

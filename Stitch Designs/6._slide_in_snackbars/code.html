@@ -1,0 +1,361 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6. Slide-In Snackbars — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes snackUp {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes snackDown {
+      from { opacity: 1; transform: translate3d(0, 0, 0); }
+      to { opacity: 0; transform: translate3d(0, 12px, 0); }
+    }
+    @keyframes snackFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .snack-in { animation: snackUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .snack-out { animation: snackDown 210ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+    button { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 140ms ease, border-color 140ms ease; }
+    button:active { transform: scale(0.96); }
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item) { corner-shape: squircle; }
+    nav button { corner-shape: round; }
+
+    html[data-motion-mode="balanced"] .snack-in { animation-name: snackFade; animation-duration: 210ms; }
+    html[data-motion-mode="off"] .snack-in,
+    html[data-motion-mode="off"] .snack-out { animation: none !important; opacity: 1 !important; transform: none !important; }
+    html[data-motion-mode="off"] button { transition: none !important; transform: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snack-in, .snack-out { animation: none !important; opacity: 1 !important; transform: none !important; }
+      button { transition: none !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 flex-1 px-gutter-lg pt-gutter-xs pb-44 flex flex-col gap-gutter-md max-w-md w-full mx-auto">
+      <section class="flex flex-col gap-0.5">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary uppercase tracking-wider">Component 06</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Slide-In Snackbars</h1>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Anchored above the floating dock · 200–300 ms</span>
+      </section>
+
+      <!-- Motion Controls -->
+      <div class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-sm flex items-center justify-between gap-gutter-xs">
+        <div role="group" aria-label="Motion variant" class="flex items-center gap-gutter-xs">
+          <button type="button" data-motion="high" aria-pressed="true" class="motion-btn min-h-[48px] px-gutter-sm rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">High</button>
+          <button type="button" data-motion="balanced" aria-pressed="false" class="motion-btn min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm">Balanced</button>
+          <button type="button" data-motion="off" aria-pressed="false" class="motion-btn min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm">Off</button>
+        </div>
+        <button id="btn-replay-snack" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-high border border-dark-primary/40 text-dark-primary font-label text-label-sm inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
+          <span>Replay</span>
+        </button>
+      </div>
+
+      <!-- 4 Snackbar Variants -->
+      <section aria-label="Snackbar variants" class="flex flex-col gap-gutter-sm">
+        <!-- 1. Student removed + Undo -->
+        <div class="snack-item snack-in rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-dark-outline-variant/60 shadow-2xl px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm" role="status">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-leave shrink-0" aria-hidden="true">person_remove</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Student removed</span>
+          </div>
+          <button type="button" data-snack="removed" class="snack-pick min-h-[48px] px-gutter-sm rounded-lg text-dark-primary font-label text-label-lg shrink-0">Undo</button>
+        </div>
+
+        <!-- 2. Attendance saved + View -->
+        <div class="snack-item snack-in rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-present/45 shadow-2xl px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm" style="animation-delay: 45ms;" role="status">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-present shrink-0" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Attendance saved</span>
+          </div>
+          <button type="button" data-snack="saved" class="snack-pick min-h-[48px] px-gutter-sm rounded-lg text-present font-label text-label-lg shrink-0">View</button>
+        </div>
+
+        <!-- 3. You're offline + Retry -->
+        <div class="snack-item snack-in rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-absent/45 shadow-2xl px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm" style="animation-delay: 90ms;" role="alert">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-absent shrink-0" aria-hidden="true">cloud_off</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">You’re offline</span>
+          </div>
+          <button type="button" data-snack="offline" class="snack-pick min-h-[48px] px-gutter-sm rounded-lg text-dark-error font-label text-label-lg shrink-0">Retry</button>
+        </div>
+
+        <!-- 4. Changes restored + Close -->
+        <div class="snack-item snack-in rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-on-duty/45 shadow-2xl px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm" style="animation-delay: 135ms;" role="status">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-on-duty shrink-0" aria-hidden="true">restore</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Changes restored</span>
+          </div>
+          <button type="button" aria-label="Close snackbar" class="snack-close min-h-[48px] min-w-[48px] rounded-lg text-dark-on-surface-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Live Dock-Clearance Snackbar Preview -->
+    <div id="dock-snackbar" role="status" class="snack-in fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-dark-primary/45 shadow-2xl px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <span id="dock-snack-icon" class="material-symbols-outlined text-[20px] text-present shrink-0" aria-hidden="true">check_circle</span>
+        <span id="dock-snack-text" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Attendance saved</span>
+      </div>
+      <button id="dock-snack-action" type="button" class="min-h-[48px] px-gutter-sm rounded-lg text-dark-primary font-label text-label-lg shrink-0">View</button>
+    </div>
+
+    <!-- Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <button type="button" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/35 text-dark-primary flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </button>
+    </nav>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      root.dataset.motionMode = 'high';
+      const motionBtns = document.querySelectorAll('.motion-btn');
+      motionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          root.dataset.motionMode = btn.dataset.motion;
+          motionBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'motion-btn min-h-[48px] px-gutter-sm rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+              : 'motion-btn min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm';
+          });
+        });
+      });
+
+      const items = document.querySelectorAll('.snack-item');
+      const dockSnack = document.getElementById('dock-snackbar');
+      document.querySelectorAll('.snack-close').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.snack-item');
+          if (!item) return;
+          item.classList.remove('snack-in');
+          item.classList.add('snack-out');
+        });
+      });
+
+      document.getElementById('btn-replay-snack').addEventListener('click', () => {
+        items.forEach((item, i) => {
+          item.classList.remove('snack-in', 'snack-out');
+          void item.offsetWidth;
+          item.style.animationDelay = (i * 45) + 'ms';
+          item.classList.add('snack-in');
+        });
+        dockSnack.classList.remove('snack-in', 'snack-out');
+        void dockSnack.offsetWidth;
+        dockSnack.classList.add('snack-in');
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .icon-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes softFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .soft-fade-in {
+      animation: softFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .soft-fade-in-delay {
+      animation: softFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+
+    @keyframes ringDrawOnce {
+      from { stroke-dashoffset: 100; }
+      to { stroke-dashoffset: 0; }
+    }
+    .attendance-ring-draw {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      animation: ringDrawOnce 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    @keyframes tabFadeRight {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes tabFadeLeft {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .tab-enter-right {
+      animation: tabFadeRight 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .tab-enter-left {
+      animation: tabFadeLeft 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes iconPressPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    @keyframes iconPressTilt {
+      0% { transform: scale(1) rotate(0deg); }
+      45% { transform: scale(1.12) rotate(-10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .icon-pop {
+      animation: iconPressPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .icon-tilt {
+      animation: iconPressTilt 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalCardIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-fade-in {
+      animation: softFadeIn 0.2s ease-out both;
+    }
+    .modal-card-in {
+      animation: modalCardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .soft-fade-in,
+      .soft-fade-in-delay,
+      .attendance-ring-draw,
+      .tab-enter-right,
+      .tab-enter-left,
+      .icon-pop,
+      .icon-tilt,
+      .modal-fade-in,
+      .modal-card-in {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Dimmed Background Context -->
+    <div aria-hidden="true" class="relative z-0 px-gutter-lg pt-gutter-xs flex items-center justify-between opacity-30 pointer-events-none max-w-md w-full mx-auto">
+      <span class="font-headline text-headline-lg text-dark-on-surface">Students</span>
+      <span class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Add</span>
+    </div>
+
+    <!-- Dark Glass Profile Sheet -->
+    <section aria-label="Student Profile Sheet" class="relative z-20 mt-gutter-sm w-full max-w-md mx-auto flex-1 flex flex-col">
+      <div class="flex-1 rounded-t-2xl bg-dark-surface-container-low/95 backdrop-blur-xl border-t border-x border-dark-outline-variant/60 shadow-2xl flex flex-col overflow-hidden">
+
+        <!-- Sheet Top Handle, State Switcher & Action Bar -->
+        <div class="px-gutter-lg pt-gutter-sm pb-gutter-md border-b border-dark-outline-variant/30 flex flex-col gap-gutter-sm">
+          <div aria-hidden="true" class="w-10 h-1 rounded-full bg-dark-outline-variant/70 mx-auto"></div>
+
+          <!-- State Preview Switcher (Profile vs Delete Confirm) -->
+          <div role="group" aria-label="Profile state preview" class="grid grid-cols-2 gap-gutter-xs w-full rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+            <button id="btn-view-profile" type="button" aria-pressed="true" class="min-h-[48px] px-gutter-sm rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Profile View</button>
+            <button id="btn-view-delete" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm">Delete Confirm</button>
+          </div>
+
+          <!-- Top Utility Controls: Close, Favorite, Edit, Delete -->
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <button id="btn-close-profile" type="button" aria-label="Close profile" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant flex items-center justify-center active:scale-90 transition-transform">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+
+            <div class="flex items-center gap-gutter-xs">
+              <button id="btn-fav-toggle" type="button" aria-label="Toggle favorite" aria-pressed="true" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-leave flex items-center justify-center active:scale-90 transition-transform">
+                <span id="fav-icon" class="material-symbols-outlined text-[20px] icon-filled" aria-hidden="true">star</span>
+              </button>
+              <button id="btn-edit-student" type="button" aria-label="Edit student" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-primary font-label text-label-sm inline-flex items-center gap-1 active:scale-95 transition-transform">
+                <span id="edit-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                <span>Edit</span>
+              </button>
+              <button id="btn-delete-open" type="button" aria-label="Delete student" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-error-container/70 border border-absent/50 text-dark-error flex items-center justify-center active:scale-90 transition-transform">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Strong Identity Header -->
+          <div class="flex items-center gap-gutter-md pt-gutter-xs">
+            <div class="relative w-16 h-16 shrink-0 soft-fade-in">
+              <svg class="absolute inset-0 w-16 h-16 -rotate-90 pointer-events-none" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3" class="text-dark-outline-variant/30"></circle>
+                <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" pathLength="100" class="text-present attendance-ring-draw"></circle>
+              </svg>
+              <div class="absolute inset-1 rounded-full bg-gradient-to-br from-brand-violet/45 to-dark-primary-container/60 flex items-center justify-center font-headline text-headline-md text-dark-on-surface">A</div>
+            </div>
+            <div class="flex flex-col gap-1 min-w-0 flex-1">
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface truncate">ANFIYA SAALIM M</h1>
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">25AD003 · 711725AD003</span>
+                <button id="btn-copy-id" type="button" aria-label="Copy roll and registration number" class="copy-press min-h-[48px] min-w-[48px] -my-2 rounded-lg text-dark-primary inline-flex items-center justify-center active:scale-90 transition-transform">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-gutter-xs flex-wrap pt-0.5">
+                <span data-design-text-token="label-sm" class="soft-fade-in-delay px-gutter-sm py-0.5 rounded-full bg-present/15 border border-present/50 font-label text-label-sm text-present">100% · 30/30</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-dark-primary-container/35 border border-dark-primary/40 font-label text-label-sm text-dark-primary">Sem 4 · AI &amp; DS</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-highest/80 border border-dark-outline-variant/50 font-label text-label-sm text-dark-on-surface">Day Scholar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Affordances: Call, WhatsApp, Email, Share -->
+          <div class="grid grid-cols-4 gap-gutter-xs pt-gutter-xs">
+            <button type="button" class="action-toast contact-press min-h-[48px] rounded-xl bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface font-label text-label-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" data-msg="Calling +91 98765 43210">
+              <span class="material-symbols-outlined text-[18px] text-present" aria-hidden="true">call</span>
+              <span>Call</span>
+            </button>
+            <button type="button" class="action-toast contact-press min-h-[48px] rounded-xl bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface font-label text-label-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" data-msg="Opening WhatsApp chat">
+              <span class="material-symbols-outlined text-[18px] text-present" aria-hidden="true">chat</span>
+              <span>WhatsApp</span>
+            </button>
+            <button type="button" class="action-toast contact-press min-h-[48px] rounded-xl bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface font-label text-label-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" data-msg="Composing email to anfiya.25ad@college.edu">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">mail</span>
+              <span>Email</span>
+            </button>
+            <button type="button" class="action-toast contact-press min-h-[48px] rounded-xl bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface font-label text-label-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" data-msg="Sharing student profile card">
+              <span class="material-symbols-outlined text-[18px] text-dark-secondary" aria-hidden="true">share</span>
+              <span>Share</span>
+            </button>
+          </div>
+
+          <!-- Three Tabs: Details | QR Code | Barcode -->
+          <div role="tablist" aria-label="Profile sections" class="grid grid-cols-3 gap-gutter-xs rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 p-1">
+            <button id="tab-details" type="button" role="tab" aria-selected="true" aria-controls="panel-details" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Details</button>
+            <button id="tab-qr" type="button" role="tab" aria-selected="false" aria-controls="panel-qr" class="min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm">QR Code</button>
+            <button id="tab-barcode" type="button" role="tab" aria-selected="false" aria-controls="panel-barcode" class="min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm">Barcode</button>
+          </div>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="flex-1 overflow-y-auto px-gutter-lg py-gutter-md flex flex-col gap-gutter-md pb-gutter-xl">
+
+          <!-- PANEL 1: DETAILS -->
+          <div id="panel-details" role="tabpanel" aria-labelledby="tab-details" class="flex flex-col gap-gutter-md">
+            <!-- Contact Information -->
+            <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 divide-y divide-dark-outline-variant/30">
+              <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">call</span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Phone</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface truncate">+91 98765 43210</span>
+                  </div>
+                </div>
+                <button type="button" aria-label="Copy phone number" class="action-toast copy-press min-h-[48px] min-w-[48px] rounded-lg text-dark-primary flex items-center justify-center shrink-0 active:scale-90 transition-transform" data-msg="Phone number copied">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+                </button>
+              </div>
+
+              <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">mail</span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Email</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface truncate">anfiya.25ad@college.edu</span>
+                  </div>
+                </div>
+                <button type="button" aria-label="Copy email address" class="action-toast copy-press min-h-[48px] min-w-[48px] rounded-lg text-dark-primary flex items-center justify-center shrink-0 active:scale-90 transition-transform" data-msg="Email copied">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Personal & Academic Information -->
+            <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 divide-y divide-dark-outline-variant/30">
+              <div class="px-gutter-md py-gutter-sm grid grid-cols-2 gap-gutter-sm">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Gender</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Female</span>
+                </div>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Accommodation</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Day Scholar</span>
+                </div>
+              </div>
+
+              <div class="px-gutter-md py-gutter-sm grid grid-cols-2 gap-gutter-sm">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Semester</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Semester 4 (Year 2)</span>
+                </div>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Section</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">II AI &amp; DS · Sec A</span>
+                </div>
+              </div>
+
+              <div class="px-gutter-md py-gutter-sm flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Department</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Artificial Intelligence &amp; Data Science</span>
+              </div>
+
+              <div class="px-gutter-md py-gutter-sm flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">College</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Sri Krishna College of Engineering</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 2: QR CODE -->
+          <div id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden class="flex flex-col items-center gap-gutter-md">
+            <div class="w-full rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-lg flex flex-col items-center gap-gutter-md">
+              <div class="bg-white p-gutter-lg rounded-xl shadow-lg">
+                <!-- Crisp Scannable-Style Vector QR Code -->
+                <svg width="176" height="176" viewBox="0 0 21 21" role="img" aria-label="Student QR Code for 25AD003" shape-rendering="crispEdges">
+                  <rect width="21" height="21" fill="#FFFFFF"></rect>
+                  <path fill="#11072A" d="M0,0 h7 v7 h-7 z M1,1 v5 h5 v-5 z M2,2 h3 v3 h-3 z M14,0 h7 v7 h-7 z M15,1 v5 h5 v-5 z M16,2 h3 v3 h-3 z M0,14 h7 v7 h-7 z M1,15 v5 h5 v-5 z M2,16 h3 v3 h-3 z M9,1 h2 v2 h-2 z M12,2 h1 v3 h-1 z M8,4 h3 v1 h-3 z M9,6 h2 v2 h-2 z M1,9 h3 v1 h-3 z M5,8 h2 v3 h-2 z M9,9 h3 v3 h-3 z M13,9 h2 v2 h-2 z M17,9 h3 v2 h-3 z M8,13 h2 v2 h-2 z M11,14 h3 v1 h-3 z M15,13 h2 v3 h-2 z M18,14 h3 v2 h-3 z M9,17 h2 v3 h-2 z M13,17 h3 v2 h-3 z M17,18 h3 v3 h-3 z"></path>
+                </svg>
+              </div>
+              <div class="text-center flex flex-col gap-0.5">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">ANFIYA SAALIM M</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">ID: 25AD003 · 711725AD003</span>
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-sm w-full">
+                <button type="button" class="action-toast copy-press min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1 active:scale-95 transition-transform" data-msg="QR ID copied">
+                  <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">content_copy</span>
+                  <span>Copy ID</span>
+                </button>
+                <button type="button" class="action-toast contact-press min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm inline-flex items-center justify-center gap-1 active:scale-95 transition-transform" data-msg="Sharing QR Code">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
+                  <span>Share QR</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 3: BARCODE -->
+          <div id="panel-barcode" role="tabpanel" aria-labelledby="tab-barcode" hidden class="flex flex-col items-center gap-gutter-md">
+            <div class="w-full rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-lg flex flex-col items-center gap-gutter-md">
+              <div class="w-full bg-white px-gutter-lg py-gutter-xl rounded-xl shadow-lg flex flex-col items-center gap-gutter-sm">
+                <!-- Crisp High-Contrast Barcode -->
+                <svg width="240" height="84" viewBox="0 0 120 42" role="img" aria-label="Student Barcode 711725AD003" shape-rendering="crispEdges">
+                  <rect width="120" height="42" fill="#FFFFFF"></rect>
+                  <path fill="#11072A" d="M4,2 h2 v38 h-2 z M8,2 h1 v38 h-1 z M11,2 h3 v38 h-3 z M16,2 h1 v38 h-1 z M19,2 h2 v38 h-2 z M23,2 h4 v38 h-4 z M29,2 h1 v38 h-1 z M32,2 h2 v38 h-2 z M36,2 h1 v38 h-1 z M39,2 h3 v38 h-3 z M44,2 h2 v38 h-2 z M48,2 h1 v38 h-1 z M51,2 h2 v38 h-2 z M55,2 h3 v38 h-3 z M60,2 h1 v38 h-1 z M63,2 h2 v38 h-2 z M67,2 h1 v38 h-1 z M70,2 h4 v38 h-4 z M76,2 h1 v38 h-1 z M79,2 h2 v38 h-2 z M83,2 h3 v38 h-3 z M88,2 h1 v38 h-1 z M91,2 h2 v38 h-2 z M95,2 h1 v38 h-1 z M98,2 h3 v38 h-3 z M103,2 h2 v38 h-2 z M107,2 h1 v38 h-1 z M110,2 h3 v38 h-3 z M115,2 h2 v38 h-2 z"></path>
+                </svg>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-surface-container-lowest tracking-widest">711725AD003</span>
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-sm w-full">
+                <button type="button" class="action-toast copy-press min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1 active:scale-95 transition-transform" data-msg="Registration number copied">
+                  <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">content_copy</span>
+                  <span>Copy Reg No</span>
+                </button>
+                <button type="button" class="action-toast contact-press min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm inline-flex items-center justify-center gap-1 active:scale-95 transition-transform" data-msg="Sharing Barcode">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
+                  <span>Share Code</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Separate Delete Confirmation State Modal -->
+    <div id="delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" hidden class="modal-fade-in fixed inset-0 z-50 flex items-center justify-center p-gutter-lg bg-dark-surface-container-lowest/85 backdrop-blur-sm">
+      <div id="delete-confirm-card" class="modal-card-in w-full max-w-sm rounded-xl bg-dark-surface-container-high border border-absent/50 p-gutter-xl shadow-2xl flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <div class="w-11 h-11 rounded-full bg-dark-error-container border border-absent/60 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px] text-dark-error" aria-hidden="true">warning</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 id="delete-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Delete Student?</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">This will permanently remove <strong class="text-dark-on-surface">ANFIYA SAALIM M (25AD003)</strong> and their attendance records from this class.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="btn-delete-cancel" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg active:scale-95 transition-transform">Cancel</button>
+          <button id="btn-delete-confirm" type="button" class="min-h-[48px] rounded-lg bg-dark-error-container border border-absent/60 text-dark-error font-label text-label-lg active:scale-95 transition-transform">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast-msg" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest border border-dark-primary/50 text-dark-on-surface font-label text-label-sm shadow-xl"></div>
+
+  </main>
+
+  <script>
+    (function () {
+      const tabs = {
+        details: { idx: 0, btn: document.getElementById('tab-details'), panel: document.getElementById('panel-details') },
+        qr: { idx: 1, btn: document.getElementById('tab-qr'), panel: document.getElementById('panel-qr') },
+        barcode: { idx: 2, btn: document.getElementById('tab-barcode'), panel: document.getElementById('panel-barcode') }
+      };
+
+      const deleteModal = document.getElementById('delete-confirm-modal');
+      const btnViewProfile = document.getElementById('btn-view-profile');
+      const btnViewDelete = document.getElementById('btn-view-delete');
+      const toastEl = document.getElementById('toast-msg');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let activeTabIndex = 0;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { toastEl.hidden = true; }, 2200);
+      }
+
+      function pulseIcon(el, cls) {
+        if (reducedMotion || !el) return;
+        el.classList.remove('icon-pop', 'icon-tilt');
+        void el.offsetWidth;
+        el.classList.add(cls || 'icon-pop');
+      }
+
+      function selectTab(key) {
+        const nextIndex = tabs[key].idx;
+        const dirClass = nextIndex >= activeTabIndex ? 'tab-enter-right' : 'tab-enter-left';
+        activeTabIndex = nextIndex;
+
+        Object.entries(tabs).forEach(([k, item]) => {
+          const active = k === key;
+          item.btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          item.btn.className = active
+            ? 'min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition-colors'
+            : 'min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors';
+          item.panel.hidden = !active;
+          item.panel.classList.remove('tab-enter-right', 'tab-enter-left');
+          if (active && !reducedMotion) {
+            void item.panel.offsetWidth;
+            item.panel.classList.add(dirClass);
+          }
+        });
+      }
+
+      function setDeleteState(open) {
+        deleteModal.hidden = !open;
+        btnViewProfile.setAttribute('aria-pressed', !open ? 'true' : 'false');
+        btnViewDelete.setAttribute('aria-pressed', open ? 'true' : 'false');
+        btnViewProfile.className = !open
+          ? 'min-h-[48px] px-gutter-sm rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+          : 'min-h-[48px] px-gutter-sm rounded-full text-dark-on-surface-variant font-label text-label-sm';
+        btnViewDelete.className = open
+          ? 'min-h-[48px] px-gutter-sm rounded-full bg-dark-error-container text-dark-error font-label text-label-sm'
+          : 'min-h-[48px] px-gutter-sm rounded-full text-dark-on-surface-variant font-label text-label-sm';
+      }
+
+      tabs.details.btn.addEventListener('click', () => selectTab('details'));
+      tabs.qr.btn.addEventListener('click', () => selectTab('qr'));
+      tabs.barcode.btn.addEventListener('click', () => selectTab('barcode'));
+
+      btnViewProfile.addEventListener('click', () => setDeleteState(false));
+      btnViewDelete.addEventListener('click', () => setDeleteState(true));
+      document.getElementById('btn-delete-open').addEventListener('click', () => setDeleteState(true));
+      document.getElementById('btn-delete-cancel').addEventListener('click', () => setDeleteState(false));
+      document.getElementById('btn-delete-confirm').addEventListener('click', () => {
+        setDeleteState(false);
+        showToast('Student removed from directory');
+      });
+
+      const favBtn = document.getElementById('btn-fav-toggle');
+      const favIcon = document.getElementById('fav-icon');
+      let starred = true;
+      favBtn.addEventListener('click', () => {
+        starred = !starred;
+        favBtn.setAttribute('aria-pressed', starred ? 'true' : 'false');
+        favIcon.className = starred
+          ? 'material-symbols-outlined text-[20px] icon-filled text-leave'
+          : 'material-symbols-outlined text-[20px] text-dark-on-surface-variant';
+        pulseIcon(favIcon, 'icon-pop');
+        showToast(starred ? 'Added to starred students' : 'Removed from starred');
+      });
+
+      const copyIdBtn = document.getElementById('btn-copy-id');
+      copyIdBtn.addEventListener('click', () => {
+        pulseIcon(copyIdBtn.querySelector('.material-symbols-outlined'), 'icon-pop');
+        showToast('Copied 25AD003 · 711725AD003');
+      });
+
+      const editBtn = document.getElementById('btn-edit-student');
+      const editIcon = document.getElementById('edit-icon');
+      editBtn.addEventListener('click', () => {
+        pulseIcon(editIcon, 'icon-tilt');
+        showToast('Opening Edit Student sheet');
+      });
+
+      document.getElementById('btn-close-profile').addEventListener('click', () => showToast('Closed profile sheet'));
+
+      document.querySelectorAll('.action-toast').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const iconEl = btn.querySelector('.material-symbols-outlined');
+          pulseIcon(iconEl, 'icon-pop');
+          showToast(btn.getAttribute('data-msg'));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

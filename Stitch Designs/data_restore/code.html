@@ -1,0 +1,521 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restore Data — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes svgDraw {
+      from { stroke-dashoffset: var(--dash-len, 72); opacity: 0.35; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes checkDraw {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .svg-folder-draw {
+      stroke-dasharray: var(--dash-len, 72);
+      stroke-dashoffset: var(--dash-len, 72);
+      animation: svgDraw 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--icon-delay, 80ms) forwards;
+    }
+
+    .svg-check-draw {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      animation: checkDraw 340ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+    }
+
+    .rs-panel-in {
+      animation: panelIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .rs-progress-fill {
+      transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rs-sync-spin {
+      animation: spinSlow 1100ms linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-folder-draw,
+      .svg-check-draw,
+      .rs-panel-in,
+      .rs-sync-spin,
+      .rs-progress-fill {
+        animation: none !important;
+        transition: none !important;
+      }
+      .svg-folder-draw,
+      .svg-check-draw { stroke-dashoffset: 0 !important; opacity: 1 !important; }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Header -->
+      <section aria-label="Restore Header" class="flex items-center gap-gutter-sm">
+        <a href="../profile-settings/ProfileSettings.html" aria-label="Back to Profile and Settings" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Restore Data</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Import &amp; validate a backup snapshot</span>
+        </div>
+      </section>
+
+      <!-- State Preview Bar (5 separate states) -->
+      <div role="group" aria-label="Restore state preview" class="grid grid-cols-5 gap-1 rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+        <button data-rs-state="validation" type="button" aria-pressed="false" class="rs-state-btn min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm px-1 truncate transition-colors duration-150">Check</button>
+        <button data-rs-state="preview" type="button" aria-pressed="true" class="rs-state-btn min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm px-1 truncate transition-colors duration-150">Preview</button>
+        <button data-rs-state="progress" type="button" aria-pressed="false" class="rs-state-btn min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm px-1 truncate transition-colors duration-150">Restore</button>
+        <button data-rs-state="success" type="button" aria-pressed="false" class="rs-state-btn min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm px-1 truncate transition-colors duration-150">Done</button>
+        <button data-rs-state="failed" type="button" aria-pressed="false" class="rs-state-btn min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm px-1 truncate transition-colors duration-150">Failed</button>
+      </div>
+
+      <!-- STATE 1: FILE VALIDATION -->
+      <section id="rs-validation" aria-label="File Validation" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-primary/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-xl bg-dark-primary-container/30 border border-dark-primary/40 text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path class="svg-folder-draw" style="--dash-len: 76; --icon-delay: 60ms;" d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+              <path class="svg-folder-draw" style="--dash-len: 16; --icon-delay: 220ms;" d="M12 16v-6"></path>
+              <path class="svg-folder-draw" style="--dash-len: 16; --icon-delay: 300ms;" d="m9.5 13.5 2.5 2.5 2.5-2.5"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Validating Snapshot…</h2>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant truncate">attendx-sem4-20261224.json</span>
+          </div>
+        </div>
+
+        <div id="rs-val-track" class="w-full h-2 rounded-full bg-dark-surface-container-lowest overflow-hidden" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100">
+          <div id="rs-val-fill" class="rs-progress-fill h-full rounded-full bg-gradient-to-r from-brand-violet to-dark-primary" style="width: 65%;"></div>
+        </div>
+
+        <ul class="flex flex-col gap-gutter-sm">
+          <li id="rs-val-0" class="flex items-center gap-gutter-sm text-present transition-colors duration-200">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">JSON structure &amp; file size (2.4 MB)</span>
+          </li>
+          <li id="rs-val-1" class="flex items-center gap-gutter-sm text-dark-primary transition-colors duration-200">
+            <span class="material-symbols-outlined text-[18px] rs-sync-spin" aria-hidden="true">sync</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Verifying schema v2.4 &amp; checksum</span>
+          </li>
+          <li id="rs-val-2" class="flex items-center gap-gutter-sm text-dark-on-surface-variant transition-colors duration-200">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">radio_button_unchecked</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Preparing snapshot preview</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- STATE 2: PREVIEW -->
+      <section id="rs-preview" aria-label="Backup File Preview" class="flex flex-col gap-gutter-md">
+        <!-- File Picker Card -->
+        <button id="btn-pick-file" type="button" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dashed border-dark-primary/50 p-gutter-md flex items-center justify-between gap-gutter-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-dark-primary-container/30 border border-dark-primary/40 text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path class="svg-folder-draw" style="--dash-len: 76; --icon-delay: 80ms;" d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+                <path class="svg-folder-draw" style="--dash-len: 16; --icon-delay: 260ms;" d="M12 16v-6"></path>
+                <path class="svg-folder-draw" style="--dash-len: 16; --icon-delay: 340ms;" d="m9.5 13.5 2.5 2.5 2.5-2.5"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">attendx-sem4-20261224.json</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">2.4 MB · Tap to choose another file</span>
+            </div>
+          </div>
+          <span class="px-gutter-sm py-1 rounded-full bg-present/15 border border-present/40 font-label text-label-sm text-present shrink-0">Valid</span>
+        </button>
+
+        <!-- Included Data Preview -->
+        <div class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Snapshot Contents</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">v2.4</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <div class="rounded-lg bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Students</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">62</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Attendance</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">148d</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Timetable</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">32</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Faculty</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">8</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overwrite Warning (intentionally still and readable) -->
+        <div class="rounded-xl bg-leave/10 border border-leave/40 p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-leave shrink-0 mt-0.5" aria-hidden="true">warning</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Restoring replaces all current local semester records with this snapshot. This cannot be undone unless you have a recent backup.</p>
+        </div>
+
+        <!-- Confirmation Control (still and readable) -->
+        <button id="btn-run-restore" type="button" class="min-h-[48px] w-full rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restore</span>
+          <span>Restore Snapshot</span>
+        </button>
+      </section>
+
+      <!-- STATE 3: RESTORE PROGRESS -->
+      <section id="rs-progress" aria-label="Restoring Progress" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-primary/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Restoring Records…</h2>
+          <span id="rs-progress-pct" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary tabular-nums">74%</span>
+        </div>
+        <div id="rs-progress-track" class="w-full h-2.5 rounded-full bg-dark-surface-container-lowest overflow-hidden" role="progressbar" aria-valuenow="74" aria-valuemin="0" aria-valuemax="100">
+          <div id="rs-progress-fill" class="rs-progress-fill h-full rounded-full bg-gradient-to-r from-brand-violet to-dark-primary" style="width: 74%;"></div>
+        </div>
+        <p id="rs-progress-stage" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Importing 148 attendance days and rebuilding timetable…</p>
+      </section>
+
+      <!-- STATE 4: SUCCESS -->
+      <section id="rs-success" aria-label="Restore Success" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-present/40 p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-full bg-present/15 border border-present/40 text-present flex items-center justify-center" aria-hidden="true">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path id="rs-success-check" class="svg-check-draw" d="m5 13 4 4L19 7"></path>
+          </svg>
+        </div>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Restore Complete</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">62 students, 148 attendance days, and 32 timetable periods are now active.</p>
+        <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] px-gutter-xl rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Go to Dashboard</a>
+      </section>
+
+      <!-- STATE 5: FAILED -->
+      <section id="rs-failed" aria-label="Restore Failed" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-error/40 p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-full bg-dark-error-container text-dark-error flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">error</span>
+        </div>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Invalid Backup File</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Checksum mismatch or unsupported format. Your existing data was not modified.</p>
+        <button id="btn-rs-retry" type="button" class="min-h-[48px] px-gutter-xl rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Choose Another File</button>
+      </section>
+
+    </div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a>
+      <a href="../mark-attendance/MarkAttendance.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span></a>
+      <a href="../timetable/Timetable.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span></a>
+      <a href="../analytics/Analytics.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span></a>
+      <a href="../profile-settings/ProfileSettings.html" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/80 text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span></a>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      let timers = [];
+      function clearTimers() {
+        timers.forEach(t => clearTimeout(t));
+        timers = [];
+      }
+
+      function renderValidation(pct, activeIdx) {
+        const fill = document.getElementById('rs-val-fill');
+        const track = document.getElementById('rs-val-track');
+        fill.style.width = `${pct}%`;
+        track.setAttribute('aria-valuenow', String(pct));
+        for (let i = 0; i < 3; i++) {
+          const row = document.getElementById(`rs-val-${i}`);
+          const icon = row.querySelector('.material-symbols-outlined');
+          row.classList.remove('text-present', 'text-dark-primary', 'text-dark-on-surface-variant');
+          icon.classList.remove('rs-sync-spin');
+          if (i < activeIdx) {
+            row.classList.add('text-present');
+            icon.textContent = 'check_circle';
+          } else if (i === activeIdx) {
+            row.classList.add('text-dark-primary');
+            icon.textContent = 'sync';
+            icon.classList.add('rs-sync-spin');
+          } else {
+            row.classList.add('text-dark-on-surface-variant');
+            icon.textContent = 'radio_button_unchecked';
+          }
+        }
+      }
+
+      function renderRestoreProgress(pct, msg) {
+        const fill = document.getElementById('rs-progress-fill');
+        const pctEl = document.getElementById('rs-progress-pct');
+        const track = document.getElementById('rs-progress-track');
+        const stage = document.getElementById('rs-progress-stage');
+        fill.style.width = `${pct}%`;
+        pctEl.textContent = `${pct}%`;
+        track.setAttribute('aria-valuenow', String(pct));
+        stage.textContent = msg;
+      }
+
+      function setState(st, keepTimers) {
+        if (!keepTimers) clearTimers();
+        ['validation', 'preview', 'progress', 'success', 'failed'].forEach(s => {
+          const el = document.getElementById(`rs-${s}`);
+          el.hidden = (s !== st);
+          if (s === st && s !== 'failed') {
+            el.classList.remove('rs-panel-in');
+            void el.offsetWidth;
+            el.classList.add('rs-panel-in');
+          }
+        });
+        if (st === 'validation' && !keepTimers) {
+          renderValidation(65, 1);
+        }
+        if (st === 'progress' && !keepTimers) {
+          renderRestoreProgress(74, 'Importing 148 attendance days and rebuilding timetable…');
+        }
+        if (st === 'success') {
+          const chk = document.getElementById('rs-success-check');
+          chk.classList.remove('svg-check-draw');
+          void chk.getBoundingClientRect();
+          chk.classList.add('svg-check-draw');
+        }
+        document.querySelectorAll('.rs-state-btn').forEach(b => {
+          const act = b.getAttribute('data-rs-state') === st;
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+          b.className = act
+            ? 'rs-state-btn min-h-[48px] rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm px-1 truncate transition-colors duration-150'
+            : 'rs-state-btn min-h-[48px] rounded-full text-dark-on-surface-variant font-label text-label-sm px-1 truncate transition-colors duration-150';
+        });
+      }
+
+      document.querySelectorAll('.rs-state-btn').forEach(b => {
+        b.addEventListener('click', () => setState(b.getAttribute('data-rs-state')));
+      });
+
+      document.getElementById('btn-pick-file').addEventListener('click', () => {
+        clearTimers();
+        renderValidation(32, 0);
+        setState('validation', true);
+        timers.push(setTimeout(() => renderValidation(68, 1), 320));
+        timers.push(setTimeout(() => renderValidation(95, 2), 680));
+        timers.push(setTimeout(() => setState('preview', true), 980));
+      });
+
+      document.getElementById('btn-run-restore').addEventListener('click', () => {
+        clearTimers();
+        renderRestoreProgress(24, 'Clearing current local tables and preparing snapshot…');
+        setState('progress', true);
+        timers.push(setTimeout(() => renderRestoreProgress(64, 'Importing 148 attendance days and rebuilding timetable…'), 380));
+        timers.push(setTimeout(() => renderRestoreProgress(96, 'Verifying restored student & faculty counts…'), 780));
+        timers.push(setTimeout(() => renderRestoreProgress(100, 'Finalizing local database…'), 1050));
+        timers.push(setTimeout(() => setState('success', true), 1260));
+      });
+
+      document.getElementById('btn-rs-retry').addEventListener('click', () => setState('preview'));
+    })();
+  </script>
+
+
+</body></html>

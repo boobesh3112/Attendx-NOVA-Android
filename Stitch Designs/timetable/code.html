@@ -1,0 +1,674 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timetable — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+    .live-pulse { animation: pulseDot 2s ease-in-out infinite; }
+
+    @keyframes borderBreathe {
+      0%, 100% {
+        box-shadow: 0 0 0 1px rgba(196, 165, 255, 0.25), 0 10px 24px -8px rgba(124, 58, 237, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 0 3px rgba(196, 165, 255, 0.14), 0 12px 28px -6px rgba(124, 58, 237, 0.35);
+      }
+    }
+    .current-period-breathing {
+      animation: borderBreathe 3.2s ease-in-out infinite;
+    }
+
+    @keyframes progressLineGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .progress-line-fill {
+      transform-origin: left center;
+      animation: progressLineGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+
+    @keyframes cardStaggerIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .period-card-enter {
+      animation: cardStaggerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes svgDrawOnce {
+      from { stroke-dashoffset: 100; }
+      to { stroke-dashoffset: 0; }
+    }
+    .svg-draw-once path,
+    .svg-draw-once rect,
+    .svg-draw-once circle,
+    .svg-draw-once line,
+    .svg-draw-once polyline {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      animation: svgDrawOnce 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .weekday-indicator {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-pulse,
+      .current-period-breathing,
+      .progress-line-fill,
+      .period-card-enter,
+      .svg-draw-once path,
+      .svg-draw-once rect,
+      .svg-draw-once circle,
+      .svg-draw-once line,
+      .svg-draw-once polyline {
+        animation: none !important;
+      }
+      .weekday-indicator,
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Scrollable Screen Content -->
+    <div class="relative z-10 flex-1 px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md max-w-md w-full mx-auto">
+
+      <!-- State Preview Switcher -->
+      <div class="rounded-full bg-dark-surface-container/75 border border-dark-outline-variant/40 p-gutter-xs">
+        <div role="group" aria-label="Timetable state preview" class="grid grid-cols-2 gap-gutter-xs w-full">
+          <button id="btn-state-full" type="button" aria-pressed="true" class="min-h-[48px] px-gutter-sm rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Full Day</button>
+          <button id="btn-state-empty" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm">No Periods</button>
+        </div>
+      </div>
+
+      <!-- 1. Header: Title, Class Context & Add Period Action -->
+      <section aria-label="Timetable Header" class="flex items-start justify-between gap-gutter-sm pt-gutter-xs">
+        <div class="flex flex-col gap-0.5">
+          <div class="flex items-center gap-gutter-xs">
+            <svg class="w-6 h-6 text-dark-primary svg-draw-once shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="3" pathLength="100"></rect>
+              <line x1="16" y1="2" x2="16" y2="6" pathLength="100"></line>
+              <line x1="8" y1="2" x2="8" y2="6" pathLength="100"></line>
+              <line x1="3" y1="10" x2="21" y2="10" pathLength="100"></line>
+            </svg>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Timetable</h1>
+          </div>
+          <p id="selected-day-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">II AI &amp; DS · Sec A · Thursday, Dec 24</p>
+        </div>
+
+        <button id="btn-add-period" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center gap-gutter-xs shadow-lg shrink-0 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>Add</span>
+        </button>
+      </section>
+
+      <!-- 2. Weekday / Date Selector -->
+      <section aria-label="Weekday Selector" id="weekday-selector" class="relative grid grid-cols-6 gap-gutter-xs">
+        <div id="weekday-indicator" aria-hidden="true" class="weekday-indicator pointer-events-none absolute top-0 bottom-0 left-0 rounded-xl bg-dark-primary-container border border-dark-primary shadow-lg"></div>
+        <button type="button" data-day="Mon" data-date="Dec 21" aria-pressed="false" class="day-btn relative z-10 min-h-[48px] py-gutter-xs rounded-xl bg-dark-surface-container/60 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center transition-colors">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mon</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md">21</span>
+        </button>
+        <button type="button" data-day="Tue" data-date="Dec 22" aria-pressed="false" class="day-btn relative z-10 min-h-[48px] py-gutter-xs rounded-xl bg-dark-surface-container/60 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center transition-colors">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Tue</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md">22</span>
+        </button>
+        <button type="button" data-day="Wed" data-date="Dec 23" aria-pressed="false" class="day-btn relative z-10 min-h-[48px] py-gutter-xs rounded-xl bg-dark-surface-container/60 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center transition-colors">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Wed</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md">23</span>
+        </button>
+        <button type="button" data-day="Thu" data-date="Dec 24" aria-pressed="true" class="day-btn relative z-10 min-h-[48px] py-gutter-xs rounded-xl bg-transparent border border-transparent text-dark-on-primary-container flex flex-col items-center justify-center transition-colors">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Thu</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md">24</span>
+        </button>
+        <button type="button" data-day="Fri" data-date="Dec 25" aria-pressed="false" class="day-btn relative z-10 min-h-[48px] py-gutter-xs rounded-xl bg-dark-surface-container/60 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center transition-colors">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Fri</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md">25</span>
+        </button>
+        <button type="button" data-day="Sat" data-date="Dec 26" aria-pressed="false" class="day-btn relative z-10 min-h-[48px] py-gutter-xs rounded-xl bg-dark-surface-container/60 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center transition-colors">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sat</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md">26</span>
+        </button>
+      </section>
+
+      <!-- 3. Timeline Schedule List -->
+      <section aria-label="Today&#39;s Schedule" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Today’s Schedule</h2>
+          <span id="schedule-summary-pill" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">8 Periods · 3 Breaks</span>
+        </div>
+
+        <div id="timeline-list" class="flex flex-col gap-gutter-sm"></div>
+
+        <!-- Empty State: No Periods Added -->
+        <div id="empty-schedule" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
+          <div class="w-16 h-16 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/50 flex items-center justify-center">
+            <svg id="empty-calendar-svg" class="w-8 h-8 text-dark-primary svg-draw-once" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="3" pathLength="100"></rect>
+              <line x1="8" y1="2" x2="8" y2="6" pathLength="100"></line>
+              <line x1="16" y1="2" x2="16" y2="6" pathLength="100"></line>
+              <line x1="3" y1="10" x2="21" y2="10" pathLength="100"></line>
+              <line x1="9" y1="15" x2="15" y2="15" pathLength="100"></line>
+            </svg>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">No periods added</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">No classes or breaks are scheduled for this day yet. Add a period to build your daily timetable.</p>
+          <button id="btn-empty-add" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center gap-gutter-xs active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Add First Period</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Add / Edit Period Modal -->
+    <div id="period-modal" role="dialog" aria-modal="true" aria-labelledby="period-modal-title" hidden class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-gutter-md bg-dark-surface-container-lowest/85 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-xl bg-dark-surface-container-high border border-dark-outline-variant/60 p-gutter-xl shadow-2xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="period-modal-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Add Period</h2>
+          <button id="btn-close-modal" type="button" aria-label="Close period dialog" class="min-h-[48px] min-w-[48px] rounded-lg text-dark-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Subject Name</span>
+            <input id="p-subject" type="text" placeholder="e.g. Artificial Intelligence" class="min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+          </label>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Code</span>
+              <input id="p-code" type="text" placeholder="AI301" class="min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Room</span>
+              <input id="p-room" type="text" placeholder="LH-204" class="min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+            </label>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Faculty</span>
+            <input id="p-faculty" type="text" placeholder="e.g. Dr. Kavitha R" class="min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+          </label>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Start Time</span>
+              <input id="p-start" type="text" placeholder="10:35" class="min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">End Time</span>
+              <input id="p-end" type="text" placeholder="11:25" class="min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-md focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="btn-modal-cancel" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg">Cancel</button>
+          <button id="btn-modal-save" type="button" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">Save Period</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/35 text-dark-primary flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </button>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      const fullDayItems = [
+        { type: 'period', num: 'P1', time: '08:40 – 09:30', subject: 'Operating Systems', code: 'CS301', faculty: 'Dr. Ramesh K', room: 'LH-204', state: 'done' },
+        { type: 'period', num: 'P2', time: '09:30 – 10:20', subject: 'Database Systems', code: 'CS302', faculty: 'Prof. Meena S', room: 'LH-204', state: 'done' },
+        { type: 'break',  time: '10:20 – 10:35', title: 'Morning Break', duration: '15 min', icon: 'coffee' },
+        { type: 'period', num: 'P3', time: '10:35 – 11:25', subject: 'Artificial Intelligence', code: 'AI301', faculty: 'Dr. Kavitha R', room: 'AI-Lab 1', state: 'current', remaining: '24 min left', progress: 52 },
+        { type: 'period', num: 'P4', time: '11:25 – 12:15', subject: 'Computer Networks', code: 'CS304', faculty: 'Prof. Arun V', room: 'LH-204', state: 'upcoming' },
+        { type: 'break',  time: '12:15 – 13:15', title: 'Lunch Break', duration: '60 min', icon: 'restaurant' },
+        { type: 'period', num: 'P5', time: '13:15 – 14:05', subject: 'Machine Learning Lab', code: 'AI305', faculty: 'Dr. Kavitha R', room: 'AI-Lab 2', state: 'upcoming' },
+        { type: 'period', num: 'P6', time: '14:05 – 14:55', subject: 'Machine Learning Lab', code: 'AI305', faculty: 'Dr. Kavitha R', room: 'AI-Lab 2', state: 'upcoming' },
+        { type: 'break',  time: '14:55 – 15:05', title: 'Afternoon Break', duration: '10 min', icon: 'coffee' },
+        { type: 'period', num: 'P7', time: '15:05 – 15:50', subject: 'Software Engineering', code: 'CS306', faculty: 'Prof. Priya N', room: 'LH-204', state: 'upcoming' },
+        { type: 'period', num: 'P8', time: '15:50 – 16:40', subject: 'Aptitude & Placement', code: 'HS302', faculty: 'Mr. Suresh T', room: 'Seminar Hall', state: 'upcoming' }
+      ];
+
+      let isEmpty = false;
+      const listEl = document.getElementById('timeline-list');
+      const emptyEl = document.getElementById('empty-schedule');
+      const emptyCalSvg = document.getElementById('empty-calendar-svg');
+      const summaryPill = document.getElementById('schedule-summary-pill');
+      const modal = document.getElementById('period-modal');
+      const modalTitle = document.getElementById('period-modal-title');
+      const indicatorEl = document.getElementById('weekday-indicator');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let activeDayBtn = document.querySelector('.day-btn[aria-pressed="true"]');
+      let hasDrawnIconsOnce = false;
+
+      function positionWeekdayIndicator(btn, immediate) {
+        if (!btn || !indicatorEl) return;
+        if (immediate || reducedMotion) {
+          const prev = indicatorEl.style.transition;
+          indicatorEl.style.transition = 'none';
+          indicatorEl.style.width = `${btn.offsetWidth}px`;
+          indicatorEl.style.transform = `translateX(${btn.offsetLeft}px)`;
+          void indicatorEl.offsetWidth;
+          indicatorEl.style.transition = prev || '';
+        } else {
+          indicatorEl.style.width = `${btn.offsetWidth}px`;
+          indicatorEl.style.transform = `translateX(${btn.offsetLeft}px)`;
+        }
+      }
+
+      const CLOCK_SVG = `<svg class="w-4 h-4 text-present svg-draw-once shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" pathLength="100" /><polyline points="12 7 12 12 15 14" pathLength="100" /></svg>`;
+      const SUBJECT_SVG = `<svg class="w-4 h-4 text-dark-primary/85 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" pathLength="100" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" pathLength="100" /></svg>`;
+
+      function renderTimeline(opts) {
+        const animateCards = Boolean(opts && opts.animateCards) && !reducedMotion;
+        const drawIcons = (!hasDrawnIconsOnce || animateCards) && !reducedMotion;
+        if (isEmpty) {
+          listEl.hidden = true;
+          emptyEl.hidden = false;
+          summaryPill.textContent = '0 Periods';
+          if (!reducedMotion && emptyCalSvg) {
+            emptyCalSvg.classList.remove('svg-draw-once');
+            void emptyCalSvg.offsetWidth;
+            emptyCalSvg.classList.add('svg-draw-once');
+          }
+          return;
+        }
+        listEl.hidden = false;
+        emptyEl.hidden = true;
+        summaryPill.textContent = '8 Periods · 3 Breaks';
+        listEl.innerHTML = '';
+
+        fullDayItems.forEach((item, idx) => {
+          if (item.type === 'break') {
+            const brk = document.createElement('div');
+            brk.className = 'rounded-lg bg-dark-surface-container-lowest/70 border border-dashed border-dark-outline-variant/50 px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm';
+            brk.innerHTML = `
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[16px] text-dark-secondary" aria-hidden="true">${item.icon}</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">${item.title}</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">· ${item.duration}</span>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">${item.time}</span>
+            `;
+            listEl.appendChild(brk);
+            return;
+          }
+
+          const isCurrent = item.state === 'current';
+          const isDone = item.state === 'done';
+
+          const card = document.createElement('article');
+          card.className = isCurrent
+            ? 'current-period-breathing rounded-xl bg-gradient-to-br from-dark-primary-container/35 via-dark-surface-container/90 to-brand-violet/20 backdrop-blur-xl border-2 border-dark-primary p-gutter-md shadow-xl shadow-brand-violet/20 flex flex-col gap-gutter-xs'
+            : `rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-xs ${isDone ? 'opacity-75' : ''}`;
+
+          if (animateCards) {
+            card.classList.add('period-card-enter');
+            card.style.animationDelay = `${Math.min(idx * 28, 160)}ms`;
+          }
+
+          const stateChip = isCurrent
+            ? `<span class="px-gutter-sm py-0.5 rounded-full bg-present/20 border border-present/60 font-label text-label-sm text-present inline-flex items-center gap-1">
+                 <span class="live-pulse w-2 h-2 rounded-full bg-present" aria-hidden="true"></span>
+                 <span>LIVE · ${item.remaining}</span>
+               </span>`
+            : isDone
+              ? `<span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-highest/70 font-label text-label-sm text-dark-on-surface-variant">Completed</span>`
+              : `<span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-dark-primary-container/25 border border-dark-primary/30 font-label text-label-sm text-dark-primary">Upcoming</span>`;
+
+          const progressLine = isCurrent
+            ? `<div class="pt-1">
+                 <div class="w-full h-1.5 rounded-full bg-dark-surface-container-lowest/80 overflow-hidden">
+                   <div class="progress-line-fill h-full rounded-full bg-gradient-to-r from-present to-dark-primary" style="width: ${item.progress || 52}%"></div>
+                 </div>
+               </div>`
+            : '';
+
+          const subjectIconMarkup = isCurrent
+            ? CLOCK_SVG
+            : SUBJECT_SVG.replace('class="w-4 h-4', `class="w-4 h-4 ${drawIcons ? 'svg-draw-once' : ''}`);
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <span data-design-text-token="mono-md" class="px-gutter-sm py-0.5 rounded-DEFAULT bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 font-mono text-mono-md text-dark-primary">${item.num}</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">${item.time}</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                ${stateChip}
+                <button type="button" data-edit-idx="${idx}" aria-label="Edit ${item.subject}" class="edit-period-btn min-h-[48px] min-w-[48px] -my-2 -mr-2 rounded-lg text-dark-primary flex items-center justify-center active:scale-90 transition-transform">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                ${subjectIconMarkup}
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">${item.subject}</h3>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-secondary shrink-0">${item.code}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm text-dark-on-surface-variant">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+                <span>${item.faculty}</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">meeting_room</span>
+                <span>${item.room}</span>
+              </span>
+            </div>
+            ${progressLine}
+          `;
+          listEl.appendChild(card);
+        });
+
+        hasDrawnIconsOnce = true;
+
+        document.querySelectorAll('.edit-period-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = fullDayItems[Number(btn.getAttribute('data-edit-idx'))];
+            openModal('Edit Period', item);
+          });
+        });
+      }
+
+      function openModal(title, item) {
+        modalTitle.textContent = title;
+        document.getElementById('p-subject').value = item ? item.subject : '';
+        document.getElementById('p-code').value = item ? item.code : '';
+        document.getElementById('p-room').value = item ? item.room : '';
+        document.getElementById('p-faculty').value = item ? item.faculty : '';
+        const times = item ? item.time.split(' – ') : ['', ''];
+        document.getElementById('p-start').value = times[0] || '';
+        document.getElementById('p-end').value = times[1] || '';
+        modal.hidden = false;
+      }
+
+      function setPreview(empty, opts) {
+        isEmpty = empty;
+        const btnFull = document.getElementById('btn-state-full');
+        const btnEmpty = document.getElementById('btn-state-empty');
+        btnFull.setAttribute('aria-pressed', !empty ? 'true' : 'false');
+        btnEmpty.setAttribute('aria-pressed', empty ? 'true' : 'false');
+        btnFull.className = !empty
+          ? 'min-h-[48px] px-gutter-sm rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+          : 'min-h-[48px] px-gutter-sm rounded-full text-dark-on-surface-variant font-label text-label-sm';
+        btnEmpty.className = empty
+          ? 'min-h-[48px] px-gutter-sm rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+          : 'min-h-[48px] px-gutter-sm rounded-full text-dark-on-surface-variant font-label text-label-sm';
+        renderTimeline(opts);
+      }
+
+      document.getElementById('btn-state-full').addEventListener('click', () => setPreview(false));
+      document.getElementById('btn-state-empty').addEventListener('click', () => setPreview(true));
+
+      document.querySelectorAll('.day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn === activeDayBtn) return;
+          activeDayBtn = btn;
+          document.querySelectorAll('.day-btn').forEach(b => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'day-btn relative z-10 min-h-[48px] py-gutter-xs rounded-xl bg-transparent border border-transparent text-dark-on-primary-container flex flex-col items-center justify-center transition-colors'
+              : 'day-btn relative z-10 min-h-[48px] py-gutter-xs rounded-xl bg-dark-surface-container/60 border border-dark-outline-variant/40 text-dark-on-surface-variant flex flex-col items-center justify-center transition-colors';
+          });
+          positionWeekdayIndicator(btn, false);
+          document.getElementById('selected-day-subtitle').textContent = `II AI & DS · Sec A · ${btn.getAttribute('data-day')}, ${btn.getAttribute('data-date')}`;
+          if (!isEmpty) {
+            renderTimeline({ animateCards: true });
+          }
+        });
+      });
+
+      window.addEventListener('resize', () => positionWeekdayIndicator(activeDayBtn, true));
+
+      document.getElementById('btn-add-period').addEventListener('click', () => openModal('Add Period', null));
+      document.getElementById('btn-empty-add').addEventListener('click', () => openModal('Add Period', null));
+      document.getElementById('btn-close-modal').addEventListener('click', () => { modal.hidden = true; });
+      document.getElementById('btn-modal-cancel').addEventListener('click', () => { modal.hidden = true; });
+      document.getElementById('btn-modal-save').addEventListener('click', () => {
+        modal.hidden = true;
+        if (isEmpty) setPreview(false);
+      });
+
+      positionWeekdayIndicator(activeDayBtn, true);
+      setPreview(false, { animateCards: false });
+    })();
+  </script>
+
+
+</body></html>

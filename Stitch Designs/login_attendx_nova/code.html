@@ -1,0 +1,599 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Login — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-purple': '#8B5CF6',
+        'accent-blue': '#3B82F6',
+        'accent-green': '#22C55E',
+        'accent-orange': '#F97316',
+        'accent-pink': '#EC4899',
+        'accent-teal': '#14B8A6',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'info': '#38BDF8',
+        'on-info': '#082F49',
+        'holiday': '#F43F5E',
+        'on-holiday': '#1E1E1E',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#6A4FA0',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EADDFF',
+        'light-on-secondary-container': '#3B1E6F',
+        'light-tertiary': '#0D9488',
+        'light-on-tertiary': '#1D1D1D',
+        'light-tertiary-container': '#CCFBF1',
+        'light-on-tertiary-container': '#115E59',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F2FC',
+        'light-on-background': '#1D1A24',
+        'light-surface': '#FEF7FF',
+        'light-surface-dim': '#DFD7E6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F3EBFA',
+        'light-surface-container-high': '#EDE5F4',
+        'light-surface-container-highest': '#E8DFEE',
+        'light-on-surface': '#1D1A24',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#332F39',
+        'light-inverse-on-surface': '#F6EEFC',
+        'light-inverse-primary': '#D2BBFF',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#25005A',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#F7EDFF',
+        'dark-secondary': '#D2BBFF',
+        'dark-on-secondary': '#3B1E6F',
+        'dark-secondary-container': '#3B1E6F',
+        'dark-on-secondary-container': '#EADDFF',
+        'dark-tertiary': '#2DD4BF',
+        'dark-on-tertiary': '#042F2E',
+        'dark-tertiary-container': '#115E59',
+        'dark-on-tertiary-container': '#CCFBF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B0612',
+        'dark-on-background': '#F5F0FF',
+        'dark-surface': '#12091E',
+        'dark-surface-dim': '#09050F',
+        'dark-surface-bright': '#2A1845',
+        'dark-surface-container-lowest': '#09050F',
+        'dark-surface-container-low': '#180D29',
+        'dark-surface-container': '#211236',
+        'dark-surface-container-high': '#2C1947',
+        'dark-surface-container-highest': '#382257',
+        'dark-on-surface': '#F5F0FF',
+        'dark-surface-variant': '#33204D',
+        'dark-on-surface-variant': '#CBC0DE',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A3569',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#5A00C6',
+        'dark-inverse-primary': '#630ED4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .atmosphere-bg {
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.38), transparent 48%),
+        radial-gradient(circle at 85% 35%, rgba(168, 85, 247, 0.24), transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(99, 14, 212, 0.26), transparent 55%);
+    }
+    .assistant-hand {
+      transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease-out;
+    }
+    .assistant-eye {
+      transition: transform 160ms ease-out;
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .shake { animation: shakeX 280ms ease-in-out; }
+    @media (prefers-reduced-motion: reduce) {
+      .assistant-hand, .assistant-eye { transition: none; }
+      .shake { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-accent-purple/30">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto relative atmosphere-bg flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android Edge-to-Edge Status Bar Inset -->
+    <div class="px-gutter-lg pt-gutter-md pb-gutter-xs flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1:49</span>
+      <div class="flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+        <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">39%</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_3_bar</span>
+      </div>
+    </div>
+
+    <main class="px-page-margin pt-gutter-xs flex flex-col gap-gutter-md flex-1">
+
+      <!-- Expressive AI Assistant Card (matching reference character) -->
+      <div class="flex flex-col items-center">
+        <div id="assistant-card" class="rounded-xl bg-light-surface-container/70 dark:bg-dark-surface-container/70 backdrop-blur-xl border border-light-outline-variant/50 dark:border-dark-outline-variant/50 px-gutter-lg py-gutter-sm flex items-center gap-gutter-md w-full shadow-lg shadow-accent-purple/15">
+          <!-- Interactive Character SVG -->
+          <div class="w-16 h-16 shrink-0 flex items-center justify-center">
+            <svg id="assistant-svg" viewBox="0 0 100 100" class="w-16 h-16" role="img" aria-label="AI Assistant character">
+              <!-- Shoulders / Blue Shirt -->
+              <ellipse cx="50" cy="90" rx="22" ry="12" fill="#2563EB"></ellipse>
+              <rect x="45" y="72" width="10" height="10" rx="4" fill="#FBBF24"></rect>
+              <!-- Ears -->
+              <circle cx="24" cy="52" r="6" fill="#F59E0B"></circle>
+              <circle cx="76" cy="52" r="6" fill="#F59E0B"></circle>
+              <!-- Head -->
+              <circle cx="50" cy="50" r="24" fill="#FBBF24"></circle>
+              <!-- Sculpted Dark Hair -->
+              <path d="M24 44 C22 24, 38 18, 50 20 C62 18, 78 24, 76 44 C70 38, 60 36, 50 38 C40 36, 30 38, 24 44 Z" fill="#1E293B"></path>
+              <!-- Eyes -->
+              <g id="eyes-open">
+                <circle cx="40" cy="50" r="6.5" fill="#FFFFFF"></circle>
+                <circle cx="60" cy="50" r="6.5" fill="#FFFFFF"></circle>
+                <circle id="pupil-l" class="assistant-eye" cx="40" cy="50" r="3.6" fill="#2563EB"></circle>
+                <circle id="pupil-r" class="assistant-eye" cx="60" cy="50" r="3.6" fill="#2563EB"></circle>
+                <circle cx="41.5" cy="48.5" r="1.3" fill="#FFFFFF"></circle>
+                <circle cx="61.5" cy="48.5" r="1.3" fill="#FFFFFF"></circle>
+              </g>
+              <!-- Mouth -->
+              <path id="assistant-mouth" d="M42 62 Q50 67 58 62" fill="none" stroke="#B45309" stroke-width="2.5" stroke-linecap="round"></path>
+              <!-- Hands (animate up to cover eyes when hiding) -->
+              <g id="assistant-hands" class="assistant-hand" style="transform: translateY(34px); opacity: 0;">
+                <rect x="28" y="42" width="17" height="15" rx="7" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"></rect>
+                <rect x="55" y="42" width="17" height="15" rx="7" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"></rect>
+              </g>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">AI Assistant</span>
+              <span id="assistant-badge" class="px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Ready</span>
+            </div>
+            <p id="assistant-caption" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5" data-design-text-token="body-sm">
+              Sign in with password, PIN, pattern, or biometrics.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Frosted Auth Card (matching reference screenshot) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container/85 dark:bg-dark-surface-container/80 backdrop-blur-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-xl shadow-2xl shadow-accent-purple/20 flex flex-col gap-gutter-lg">
+        <header class="text-center flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Welcome Back</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Sign in to ClassRep Attendance Manager</p>
+        </header>
+
+        <!-- Sign In / Sign Up Segmented Toggle -->
+        <div class="grid grid-cols-2 gap-gutter-sm p-1 rounded-md bg-light-surface-container-low/90 dark:bg-dark-surface-container-lowest/70 border border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+          <a href="Login.html" aria-current="page" class="min-h-[40px] rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg flex items-center justify-center shadow-md shadow-accent-purple/25">
+            <span data-design-text-token="label-lg">Sign In</span>
+          </a>
+          <a href="../signup/Signup.html" class="min-h-[40px] rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg flex items-center justify-center transition duration-state-change">
+            <span data-design-text-token="label-lg">Sign Up</span>
+          </a>
+        </div>
+
+        <!-- Quick-Login Method Switcher -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-md bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 border border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+          <button type="button" onclick="switchAuthTab(&#39;password&#39;, this)" class="auth-tab min-h-10 rounded-sm bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-sm transition duration-state-change">Password</button>
+          <button type="button" onclick="switchAuthTab(&#39;pin&#39;, this)" class="auth-tab min-h-10 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition duration-state-change">4-Digit PIN</button>
+          <button type="button" onclick="switchAuthTab(&#39;pattern&#39;, this)" class="auth-tab min-h-10 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition duration-state-change">Pattern</button>
+        </div>
+
+        <!-- Feedback Banner (Error / Success / Loading) -->
+        <div id="auth-feedback" hidden role="status" class="rounded-md p-gutter-md border flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span id="feedback-icon" class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">error</span>
+            <span id="feedback-text" class="font-body text-body-sm" data-design-text-token="body-sm"></span>
+          </div>
+          <a id="feedback-link" hidden href="../dashboard/Dashboard.html" class="font-label text-label-sm underline shrink-0">Open Dashboard</a>
+        </div>
+
+        <!-- PANEL 1: Password Login -->
+        <form id="panel-password" onsubmit="handlePasswordSubmit(event)" class="flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Email Address</span>
+            <input id="login-email" type="email" value="boobesh.j@college.edu" onfocus="setAssistantState(&#39;attentive&#39;, &#39;Checking your account email...&#39;)" placeholder="your@email.com" class="w-full min-h-[48px] px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Password</span>
+            <div class="relative flex items-center">
+              <input id="login-password" type="password" placeholder="Enter your password" onfocus="setAssistantState(&#39;attentive&#39;, &#39;Ready when you type your password.&#39;)" oninput="onPasswordInput()" onblur="setAssistantState(&#39;idle&#39;, &#39;Sign in with password, PIN, pattern, or biometrics.&#39;)" class="w-full min-h-[48px] pl-gutter-lg pr-12 py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+              <button type="button" aria-label="Toggle password visibility" onclick="togglePasswordVisibility()" class="absolute right-1 w-10 h-10 rounded-sm flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                <span id="pwd-eye" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- Remember Me & Forgot Password -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer min-h-[36px]">
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm text-accent-purple focus:ring-accent-purple bg-light-surface-variant dark:bg-dark-surface-variant border-light-outline-variant dark:border-dark-outline-variant">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Remember me</span>
+            </label>
+            <button type="button" onclick="showFeedback(&#39;info&#39;, &#39;Reset link sent to boobesh.j@college.edu&#39;)" class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline min-h-[36px]">
+              <span data-design-text-token="label-sm">Forgot password?</span>
+            </button>
+          </div>
+
+          <!-- High-Contrast White Primary CTA (from Screenshot 1) -->
+          <button id="signin-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-[48px] px-gutter-xl py-gutter-md rounded-full bg-light-primary dark:bg-dark-inverse-surface text-light-on-primary dark:text-dark-inverse-on-surface font-label text-label-lg shadow-xl shadow-accent-purple/25 hover:opacity-95 active:scale-[0.98] transition duration-state-change flex items-center justify-center gap-gutter-sm">
+            <span id="signin-label" data-design-text-token="label-lg">Sign In</span>
+          </button>
+        </form>
+
+        <!-- PANEL 2: 4-Digit PIN Login -->
+        <div id="panel-pin" hidden class="flex flex-col items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-md" aria-label="4-digit PIN entry">
+            <div class="pin-box w-12 h-14 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/90 border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center font-mono text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums"></div>
+            <div class="pin-box w-12 h-14 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/90 border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center font-mono text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums"></div>
+            <div class="pin-box w-12 h-14 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/90 border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center font-mono text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums"></div>
+            <div class="pin-box w-12 h-14 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/90 border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center font-mono text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-sm w-full max-w-[260px]">
+            <button type="button" onclick="pressPin(&#39;1&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">1</button>
+            <button type="button" onclick="pressPin(&#39;2&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">2</button>
+            <button type="button" onclick="pressPin(&#39;3&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">3</button>
+            <button type="button" onclick="pressPin(&#39;4&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">4</button>
+            <button type="button" onclick="pressPin(&#39;5&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">5</button>
+            <button type="button" onclick="pressPin(&#39;6&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">6</button>
+            <button type="button" onclick="pressPin(&#39;7&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">7</button>
+            <button type="button" onclick="pressPin(&#39;8&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">8</button>
+            <button type="button" onclick="pressPin(&#39;9&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">9</button>
+            <button type="button" onclick="openBiometricSheet(&#39;fingerprint&#39;)" aria-label="Use fingerprint" class="h-12 rounded-full bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 text-light-primary dark:text-dark-primary flex items-center justify-center active:scale-95">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fingerprint</span>
+            </button>
+            <button type="button" onclick="pressPin(&#39;0&#39;)" class="h-12 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface active:scale-95">0</button>
+            <button type="button" onclick="backspacePin()" aria-label="Delete digit" class="h-12 rounded-full bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 text-light-on-surface-variant dark:text-dark-on-surface-variant flex items-center justify-center active:scale-95">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">backspace</span>
+            </button>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Demo PIN: 2026</p>
+        </div>
+
+        <!-- PANEL 3: Pattern Grid Login -->
+        <div id="panel-pattern" hidden class="flex flex-col items-center gap-gutter-md">
+          <div class="relative w-52 h-52 p-gutter-md rounded-xl bg-light-surface-container-low/80 dark:bg-dark-surface-container-lowest/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 grid grid-cols-3 place-items-center">
+            <button type="button" onclick="tapPatternDot(0, this)" aria-label="Pattern dot 1" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+            <button type="button" onclick="tapPatternDot(1, this)" aria-label="Pattern dot 2" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+            <button type="button" onclick="tapPatternDot(2, this)" aria-label="Pattern dot 3" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+            <button type="button" onclick="tapPatternDot(3, this)" aria-label="Pattern dot 4" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+            <button type="button" onclick="tapPatternDot(4, this)" aria-label="Pattern dot 5" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+            <button type="button" onclick="tapPatternDot(5, this)" aria-label="Pattern dot 6" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+            <button type="button" onclick="tapPatternDot(6, this)" aria-label="Pattern dot 7" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+            <button type="button" onclick="tapPatternDot(7, this)" aria-label="Pattern dot 8" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+            <button type="button" onclick="tapPatternDot(8, this)" aria-label="Pattern dot 9" class="pattern-dot w-11 h-11 rounded-full flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition"></span></button>
+          </div>
+          <div class="flex items-center gap-gutter-md w-full">
+            <button type="button" onclick="clearPattern()" class="flex-1 min-h-[44px] rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Clear</button>
+            <button type="button" onclick="verifyPattern()" class="flex-1 min-h-[44px] rounded-md bg-light-primary dark:bg-dark-inverse-surface text-light-on-primary dark:text-dark-inverse-on-surface font-label text-label-sm">Verify Pattern</button>
+          </div>
+        </div>
+
+        <!-- Biometric Quick-Login Row (Fingerprint & Face) -->
+        <div class="pt-gutter-sm border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40 flex flex-col gap-gutter-sm">
+          <p class="text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Or unlock with Android Biometrics</p>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" onclick="openBiometricSheet(&#39;fingerprint&#39;)" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/60 dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-label text-label-sm flex items-center justify-center gap-gutter-xs hover:bg-light-surface-variant dark:hover:bg-dark-surface-variant transition duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-accent-purple" aria-hidden="true">fingerprint</span>
+              <span data-design-text-token="label-sm">Fingerprint</span>
+            </button>
+            <button type="button" onclick="openBiometricSheet(&#39;face&#39;)" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/60 dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-label text-label-sm flex items-center justify-center gap-gutter-xs hover:bg-light-surface-variant dark:hover:bg-dark-surface-variant transition duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-accent-teal" aria-hidden="true">face</span>
+              <span data-design-text-token="label-sm">Face Unlock</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Android System BiometricPrompt Bottom Sheet -->
+    <div id="biometric-sheet" hidden class="fixed inset-0 z-50 bg-dark-background/70 backdrop-blur-sm flex items-end justify-center p-gutter-md">
+      <div role="dialog" aria-modal="true" aria-labelledby="bio-title" class="w-full max-w-[366px] rounded-2xl bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-xl shadow-2xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-10 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant mb-gutter-xs" aria-hidden="true"></div>
+        <h2 id="bio-title" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Verify your identity</h2>
+        <p id="bio-subtitle" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Touch the fingerprint sensor to sign in to AttendX Nova</p>
+        <button type="button" onclick="simulateBiometricSuccess()" class="w-16 h-16 rounded-full bg-light-primary-container/20 dark:bg-dark-primary-container/30 border border-accent-purple/50 text-light-primary dark:text-dark-primary flex items-center justify-center my-gutter-xs active:scale-95 transition">
+          <span id="bio-icon" class="material-symbols-outlined text-[36px]" aria-hidden="true">fingerprint</span>
+        </button>
+        <p class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Tap sensor icon to simulate unlock</p>
+        <div class="grid grid-cols-2 gap-gutter-sm w-full pt-gutter-xs">
+          <button type="button" onclick="closeBiometricSheet()" class="min-h-[44px] rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">Cancel</button>
+          <button type="button" onclick="closeBiometricSheet(); switchAuthTab(&#39;pin&#39;, document.querySelectorAll(&#39;.auth-tab&#39;)[1])" class="min-h-[44px] rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm">Use PIN</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let pinValue = '';
+    let patternDots = [];
+
+    function setAssistantState(state, caption) {
+      const hands = document.getElementById('assistant-hands');
+      const badge = document.getElementById('assistant-badge');
+      const cap = document.getElementById('assistant-caption');
+      const mouth = document.getElementById('assistant-mouth');
+      const pupilL = document.getElementById('pupil-l');
+      const pupilR = document.getElementById('pupil-r');
+
+      cap.textContent = caption;
+      hands.style.transform = 'translateY(34px)';
+      hands.style.opacity = '0';
+      pupilL.style.transform = 'translate(0, 0)';
+      pupilR.style.transform = 'translate(0, 0)';
+      mouth.setAttribute('d', 'M42 62 Q50 67 58 62');
+
+      if (state === 'attentive') {
+        badge.textContent = 'Attentive';
+        pupilL.style.transform = 'translate(0, 1px)';
+        pupilR.style.transform = 'translate(0, 1px)';
+      } else if (state === 'hiding') {
+        badge.textContent = 'Privacy';
+        hands.style.transform = 'translateY(0px)';
+        hands.style.opacity = '1';
+      } else if (state === 'watching') {
+        badge.textContent = 'Watching';
+        pupilL.style.transform = 'translate(1.5px, 2px)';
+        pupilR.style.transform = 'translate(1.5px, 2px)';
+      } else if (state === 'success') {
+        badge.textContent = 'Verified';
+        mouth.setAttribute('d', 'M40 60 Q50 70 60 60');
+      } else if (state === 'error') {
+        badge.textContent = 'Retry';
+        mouth.setAttribute('d', 'M42 66 Q50 60 58 66');
+      } else {
+        badge.textContent = 'Ready';
+      }
+    }
+
+    function onPasswordInput() {
+      const val = document.getElementById('login-password').value;
+      if (val.length > 0) {
+        setAssistantState('hiding', 'Covering eyes while you type your password.');
+      } else {
+        setAssistantState('attentive', 'Ready when you type your password.');
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('login-password');
+      const eye = document.getElementById('pwd-eye');
+      const isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      eye.textContent = isPwd ? 'visibility_off' : 'visibility';
+    }
+
+    function switchAuthTab(tab, btn) {
+      document.querySelectorAll('.auth-tab').forEach(el => {
+        el.className = 'auth-tab min-h-[38px] rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition duration-state-change';
+      });
+      btn.className = 'auth-tab min-h-[38px] rounded-sm bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-sm transition duration-state-change';
+      document.getElementById('panel-password').hidden = tab !== 'password';
+      document.getElementById('panel-pin').hidden = tab !== 'pin';
+      document.getElementById('panel-pattern').hidden = tab !== 'pattern';
+      document.getElementById('auth-feedback').hidden = true;
+
+      if (tab === 'pin') setAssistantState('watching', 'Watching 4-digit PIN entry...');
+      else if (tab === 'pattern') setAssistantState('watching', 'Watching pattern grid entry...');
+      else setAssistantState('idle', 'Sign in with password, PIN, pattern, or biometrics.');
+    }
+
+    function showFeedback(type, msg) {
+      const box = document.getElementById('auth-feedback');
+      const icon = document.getElementById('feedback-icon');
+      const text = document.getElementById('feedback-text');
+      const link = document.getElementById('feedback-link');
+      box.hidden = false;
+      text.textContent = msg;
+      link.hidden = type !== 'success';
+      if (type === 'error') {
+        box.className = 'rounded-md p-gutter-md border border-holiday/40 bg-light-error-container/80 dark:bg-dark-error-container/80 text-light-on-error-container dark:text-dark-on-error-container flex items-center justify-between gap-gutter-sm';
+        icon.textContent = 'error';
+      } else if (type === 'success') {
+        box.className = 'rounded-md p-gutter-md border border-accent-green/40 bg-light-tertiary-container/80 dark:bg-dark-tertiary-container/80 text-light-on-tertiary-container dark:text-dark-on-tertiary-container flex items-center justify-between gap-gutter-sm';
+        icon.textContent = 'check_circle';
+      } else {
+        box.className = 'rounded-md p-gutter-md border border-accent-purple/40 bg-light-secondary-container/80 dark:bg-dark-secondary-container/80 text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-between gap-gutter-sm';
+        icon.textContent = 'info';
+      }
+    }
+
+    function handlePasswordSubmit(e) {
+      e.preventDefault();
+      const pwd = document.getElementById('login-password').value;
+      const label = document.getElementById('signin-label');
+      label.textContent = 'Signing in...';
+      setTimeout(() => {
+        if (pwd.length < 4) {
+          label.textContent = 'Sign In';
+          setAssistantState('error', 'Check your password and try again.');
+          showFeedback('error', 'Invalid credentials. Enter at least 4 characters.');
+        } else {
+          label.textContent = 'Signed In';
+          setAssistantState('success', 'Welcome back, Boobesh J!');
+          showFeedback('success', 'Authenticated.');
+        }
+      }, 450);
+    }
+
+    function pressPin(d) {
+      if (pinValue.length >= 4) return;
+      pinValue += d;
+      renderPinBoxes();
+      if (pinValue.length === 4) {
+        setTimeout(() => {
+          if (pinValue === '2026') {
+            setAssistantState('success', 'PIN accepted!');
+            showFeedback('success', 'PIN verified.');
+          } else {
+            setAssistantState('error', 'Incorrect PIN. Try 2026.');
+            showFeedback('error', 'Incorrect 4-digit PIN.');
+            pinValue = '';
+            renderPinBoxes();
+          }
+        }, 200);
+      }
+    }
+
+    function backspacePin() {
+      pinValue = pinValue.slice(0, -1);
+      renderPinBoxes();
+    }
+
+    function renderPinBoxes() {
+      const boxes = document.querySelectorAll('.pin-box');
+      boxes.forEach((box, i) => {
+        if (i < pinValue.length) {
+          box.textContent = '•';
+          box.classList.add('border-accent-purple');
+        } else {
+          box.textContent = '';
+          box.classList.remove('border-accent-purple');
+        }
+      });
+    }
+
+    function tapPatternDot(idx, btn) {
+      if (patternDots.includes(idx)) return;
+      patternDots.push(idx);
+      const dot = btn.querySelector('span');
+      dot.className = 'w-4 h-4 rounded-full bg-accent-purple ring-4 ring-accent-purple/30 transition';
+    }
+
+    function clearPattern() {
+      patternDots = [];
+      document.querySelectorAll('.pattern-dot span').forEach(dot => {
+        dot.className = 'w-3.5 h-3.5 rounded-full bg-light-outline dark:bg-dark-outline transition';
+      });
+    }
+
+    function verifyPattern() {
+      if (patternDots.length < 4) {
+        setAssistantState('error', 'Connect at least 4 dots.');
+        showFeedback('error', 'Pattern too short. Connect at least 4 dots.');
+      } else {
+        setAssistantState('success', 'Pattern verified!');
+        showFeedback('success', 'Pattern accepted.');
+      }
+    }
+
+    function openBiometricSheet(mode) {
+      const sheet = document.getElementById('biometric-sheet');
+      const icon = document.getElementById('bio-icon');
+      const sub = document.getElementById('bio-subtitle');
+      icon.textContent = mode === 'face' ? 'face' : 'fingerprint';
+      sub.textContent = mode === 'face'
+        ? 'Look at your device camera to sign in to AttendX Nova'
+        : 'Touch the fingerprint sensor to sign in to AttendX Nova';
+      sheet.hidden = false;
+    }
+
+    function closeBiometricSheet() {
+      document.getElementById('biometric-sheet').hidden = true;
+    }
+
+    function simulateBiometricSuccess() {
+      closeBiometricSheet();
+      setAssistantState('success', 'Biometric match!');
+      showFeedback('success', 'Biometric authentication succeeded.');
+    }
+  </script>
+
+
+</body></html>

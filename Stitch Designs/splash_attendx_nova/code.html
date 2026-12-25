@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Splash — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-purple': '#8B5CF6',
+        'accent-blue': '#3B82F6',
+        'accent-green': '#22C55E',
+        'accent-orange': '#F97316',
+        'accent-pink': '#EC4899',
+        'accent-teal': '#14B8A6',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'info': '#38BDF8',
+        'on-info': '#082F49',
+        'holiday': '#F43F5E',
+        'on-holiday': '#1E1E1E',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#6A4FA0',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EADDFF',
+        'light-on-secondary-container': '#3B1E6F',
+        'light-tertiary': '#0D9488',
+        'light-on-tertiary': '#1D1D1D',
+        'light-tertiary-container': '#CCFBF1',
+        'light-on-tertiary-container': '#115E59',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F2FC',
+        'light-on-background': '#1D1A24',
+        'light-surface': '#FEF7FF',
+        'light-surface-dim': '#DFD7E6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F3EBFA',
+        'light-surface-container-high': '#EDE5F4',
+        'light-surface-container-highest': '#E8DFEE',
+        'light-on-surface': '#1D1A24',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#332F39',
+        'light-inverse-on-surface': '#F6EEFC',
+        'light-inverse-primary': '#D2BBFF',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#25005A',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#F7EDFF',
+        'dark-secondary': '#D2BBFF',
+        'dark-on-secondary': '#3B1E6F',
+        'dark-secondary-container': '#3B1E6F',
+        'dark-on-secondary-container': '#EADDFF',
+        'dark-tertiary': '#2DD4BF',
+        'dark-on-tertiary': '#042F2E',
+        'dark-tertiary-container': '#115E59',
+        'dark-on-tertiary-container': '#CCFBF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B0612',
+        'dark-on-background': '#F5F0FF',
+        'dark-surface': '#12091E',
+        'dark-surface-dim': '#09050F',
+        'dark-surface-bright': '#2A1845',
+        'dark-surface-container-lowest': '#09050F',
+        'dark-surface-container-low': '#180D29',
+        'dark-surface-container': '#211236',
+        'dark-surface-container-high': '#2C1947',
+        'dark-surface-container-highest': '#382257',
+        'dark-on-surface': '#F5F0FF',
+        'dark-surface-variant': '#33204D',
+        'dark-on-surface-variant': '#CBC0DE',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A3569',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#5A00C6',
+        'dark-inverse-primary': '#630ED4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .atmosphere-bg {
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(124, 58, 237, 0.42), transparent 55%),
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(99, 14, 212, 0.30), transparent 50%);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.015); }
+    }
+    .logo-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .logo-float { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto relative atmosphere-bg flex flex-col justify-between px-page-margin py-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android Edge-to-Edge Status Bar Inset -->
+    <div class="flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1:49</span>
+      <div class="flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+        <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">39%</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_3_bar</span>
+      </div>
+    </div>
+
+    <!-- Centered Brand Entrance -->
+    <main class="flex flex-col items-center justify-center text-center gap-gutter-lg my-auto">
+      <!-- AttendX Nova Logo Badge (faithful to web app top-left badge) -->
+      <div class="logo-float relative flex items-center justify-center">
+        <div class="absolute w-32 h-32 rounded-full bg-accent-purple/25 blur-2xl" aria-hidden="true"></div>
+        <div class="relative w-24 h-24 rounded-2xl bg-dark-inverse-surface shadow-2xl shadow-accent-purple/40 border border-light-outline-variant/40 flex items-center justify-center">
+          <svg viewBox="0 0 64 64" class="w-14 h-14" aria-label="AttendX Nova Logo" role="img">
+            <defs>
+              <linearGradient id="ax-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#630ED4"></stop>
+                <stop offset="100%" stop-color="#8B5CF6"></stop>
+              </linearGradient>
+              <linearGradient id="ax-grad-2" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#3B82F6"></stop>
+                <stop offset="100%" stop-color="#14B8A6"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M16 14 L32 30 L48 14 L52 18 L36 34 L52 50 L48 54 L32 38 L16 54 L12 50 L28 34 L12 18 Z" fill="url(#ax-grad-1)"></path>
+            <path d="M32 30 L48 14 L52 18 L36 34 Z" fill="url(#ax-grad-2)" opacity="0.9"></path>
+            <circle cx="32" cy="34" r="4" fill="#FFFFFF"></circle>
+          </svg>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-xs">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="display-lg-mobile">
+          AttendX Nova
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+          ClassRep Attendance Manager
+        </p>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-full bg-light-surface-container/80 dark:bg-dark-surface-container/80 backdrop-blur-xl border border-light-outline-variant/50 dark:border-dark-outline-variant/50 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="w-2 h-2 rounded-full bg-accent-green" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm">Syncing academic workspace</span>
+      </span>
+    </main>
+
+    <!-- Bottom Progress & Continue Trigger -->
+    <footer class="flex flex-col items-center gap-gutter-md pb-gutter-sm">
+      <div class="w-40 h-1.5 rounded-full bg-light-surface-variant/40 dark:bg-dark-surface-variant/60 overflow-hidden">
+        <div class="h-full w-2/3 rounded-full bg-accent-purple"></div>
+      </div>
+      <a href="../login/Login.html" class="inline-flex items-center gap-1.5 px-gutter-lg py-gutter-sm min-h-[44px] rounded-full bg-light-surface-container/70 dark:bg-dark-surface-container/70 backdrop-blur-xl border border-light-outline-variant/50 dark:border-dark-outline-variant/50 text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition duration-state-change">
+        <span data-design-text-token="label-sm">Continue to Sign In</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+      </a>
+      <p class="font-mono text-mono-sm text-light-on-surface-variant/80 dark:text-dark-on-surface-variant/80 tabular-nums" data-design-text-token="mono-sm">v2.4 • Native Android</p>
+    </footer>
+
+  </div>
+
+
+</body></html>

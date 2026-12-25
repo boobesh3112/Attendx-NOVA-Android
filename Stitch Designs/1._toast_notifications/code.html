@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Toast Notifications — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.98); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes toastFadeOut {
+      from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      to { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.98); }
+    }
+    @keyframes strokeDraw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .toast-card {
+      transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-enter {
+      animation: toastSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .toast-exit {
+      animation: toastFadeOut 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+    .svg-draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      animation: strokeDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+    }
+
+    button { transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 140ms ease, border-color 140ms ease; }
+    button:active { transform: scale(0.96); }
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item) { corner-shape: squircle; }
+
+    html[data-motion-mode="high"] .toast-enter { animation-duration: 280ms; }
+    html[data-motion-mode="balanced"] .toast-enter { animation-name: toastFadeBalanced; animation-duration: 220ms; }
+    @keyframes toastFadeBalanced {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    html[data-motion-mode="off"] .toast-enter,
+    html[data-motion-mode="off"] .toast-exit,
+    html[data-motion-mode="off"] .svg-draw {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+    html[data-motion-mode="off"] .toast-card,
+    html[data-motion-mode="off"] button { transition: none !important; transform: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast-enter, .toast-exit, .svg-draw { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+      .toast-card, button { transition: none !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 flex-1 px-gutter-lg pt-gutter-xs pb-gutter-xl flex flex-col gap-gutter-md max-w-md w-full mx-auto">
+      <section class="flex items-start justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary uppercase tracking-wider">Component 01</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Toast Notifications</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Compact temporary status feedback · 200–300 ms</span>
+        </div>
+      </section>
+
+      <!-- Motion Variant & Sequence Controls -->
+      <div class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant pl-gutter-xs">Motion Variant</span>
+          <div role="group" aria-label="Motion variant" class="flex items-center gap-gutter-xs">
+            <button type="button" data-motion="high" aria-pressed="true" class="motion-btn min-h-[48px] px-gutter-sm rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">High</button>
+            <button type="button" data-motion="balanced" aria-pressed="false" class="motion-btn min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm">Balanced</button>
+            <button type="button" data-motion="off" aria-pressed="false" class="motion-btn min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm">Off</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-dark-outline-variant/25">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant pl-gutter-xs">Slide-in &amp; fade-out</span>
+          <button id="btn-replay-toasts" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-high border border-dark-primary/40 text-dark-primary font-label text-label-sm inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>
+            <span>Replay Sequence</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Toast Stack -->
+      <section aria-label="Toast variants" class="flex flex-col gap-gutter-sm">
+        <!-- 1. Success Toast -->
+        <div class="toast-card toast-enter rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-present/45 shadow-xl px-gutter-md py-gutter-sm flex items-center gap-gutter-sm" role="status">
+          <div class="w-9 h-9 rounded-lg bg-present/15 border border-present/40 flex items-center justify-center shrink-0 text-present">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle class="svg-draw" pathLength="1" cx="12" cy="12" r="9"></circle>
+              <path class="svg-draw" pathLength="1" d="M8.5 12.5l2.5 2.5 4.5-5"></path>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-present block">Success</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Attendance saved successfully.</p>
+          </div>
+          <button type="button" aria-label="Dismiss success toast" class="toast-close min-h-[48px] min-w-[48px] rounded-lg text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- 2. Error Toast -->
+        <div class="toast-card toast-enter rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-absent/45 shadow-xl px-gutter-md py-gutter-sm flex items-center gap-gutter-sm" style="animation-delay: 50ms;" role="alert">
+          <div class="w-9 h-9 rounded-lg bg-absent/15 border border-absent/40 flex items-center justify-center shrink-0 text-absent">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle class="svg-draw" pathLength="1" cx="12" cy="12" r="9"></circle>
+              <path class="svg-draw" pathLength="1" d="M12 8v5"></path>
+              <circle cx="12" cy="16" r="0.6" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-error block">Error</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Unable to save attendance.</p>
+          </div>
+          <button type="button" aria-label="Dismiss error toast" class="toast-close min-h-[48px] min-w-[48px] rounded-lg text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- 3. Warning Toast -->
+        <div class="toast-card toast-enter rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-leave/45 shadow-xl px-gutter-md py-gutter-sm flex items-center gap-gutter-sm" style="animation-delay: 100ms;" role="status">
+          <div class="w-9 h-9 rounded-lg bg-leave/15 border border-leave/40 flex items-center justify-center shrink-0 text-leave">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="svg-draw" pathLength="1" d="M12 3.5L21 19.5H3L12 3.5Z"></path>
+              <path class="svg-draw" pathLength="1" d="M12 10v4"></path>
+              <circle cx="12" cy="16.8" r="0.6" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-leave block">Warning</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Some students are not marked.</p>
+          </div>
+          <button type="button" aria-label="Dismiss warning toast" class="toast-close min-h-[48px] min-w-[48px] rounded-lg text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- 4. Information Toast -->
+        <div class="toast-card toast-enter rounded-xl bg-dark-surface-container-high/95 backdrop-blur-xl border border-on-duty/45 shadow-xl px-gutter-md py-gutter-sm flex items-center gap-gutter-sm" style="animation-delay: 150ms;" role="status">
+          <div class="w-9 h-9 rounded-lg bg-on-duty/15 border border-on-duty/40 flex items-center justify-center shrink-0 text-dark-on-primary-container">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle class="svg-draw" pathLength="1" cx="12" cy="12" r="9"></circle>
+              <path class="svg-draw" pathLength="1" d="M12 11v5"></path>
+              <circle cx="12" cy="8" r="0.6" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-primary-container block">Information</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Timetable updated.</p>
+          </div>
+          <button type="button" aria-label="Dismiss information toast" class="toast-close min-h-[48px] min-w-[48px] rounded-lg text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sequence Spec Card -->
+      <section class="rounded-xl bg-dark-surface-container/75 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-xs">
+        <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Timing &amp; Behavior</span>
+        <div class="grid grid-cols-2 gap-gutter-xs">
+          <div class="rounded-lg bg-dark-surface-container-lowest/70 p-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary block">Entrance</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">240 ms slide+fade</span>
+          </div>
+          <div class="rounded-lg bg-dark-surface-container-lowest/70 p-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary block">Auto-Dismiss</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">3.5s · 220 ms out</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      root.dataset.motionMode = 'high';
+      const motionBtns = document.querySelectorAll('.motion-btn');
+      motionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          root.dataset.motionMode = btn.dataset.motion;
+          motionBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'motion-btn min-h-[48px] px-gutter-sm rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+              : 'motion-btn min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm';
+          });
+        });
+      });
+
+      const cards = document.querySelectorAll('.toast-card');
+      document.querySelectorAll('.toast-close').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.toast-card');
+          if (!card) return;
+          card.classList.remove('toast-enter');
+          card.classList.add('toast-exit');
+        });
+      });
+
+      document.getElementById('btn-replay-toasts').addEventListener('click', () => {
+        cards.forEach((card, i) => {
+          card.classList.remove('toast-enter', 'toast-exit');
+          void card.offsetWidth;
+          card.style.animationDelay = (i * 55) + 'ms';
+          card.classList.add('toast-enter');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

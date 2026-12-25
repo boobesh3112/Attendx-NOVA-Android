@@ -1,0 +1,819 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add / Edit Period — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    input[type="time"] { color-scheme: dark; }
+
+    @keyframes backdrop-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes sheet-slide-in {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes svg-draw-once {
+      from {
+        stroke-dashoffset: var(--dash-len, 60);
+        opacity: 0.4;
+      }
+      to {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+    }
+
+    @keyframes pill-select-pop {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes time-picked-pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(196, 181, 253, 0.35);
+      }
+      60% {
+        box-shadow: 0 0 0 4px rgba(196, 181, 253, 0.14);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(196, 181, 253, 0);
+      }
+    }
+
+    @keyframes error-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(-3px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modal-pop-in {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .anim-backdrop {
+      animation: backdrop-fade-in 240ms ease-out both;
+    }
+
+    .anim-sheet-in {
+      animation: sheet-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 240ms cubic-bezier(0.4, 0, 1, 1), opacity 220ms ease;
+    }
+
+    .anim-sheet-out {
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+    }
+
+    .svg-draw-path {
+      stroke-dasharray: var(--dash-len, 60);
+      stroke-dashoffset: var(--dash-len, 60);
+      animation: svg-draw-once 520ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+    }
+
+    .svg-draw-path-delay {
+      stroke-dasharray: var(--dash-len, 40);
+      stroke-dashoffset: var(--dash-len, 40);
+      animation: svg-draw-once 420ms cubic-bezier(0.22, 1, 0.36, 1) 280ms forwards;
+    }
+
+    .svg-check-draw {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      animation: svg-draw-once 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .field-input {
+      transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease;
+    }
+
+    .field-icon {
+      transition: color 180ms ease, transform 180ms ease;
+    }
+
+    .field-group:focus-within .field-icon {
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .day-pill, .fac-chip {
+      transition: background-color 170ms ease, border-color 170ms ease, color 170ms ease, transform 140ms ease, box-shadow 180ms ease;
+    }
+
+    .day-pill:active, .fac-chip:active {
+      transform: scale(0.94);
+    }
+
+    .pill-pop {
+      animation: pill-select-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .time-picked {
+      animation: time-picked-pulse 360ms ease-out;
+    }
+
+    .err-inline {
+      animation: error-reveal 180ms ease-out both;
+    }
+
+    .modal-card-in {
+      animation: modal-pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-backdrop,
+      .anim-sheet-in,
+      .svg-draw-path,
+      .svg-draw-path-delay,
+      .svg-check-draw,
+      .pill-pop,
+      .time-picked,
+      .err-inline,
+      .modal-card-in {
+        animation: none !important;
+      }
+      .svg-draw-path,
+      .svg-draw-path-delay,
+      .svg-check-draw {
+        stroke-dashoffset: 0 !important;
+        opacity: 1 !important;
+      }
+      .anim-sheet-in,
+      .field-input,
+      .field-icon,
+      .day-pill,
+      .fac-chip {
+        transition: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Dimmed Background Context (Timetable) -->
+    <div id="sheet-backdrop" aria-hidden="true" class="anim-backdrop relative z-0 px-gutter-lg pt-gutter-xs flex flex-col gap-gutter-sm opacity-30 pointer-events-none max-w-md w-full mx-auto">
+      <div class="flex items-center justify-between">
+        <span class="font-headline text-headline-lg text-dark-on-surface">Timetable</span>
+        <span class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Add</span>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container border border-dark-outline-variant/40 p-gutter-md h-16"></div>
+    </div>
+
+    <!-- Rounded Dark-Glass Bottom Sheet -->
+    <section aria-label="Period Form Sheet" class="relative z-20 mt-auto w-full max-w-md mx-auto flex-1 flex flex-col justify-end">
+      <div id="period-sheet" class="anim-sheet-in rounded-t-2xl bg-dark-surface-container-low/95 backdrop-blur-xl border-t border-x border-dark-outline-variant/60 shadow-2xl flex flex-col max-h-[795px]" data-stitch-vh="max-h-[795px]===max-h-[90vh]">
+
+        <!-- Sheet Handle & State Switcher -->
+        <div class="px-gutter-lg pt-gutter-sm pb-gutter-xs flex flex-col items-center gap-gutter-sm border-b border-dark-outline-variant/30 shrink-0">
+          <div aria-hidden="true" class="w-10 h-1 rounded-full bg-dark-outline-variant/70"></div>
+
+          <div role="group" aria-label="Period form state preview" class="grid grid-cols-4 gap-gutter-xs w-full rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+            <button id="btn-mode-add" type="button" aria-pressed="true" class="min-h-[48px] px-gutter-xs rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition-colors duration-150">Add</button>
+            <button id="btn-mode-edit" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">Edit</button>
+            <button id="btn-mode-error" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">Errors</button>
+            <button id="btn-mode-delete" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">Delete</button>
+          </div>
+
+          <div class="w-full flex items-center justify-between gap-gutter-sm py-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-10 h-10 rounded-xl bg-dark-primary-container/60 border border-dark-primary/40 flex items-center justify-center shrink-0 text-dark-primary">
+                <svg id="period-header-svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path class="svg-draw-path" style="--dash-len: 64;" d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"></path>
+                  <path class="svg-draw-path" style="--dash-len: 28;" d="M16 3v4M8 3v4M3 11h18"></path>
+                  <circle class="svg-draw-path-delay" style="--dash-len: 32;" cx="18" cy="18" r="4.5"></circle>
+                  <path class="svg-draw-path-delay" style="--dash-len: 10;" d="M18 16.2V18l1.2 1"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col">
+                <h1 id="sheet-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Add Period</h1>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Fields marked with * are required</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="btn-header-delete" type="button" hidden aria-label="Delete period" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-error-container/70 border border-absent/50 text-dark-error flex items-center justify-center active:scale-95 transition-transform">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+              </button>
+              <button id="btn-close-sheet" type="button" aria-label="Close period form" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant flex items-center justify-center active:scale-95 transition-transform">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard-Safe Scrollable Form -->
+        <form id="period-form" novalidate class="flex-1 overflow-y-auto px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+
+          <!-- Period Label * -->
+          <div class="flex flex-col gap-1">
+            <label for="f-label" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">
+              Period Label <span class="text-dark-error" aria-hidden="true">*</span>
+            </label>
+            <div class="field-group relative">
+              <span class="field-icon material-symbols-outlined text-[18px] text-dark-on-surface-variant group-focus-within:text-dark-primary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">label</span>
+              <input id="f-label" type="text" required placeholder="e.g. Period 3 or P3" class="field-input w-full min-h-[48px] pl-10 pr-gutter-md rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/35 focus:bg-dark-surface-container-lowest focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+            </div>
+            <p id="err-label" hidden data-design-text-token="body-sm" class="err-inline font-body text-body-sm text-dark-error flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.5h.01"></path></svg>
+              <span>Period label is required.</span>
+            </p>
+          </div>
+
+          <!-- Subject Name * -->
+          <div class="flex flex-col gap-1">
+            <label for="f-subject" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">
+              Subject Name <span class="text-dark-error" aria-hidden="true">*</span>
+            </label>
+            <div class="field-group relative">
+              <span class="field-icon material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">menu_book</span>
+              <input id="f-subject" type="text" required placeholder="e.g. Artificial Intelligence" class="field-input w-full min-h-[48px] pl-10 pr-gutter-md rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/35 focus:bg-dark-surface-container-lowest focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+            </div>
+            <p id="err-subject" hidden data-design-text-token="body-sm" class="err-inline font-body text-body-sm text-dark-error flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.5h.01"></path></svg>
+              <span>Subject name is required.</span>
+            </p>
+          </div>
+
+          <!-- Subject Code & Room -->
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <label for="f-code" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Subject Code</label>
+              <div class="field-group relative">
+                <span class="field-icon material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">tag</span>
+                <input id="f-code" type="text" placeholder="AI301" class="field-input w-full min-h-[48px] pl-10 pr-gutter-sm rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/35 focus:bg-dark-surface-container-lowest focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="f-room" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Room</label>
+              <div class="field-group relative">
+                <span class="field-icon material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">meeting_room</span>
+                <input id="f-room" type="text" placeholder="AI-Lab 1" class="field-input w-full min-h-[48px] pl-10 pr-gutter-sm rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/35 focus:bg-dark-surface-container-lowest focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- Faculty Selection or Manual Entry -->
+          <div class="flex flex-col gap-1.5">
+            <label for="f-faculty" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Faculty</label>
+            <div class="flex items-center gap-gutter-xs overflow-x-auto pb-0.5">
+              <button type="button" data-fac="Dr. Kavitha R" class="fac-chip min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0">Dr. Kavitha R</button>
+              <button type="button" data-fac="Dr. Ramesh K" class="fac-chip min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0">Dr. Ramesh K</button>
+              <button type="button" data-fac="Prof. Meena S" class="fac-chip min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0">Prof. Meena S</button>
+            </div>
+            <div class="field-group relative">
+              <span class="field-icon material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
+              <input id="f-faculty" type="text" placeholder="Select above or enter faculty name" class="field-input w-full min-h-[48px] pl-10 pr-gutter-md rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/35 focus:bg-dark-surface-container-lowest focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Native-Friendly Start & End Time Pickers * -->
+          <div class="flex flex-col gap-1">
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <label for="f-start" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">
+                  Start Time <span class="text-dark-error" aria-hidden="true">*</span>
+                </label>
+                <div class="field-group relative">
+                  <span class="field-icon material-symbols-outlined text-[18px] text-dark-primary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">schedule</span>
+                  <input id="f-start" type="time" required class="field-input w-full min-h-[48px] pl-10 pr-gutter-sm rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface font-mono text-mono-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/35 focus:bg-dark-surface-container-lowest focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label for="f-end" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">
+                  End Time <span class="text-dark-error" aria-hidden="true">*</span>
+                </label>
+                <div class="field-group relative">
+                  <span class="field-icon material-symbols-outlined text-[18px] text-dark-primary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">schedule</span>
+                  <input id="f-end" type="time" required class="field-input w-full min-h-[48px] pl-10 pr-gutter-sm rounded-xl bg-dark-surface-container-lowest/85 border border-dark-outline-variant/60 text-dark-on-surface font-mono text-mono-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/35 focus:bg-dark-surface-container-lowest focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+                </div>
+              </div>
+            </div>
+            <p id="err-time" hidden data-design-text-token="body-sm" class="err-inline font-body text-body-sm text-dark-error flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.5h.01"></path></svg>
+              <span>End time must be after start time.</span>
+            </p>
+          </div>
+
+          <!-- Day Selection * -->
+          <div class="flex flex-col gap-1 pb-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">
+              Day(s) <span class="text-dark-error" aria-hidden="true">*</span>
+            </span>
+            <div role="group" aria-label="Select days" class="grid grid-cols-6 gap-gutter-xs">
+              <button type="button" data-day="Mon" aria-pressed="false" class="day-pill min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm">Mon</button>
+              <button type="button" data-day="Tue" aria-pressed="false" class="day-pill min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm">Tue</button>
+              <button type="button" data-day="Wed" aria-pressed="false" class="day-pill min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm">Wed</button>
+              <button type="button" data-day="Thu" aria-pressed="false" class="day-pill min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm">Thu</button>
+              <button type="button" data-day="Fri" aria-pressed="false" class="day-pill min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm">Fri</button>
+              <button type="button" data-day="Sat" aria-pressed="false" class="day-pill min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm">Sat</button>
+            </div>
+            <p id="err-days" hidden data-design-text-token="body-sm" class="err-inline font-body text-body-sm text-dark-error flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.5h.01"></path></svg>
+              <span>Select at least one day.</span>
+            </p>
+          </div>
+
+        </form>
+
+        <!-- Pinned Bottom Actions -->
+        <div class="px-gutter-lg py-gutter-md border-t border-dark-outline-variant/30 bg-dark-surface-container-low/95 grid grid-cols-2 gap-gutter-sm shrink-0">
+          <button id="btn-cancel" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg active:scale-95 transition-transform">Cancel</button>
+          <button id="btn-save" type="button" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5">
+            <span id="save-btn-label">Save Period</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="del-title" hidden class="anim-backdrop fixed inset-0 z-50 flex items-center justify-center p-gutter-lg bg-dark-surface-container-lowest/85 backdrop-blur-sm">
+      <div class="modal-card-in w-full max-w-sm rounded-xl bg-dark-surface-container-high border border-absent/50 p-gutter-xl shadow-2xl flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <div class="w-11 h-11 rounded-full bg-dark-error-container border border-absent/60 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px] text-dark-error" aria-hidden="true">warning</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 id="del-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Delete Period 3?</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">Artificial Intelligence (AI301) will be removed from Thursday’s schedule.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="btn-del-cancel" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg">Cancel</button>
+          <button id="btn-del-confirm" type="button" class="min-h-[48px] rounded-lg bg-dark-error-container border border-absent/60 text-dark-error font-label text-label-lg">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast-msg" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest border border-dark-primary/50 text-dark-on-surface font-label text-label-sm shadow-xl"></div>
+
+  </main>
+
+  <script>
+    (function () {
+      const periodSheet = document.getElementById('period-sheet');
+      const fLabel = document.getElementById('f-label');
+      const fSubject = document.getElementById('f-subject');
+      const fCode = document.getElementById('f-code');
+      const fRoom = document.getElementById('f-room');
+      const fFaculty = document.getElementById('f-faculty');
+      const fStart = document.getElementById('f-start');
+      const fEnd = document.getElementById('f-end');
+
+      const errLabel = document.getElementById('err-label');
+      const errSubject = document.getElementById('err-subject');
+      const errTime = document.getElementById('err-time');
+      const errDays = document.getElementById('err-days');
+
+      const sheetTitle = document.getElementById('sheet-title');
+      const saveBtn = document.getElementById('btn-save');
+      const headerDelBtn = document.getElementById('btn-header-delete');
+      const deleteModal = document.getElementById('delete-modal');
+      const toastEl = document.getElementById('toast-msg');
+
+      const selectedDays = new Set(['Thu']);
+      let currentMode = 'add';
+      let saveInFlight = false;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { toastEl.hidden = true; }, 2200);
+      }
+
+      function setSaveButtonLabel(label) {
+        saveBtn.className = 'min-h-[48px] rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5';
+        saveBtn.innerHTML = '<span id="save-btn-label"></span>';
+        document.getElementById('save-btn-label').textContent = label;
+      }
+
+      function showSaveCheckmark() {
+        saveBtn.className = 'min-h-[48px] rounded-DEFAULT bg-present/25 border border-present/60 text-present font-label text-label-lg shadow-lg transition-all flex items-center justify-center gap-1.5';
+        saveBtn.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="svg-check-draw" d="M5 13l4 4L19 7"/></svg><span>Saved</span>';
+      }
+
+      function triggerPop(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function setFieldError(inputEl, hasErr) {
+        if (!inputEl) return;
+        inputEl.classList.toggle('border-dark-error/80', hasErr);
+        inputEl.classList.toggle('border-dark-outline-variant/60', !hasErr);
+      }
+
+      function updateDayPills(toggledBtn) {
+        document.querySelectorAll('.day-pill').forEach(btn => {
+          const active = selectedDays.has(btn.getAttribute('data-day'));
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.className = active
+            ? 'day-pill min-h-[48px] rounded-xl bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-sm shadow-sm'
+            : 'day-pill min-h-[48px] rounded-xl bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm';
+        });
+        if (toggledBtn && selectedDays.has(toggledBtn.getAttribute('data-day'))) {
+          triggerPop(toggledBtn, 'pill-pop');
+        }
+      }
+
+      function updateFacultyChips(toggledChip) {
+        const val = fFaculty.value.trim();
+        document.querySelectorAll('.fac-chip').forEach(chip => {
+          const active = chip.getAttribute('data-fac') === val;
+          chip.className = active
+            ? 'fac-chip min-h-[48px] px-gutter-md rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm shrink-0 shadow-sm'
+            : 'fac-chip min-h-[48px] px-gutter-md rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0';
+        });
+        if (toggledChip) triggerPop(toggledChip, 'pill-pop');
+      }
+
+      function clearErrors() {
+        [errLabel, errSubject, errTime, errDays].forEach(el => { el.hidden = true; });
+        [fLabel, fSubject, fStart, fEnd].forEach(el => setFieldError(el, false));
+      }
+
+      function validate() {
+        clearErrors();
+        let ok = true;
+        if (!fLabel.value.trim()) { errLabel.hidden = false; setFieldError(fLabel, true); ok = false; }
+        if (!fSubject.value.trim()) { errSubject.hidden = false; setFieldError(fSubject, true); ok = false; }
+        if (!fStart.value || !fEnd.value || fEnd.value <= fStart.value) {
+          errTime.hidden = false;
+          setFieldError(fStart, true);
+          setFieldError(fEnd, true);
+          ok = false;
+        }
+        if (selectedDays.size === 0) { errDays.hidden = false; ok = false; }
+        return ok;
+      }
+
+      function dismissAndReopen(toastText) {
+        showToast(toastText);
+        periodSheet.classList.add('anim-sheet-out');
+        setTimeout(() => {
+          periodSheet.classList.remove('anim-sheet-out');
+          setSaveButtonLabel(currentMode === 'edit' ? 'Save Changes' : 'Save Period');
+          saveInFlight = false;
+        }, 700);
+      }
+
+      function setMode(mode) {
+        currentMode = mode;
+        saveInFlight = false;
+        periodSheet.classList.remove('anim-sheet-out');
+
+        const map = {
+          add: document.getElementById('btn-mode-add'),
+          edit: document.getElementById('btn-mode-edit'),
+          error: document.getElementById('btn-mode-error'),
+          delete: document.getElementById('btn-mode-delete')
+        };
+        Object.entries(map).forEach(([k, btn]) => {
+          const active = k === mode;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.className = active
+            ? 'min-h-[48px] px-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition-colors duration-150'
+            : 'min-h-[48px] px-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150';
+        });
+
+        clearErrors();
+        deleteModal.hidden = mode !== 'delete';
+
+        if (mode === 'add') {
+          sheetTitle.textContent = 'Add Period';
+          setSaveButtonLabel('Save Period');
+          headerDelBtn.hidden = true;
+          fLabel.value = '';
+          fSubject.value = '';
+          fCode.value = '';
+          fRoom.value = '';
+          fFaculty.value = '';
+          fStart.value = '08:40';
+          fEnd.value = '09:30';
+          selectedDays.clear();
+          selectedDays.add('Thu');
+        } else if (mode === 'edit' || mode === 'delete') {
+          sheetTitle.textContent = 'Edit Period';
+          setSaveButtonLabel('Save Changes');
+          headerDelBtn.hidden = false;
+          fLabel.value = 'Period 3';
+          fSubject.value = 'Artificial Intelligence';
+          fCode.value = 'AI301';
+          fRoom.value = 'AI-Lab 1';
+          fFaculty.value = 'Dr. Kavitha R';
+          fStart.value = '10:35';
+          fEnd.value = '11:25';
+          selectedDays.clear();
+          selectedDays.add('Thu');
+        } else if (mode === 'error') {
+          sheetTitle.textContent = 'Add Period';
+          setSaveButtonLabel('Save Period');
+          headerDelBtn.hidden = true;
+          fLabel.value = '';
+          fSubject.value = '';
+          fCode.value = 'AI301';
+          fRoom.value = '';
+          fFaculty.value = '';
+          fStart.value = '11:25';
+          fEnd.value = '10:35';
+          selectedDays.clear();
+          validate();
+        }
+        updateDayPills();
+        updateFacultyChips();
+      }
+
+      document.getElementById('btn-mode-add').addEventListener('click', () => setMode('add'));
+      document.getElementById('btn-mode-edit').addEventListener('click', () => setMode('edit'));
+      document.getElementById('btn-mode-error').addEventListener('click', () => setMode('error'));
+      document.getElementById('btn-mode-delete').addEventListener('click', () => setMode('delete'));
+
+      fLabel.addEventListener('input', () => {
+        if (fLabel.value.trim()) { errLabel.hidden = true; setFieldError(fLabel, false); }
+      });
+      fSubject.addEventListener('input', () => {
+        if (fSubject.value.trim()) { errSubject.hidden = true; setFieldError(fSubject, false); }
+      });
+
+      [fStart, fEnd].forEach(input => {
+        input.addEventListener('change', () => {
+          triggerPop(input, 'time-picked');
+          if (fStart.value && fEnd.value && fEnd.value > fStart.value) {
+            errTime.hidden = true;
+            setFieldError(fStart, false);
+            setFieldError(fEnd, false);
+          }
+        });
+      });
+
+      document.querySelectorAll('.fac-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          fFaculty.value = chip.getAttribute('data-fac');
+          updateFacultyChips(chip);
+        });
+      });
+      fFaculty.addEventListener('input', () => updateFacultyChips());
+
+      document.querySelectorAll('.day-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.getAttribute('data-day');
+          if (selectedDays.has(d)) selectedDays.delete(d);
+          else selectedDays.add(d);
+          updateDayPills(btn);
+          if (selectedDays.size > 0) errDays.hidden = true;
+        });
+      });
+
+      headerDelBtn.addEventListener('click', () => setMode('delete'));
+      document.getElementById('btn-del-cancel').addEventListener('click', () => setMode('edit'));
+      document.getElementById('btn-del-confirm').addEventListener('click', () => {
+        setMode('edit');
+        showToast('Period removed from schedule');
+      });
+
+      saveBtn.addEventListener('click', () => {
+        if (saveInFlight) return;
+        if (validate()) {
+          saveInFlight = true;
+          showSaveCheckmark();
+          setTimeout(() => {
+            dismissAndReopen('Period saved to timetable');
+          }, 520);
+        }
+      });
+      document.getElementById('btn-cancel').addEventListener('click', () => dismissAndReopen('Changes discarded'));
+      document.getElementById('btn-close-sheet').addEventListener('click', () => dismissAndReopen('Sheet closed'));
+
+      setMode('add');
+    })();
+  </script>
+
+
+</body></html>

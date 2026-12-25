@@ -1,0 +1,532 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Step 6: Review — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes floatParticle {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
+      50% { transform: translate3d(8px, -14px, 0) scale(1.2); opacity: 0.75; }
+    }
+
+    @keyframes stepDraw {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes cardStaggerIn {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes iconStrokeDraw {
+      from { stroke-dashoffset: 1; opacity: 0.4; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    @keyframes bannerReveal {
+      from { opacity: 0; transform: translate3d(0, -4px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .particle-1 { animation: floatParticle 7s ease-in-out infinite; }
+    .particle-2 { animation: floatParticle 9s ease-in-out 1.4s infinite; }
+
+    .step-active-bar {
+      transform-origin: left center;
+      animation: stepDraw 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .review-card {
+      animation: cardStaggerIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .review-card-1 { animation-delay: 30ms; }
+    .review-card-2 { animation-delay: 75ms; }
+    .review-card-3 { animation-delay: 120ms; }
+    .review-card-4 { animation-delay: 165ms; }
+
+    .section-icon-svg .icon-stroke {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      animation: iconStrokeDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .review-card-1 .icon-stroke { animation-delay: 70ms; }
+    .review-card-2 .icon-stroke { animation-delay: 115ms; }
+    .review-card-3 .icon-stroke { animation-delay: 160ms; }
+    .review-card-4 .icon-stroke { animation-delay: 205ms; }
+
+    .edit-banner-animate {
+      animation: bannerReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .particle-1, .particle-2,
+      .step-active-bar,
+      .review-card,
+      .section-icon-svg .icon-stroke,
+      .edit-banner-animate {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
+
+    html[data-motion-mode="off"] .particle-1,
+    html[data-motion-mode="off"] .particle-2,
+    html[data-motion-mode="off"] .step-active-bar,
+    html[data-motion-mode="off"] .review-card,
+    html[data-motion-mode="off"] .section-icon-svg .icon-stroke,
+    html[data-motion-mode="off"] .edit-banner-animate {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows & Subtle Particles -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute bottom-1/3 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+      <span class="particle-1 absolute top-20 left-8 w-1.5 h-1.5 rounded-full bg-dark-primary/60"></span>
+      <span class="particle-2 absolute top-36 right-10 w-2 h-2 rounded-full bg-brand-magenta/50"></span>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Seven-Stage Numbered Stepper (Step 6 Active) -->
+    <section aria-label="Setup Wizard Progress" class="relative z-10 px-gutter-lg pt-gutter-xs pb-gutter-sm flex flex-col gap-gutter-sm shrink-0">
+      <div class="flex items-center justify-between px-gutter-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Step 6 of 7</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">6. Review</span>
+      </div>
+
+      <ol class="w-full flex items-center" role="progressbar" aria-valuenow="6" aria-valuemin="1" aria-valuemax="7" aria-label="Setup progress: Step 6 of 7">
+        <li aria-label="Step 1: Welcome (completed)" class="w-7 h-7 rounded-full bg-present/20 border border-present text-present flex items-center justify-center font-mono text-label-sm shrink-0">1</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-present mx-1"></li>
+        <li aria-label="Step 2: Academic (completed)" class="w-7 h-7 rounded-full bg-present/20 border border-present text-present flex items-center justify-center font-mono text-label-sm shrink-0">2</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-present mx-1"></li>
+        <li aria-label="Step 3: Security (completed)" class="w-7 h-7 rounded-full bg-present/20 border border-present text-present flex items-center justify-center font-mono text-label-sm shrink-0">3</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-present mx-1"></li>
+        <li aria-label="Step 4: Timetable (completed)" class="w-7 h-7 rounded-full bg-present/20 border border-present text-present flex items-center justify-center font-mono text-label-sm shrink-0">4</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-present mx-1"></li>
+        <li aria-label="Step 5: Preferences (completed)" class="w-7 h-7 rounded-full bg-present/20 border border-present text-present flex items-center justify-center font-mono text-label-sm shrink-0">5</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-present mx-1"></li>
+        <li aria-current="step" aria-label="Step 6: Review (current)" class="w-7 h-7 rounded-full bg-dark-primary-container border border-dark-primary text-dark-on-primary-container ring-4 ring-dark-primary/25 shadow-md flex items-center justify-center font-mono text-label-sm shrink-0">6</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 7: Done" class="w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">7</li>
+      </ol>
+    </section>
+
+    <!-- Scrollable Dark-Glass Review Container -->
+    <section aria-label="Setup Summary Review" class="relative z-10 flex-1 px-gutter-lg pb-gutter-sm flex flex-col">
+      <div class="w-full max-w-sm mx-auto rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 shadow-2xl flex flex-col overflow-hidden">
+
+        <!-- Card Header -->
+        <div class="px-gutter-xl pt-gutter-lg pb-gutter-md border-b border-dark-outline-variant/25 flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Review Setup</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Verify your details before finishing</p>
+          </div>
+          <span class="material-symbols-outlined text-[24px] text-dark-primary shrink-0" aria-hidden="true">fact_check</span>
+        </div>
+
+        <!-- Inline Edit Feedback Toast (shown when tapping Edit) -->
+        <div id="edit-banner" hidden role="status" class="edit-banner-animate mx-gutter-xl mt-gutter-md px-gutter-md py-gutter-sm rounded-DEFAULT bg-dark-primary-container/25 border border-dark-primary/50 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">edit_note</span>
+            <span id="edit-banner-text" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Returning to section...</span>
+          </div>
+          <button id="dismiss-edit-banner" type="button" aria-label="Dismiss notice" class="min-h-[48px] px-gutter-xs text-dark-primary font-label text-label-sm transition-transform duration-state-change active:scale-[0.95]">Close</button>
+        </div>
+
+        <div class="px-gutter-xl py-gutter-md flex flex-col gap-gutter-md">
+
+          <!-- 1. Academic Information Summary Card -->
+          <article class="review-card review-card-1 rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/25 pb-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <svg class="section-icon-svg w-5 h-5 text-dark-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path class="icon-stroke" pathLength="1" d="M22 10L12 5L2 10L12 15L22 10Z"></path>
+                  <path class="icon-stroke" pathLength="1" d="M6 12.2V16.5C6 18.2 8.7 19.5 12 19.5C15.3 19.5 18 18.2 18 16.5V12.2"></path>
+                  <path class="icon-stroke" pathLength="1" d="M22 10V15"></path>
+                </svg>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Academic Info</h2>
+              </div>
+              <button type="button" data-edit-step="Academic Information" class="edit-section-btn min-h-[48px] px-gutter-sm -my-gutter-xs rounded-lg text-dark-primary font-label text-label-sm inline-flex items-center gap-gutter-xs transition-[transform,background-color] duration-state-change hover:bg-dark-primary-container/20 active:scale-[0.95] active:bg-dark-primary-container/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                <span>Edit</span>
+              </button>
+            </div>
+
+            <dl class="grid grid-cols-2 gap-x-gutter-md gap-y-gutter-sm">
+              <div class="col-span-2 flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">College</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">St. Xavier&#39;s Institute of Tech</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Department</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Computer Science</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Branch</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">AI &amp; Data Science</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Semester / Year</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Sem 5 · Year 3</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Section / Class</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Sec B · CS-AI-5B</dd>
+              </div>
+              <div class="col-span-2 flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Class Tutor</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Dr. Meera Nair</dd>
+              </div>
+            </dl>
+          </article>
+
+          <!-- 2. Security Summary Card (Masked Password & PIN, Question Status) -->
+          <article class="review-card review-card-2 rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/25 pb-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <svg class="section-icon-svg w-5 h-5 text-dark-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path class="icon-stroke" pathLength="1" d="M12 3L4.5 6.2V11.8C4.5 16.4 7.7 20.5 12 21.6C16.3 20.5 19.5 16.4 19.5 11.8V6.2L12 3Z"></path>
+                  <path class="icon-stroke" pathLength="1" d="M9.2 12.2L11.1 14.1L15 10.2"></path>
+                </svg>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Security</h2>
+              </div>
+              <button type="button" data-edit-step="Security" class="edit-section-btn min-h-[48px] px-gutter-sm -my-gutter-xs rounded-lg text-dark-primary font-label text-label-sm inline-flex items-center gap-gutter-xs transition-[transform,background-color] duration-state-change hover:bg-dark-primary-container/20 active:scale-[0.95] active:bg-dark-primary-container/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                <span>Edit</span>
+              </button>
+            </div>
+
+            <dl class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Password</dt>
+                <dd class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface" aria-label="Password masked">••••••••••</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-xs py-gutter-xs rounded-full bg-success/15 border border-success/40 font-label text-label-sm text-present">Set</span>
+                </dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">4-Digit PIN</dt>
+                <dd class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface" aria-label="PIN masked">••••</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-xs py-gutter-xs rounded-full bg-success/15 border border-success/40 font-label text-label-sm text-present">Enabled</span>
+                </dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Security Question</dt>
+                <dd class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[16px] text-present" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Configured</span>
+                </dd>
+              </div>
+            </dl>
+          </article>
+
+          <!-- 3. Timetable Summary Card -->
+          <article class="review-card review-card-3 rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/25 pb-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <svg class="section-icon-svg w-5 h-5 text-dark-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect class="icon-stroke" pathLength="1" x="3.5" y="4.5" width="17" height="16" rx="2.5"></rect>
+                  <path class="icon-stroke" pathLength="1" d="M8 2.8V6.2M16 2.8V6.2M3.5 9.5H20.5"></path>
+                  <path class="icon-stroke" pathLength="1" d="M8 13.5H10M14 13.5H16M8 17H10"></path>
+                </svg>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Timetable</h2>
+              </div>
+              <button type="button" data-edit-step="Timetable" class="edit-section-btn min-h-[48px] px-gutter-sm -my-gutter-xs rounded-lg text-dark-primary font-label text-label-sm inline-flex items-center gap-gutter-xs transition-[transform,background-color] duration-state-change hover:bg-dark-primary-container/20 active:scale-[0.95] active:bg-dark-primary-container/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                <span>Edit</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Default Template</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">8 periods · 08:40–16:40 with breaks</span>
+              </div>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-primary-container/30 border border-dark-primary/40 font-label text-label-sm text-dark-primary shrink-0">Active</span>
+            </div>
+          </article>
+
+          <!-- 4. Preferences Summary Card -->
+          <article class="review-card review-card-4 rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/25 pb-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <svg class="section-icon-svg w-5 h-5 text-dark-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path class="icon-stroke" pathLength="1" d="M4 6H12M16 6H20M4 12H8M12 12H20M4 18H14M18 18H20"></path>
+                  <circle class="icon-stroke" pathLength="1" cx="14" cy="6" r="1.8"></circle>
+                  <circle class="icon-stroke" pathLength="1" cx="10" cy="12" r="1.8"></circle>
+                  <circle class="icon-stroke" pathLength="1" cx="16" cy="18" r="1.8"></circle>
+                </svg>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Preferences</h2>
+              </div>
+              <button type="button" data-edit-step="Preferences" class="edit-section-btn min-h-[48px] px-gutter-sm -my-gutter-xs rounded-lg text-dark-primary font-label text-label-sm inline-flex items-center gap-gutter-xs transition-[transform,background-color] duration-state-change hover:bg-dark-primary-container/20 active:scale-[0.95] active:bg-dark-primary-container/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                <span>Edit</span>
+              </button>
+            </div>
+
+            <dl class="grid grid-cols-3 gap-gutter-sm">
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Companion</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Alex</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Theme</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Dark</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Animation</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Balanced</dd>
+              </div>
+            </dl>
+          </article>
+
+        </div>
+
+        <!-- Pinned Back & Finish Actions -->
+        <div class="px-gutter-xl py-gutter-md bg-dark-surface-container/95 border-t border-dark-outline-variant/30 flex items-center gap-gutter-sm">
+          <button id="wizard-back" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back</span>
+          </button>
+
+          <button id="wizard-finish" type="button" class="min-h-[48px] flex-1 px-gutter-xl rounded-lg bg-dark-on-surface text-dark-surface-container-lowest font-label text-label-lg shadow-lg inline-flex items-center justify-center gap-gutter-sm transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span data-design-text-token="label-lg">Finish</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Android Gesture Navigation Pill -->
+    <footer class="relative z-10 pb-gutter-sm flex justify-center shrink-0">
+      <div aria-hidden="true" class="w-28 h-1 rounded-full bg-dark-on-surface/30"></div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      const editButtons = document.querySelectorAll('.edit-section-btn');
+      const editBanner = document.getElementById('edit-banner');
+      const editBannerText = document.getElementById('edit-banner-text');
+      const dismissBtn = document.getElementById('dismiss-edit-banner');
+      const finishBtn = document.getElementById('wizard-finish');
+
+      editButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const stepName = btn.dataset.editStep || 'Section';
+          editBannerText.textContent = `Edit ${stepName} — ready to jump back to step.`;
+          editBanner.hidden = false;
+        });
+      });
+
+      dismissBtn.addEventListener('click', () => {
+        editBanner.hidden = true;
+      });
+
+      finishBtn.addEventListener('click', () => {
+        editBannerText.textContent = 'All details verified. Proceeding to Done.';
+        editBanner.hidden = false;
+      });
+    })();
+  </script>
+
+
+
+</body></html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="en" class="dark" data-motion-mode="balanced"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassRep Welcome — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes floatParticle {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
+      50% { transform: translate3d(8px, -16px, 0) scale(1.25); opacity: 0.75; }
+    }
+
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes emblemPulse {
+      0%, 100% { box-shadow: 0 0 24px rgba(139, 92, 246, 0.35); }
+      50% { box-shadow: 0 0 38px rgba(236, 72, 153, 0.45); }
+    }
+
+    @keyframes svgStrokeDraw {
+      0% { stroke-dashoffset: 140; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes emblemSettle {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeUpStagger {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes progressReveal {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+
+    @keyframes ctaGlowEnter {
+      0% { opacity: 0; transform: translateY(8px); box-shadow: 0 4px 14px rgba(124, 58, 237, 0.0); }
+      100% { opacity: 1; transform: translateY(0); box-shadow: 0 10px 26px rgba(124, 58, 237, 0.32); }
+    }
+
+    .particle-1 { animation: floatParticle 7s ease-in-out infinite; }
+    .particle-2 { animation: floatParticle 9s ease-in-out 1.2s infinite; }
+    .particle-3 { animation: floatParticle 8s ease-in-out 2.5s infinite; }
+    .card-enter { animation: cardEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .emblem-glow {
+      animation:
+        emblemSettle 360ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both,
+        emblemPulse 4s ease-in-out 800ms infinite;
+    }
+    .svg-check-stroke {
+      stroke-dasharray: 140;
+      stroke-dashoffset: 0;
+      animation: svgStrokeDraw 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+    }
+    .title-stagger {
+      animation: fadeUpStagger 360ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+    }
+    .subtitle-stagger {
+      animation: fadeUpStagger 360ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+    }
+    .progress-fill-reveal {
+      transform-origin: left center;
+      animation: progressReveal 480ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both;
+    }
+    .cta-enter {
+      animation: ctaGlowEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both;
+    }
+    .cta-press {
+      transition: transform 130ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease;
+    }
+    .cta-press:active {
+      transform: scale(0.97);
+    }
+
+    [data-motion-mode="off"] .particle-1,
+    [data-motion-mode="off"] .particle-2,
+    [data-motion-mode="off"] .particle-3,
+    [data-motion-mode="off"] .emblem-glow,
+    [data-motion-mode="off"] .svg-check-stroke,
+    [data-motion-mode="off"] .card-enter,
+    [data-motion-mode="off"] .title-stagger,
+    [data-motion-mode="off"] .subtitle-stagger,
+    [data-motion-mode="off"] .progress-fill-reveal,
+    [data-motion-mode="off"] .cta-enter {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .particle-1, .particle-2, .particle-3, .emblem-glow, .svg-check-stroke {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+      .card-enter, .title-stagger, .subtitle-stagger, .progress-fill-reveal, .cta-enter {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .cta-press:active { transform: none !important; }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Lighting & Floating Particles -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute bottom-1/4 -right-20 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+      <div class="absolute top-1/3 -left-24 w-72 h-72 rounded-full bg-on-duty/15 blur-3xl"></div>
+
+      <!-- Subtle Floating Ambient Particles -->
+      <span class="particle-1 absolute top-24 left-10 w-1.5 h-1.5 rounded-full bg-dark-primary/60"></span>
+      <span class="particle-2 absolute top-40 right-12 w-2 h-2 rounded-full bg-brand-magenta/50"></span>
+      <span class="particle-3 absolute top-1/2 left-8 w-1 h-1 rounded-full bg-on-duty/60"></span>
+      <span class="particle-1 absolute bottom-44 right-16 w-1.5 h-1.5 rounded-full bg-dark-primary/50"></span>
+      <span class="particle-2 absolute bottom-28 left-16 w-1 h-1 rounded-full bg-brand-violet/70"></span>
+      <span class="particle-3 absolute top-64 right-24 w-1 h-1 rounded-full bg-dark-on-surface/40"></span>
+    </div>
+
+    <!-- Top Android Status Bar + Discreet 2D Models Control -->
+    <header class="relative z-10 w-full flex flex-col">
+      <div class="w-full px-gutter-xl pt-gutter-md pb-gutter-sm flex items-center justify-between text-dark-on-surface-variant">
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+        </div>
+      </div>
+
+      <!-- Discreet 2D Models Toggle (Instant & Clear) -->
+      <div class="w-full px-gutter-lg pt-gutter-xs flex items-center justify-end">
+        <button id="toggle-2d-models" type="button" aria-pressed="true" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/60 backdrop-blur-md border border-dark-outline-variant/40 inline-flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">view_in_ar</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">2D models</span>
+          <span id="toggle-2d-state" data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Centered Tall Rounded Dark-Glass Card -->
+    <section aria-label="ClassRep Welcome" class="relative z-10 flex-1 flex items-center justify-center px-gutter-xl py-gutter-lg">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="card-enter w-full max-w-sm min-h-[480px] p-gutter-xl rounded-xl bg-dark-surface-container/75 backdrop-blur-xl border border-dark-outline-variant/40 shadow-2xl flex flex-col items-center justify-between text-center gap-gutter-xl">
+        <!-- Top Spacer / Subtle Brand Eyebrow -->
+        <div class="w-full flex items-center justify-center pt-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-dark-on-surface-variant">AttendX Nova</span>
+        </div>
+
+        <!-- Circular Checkmark Emblem (Continuous Stroke SVG) + Title + Subtitle -->
+        <div class="flex flex-col items-center gap-gutter-lg my-auto">
+          <div class="emblem-glow w-20 h-20 rounded-full bg-gradient-to-br from-light-primary-container to-light-secondary border border-dark-primary/40 flex items-center justify-center">
+            <svg viewBox="0 0 48 48" class="w-11 h-11" aria-hidden="true">
+              <path class="svg-check-stroke" d="M 24 6 A 18 18 0 1 1 11.2 11.2 M 16 24.5 L 21.8 30.2 L 33.5 18" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="title-stagger font-display text-display-lg-mobile font-bold text-dark-on-surface">ClassRep</h1>
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="subtitle-stagger font-body text-body-md text-dark-on-surface-variant">Attendance Manager</p>
+          </div>
+        </div>
+
+        <!-- Slim Loading / Progress Treatment + Primary Action -->
+        <div class="w-full flex flex-col gap-gutter-lg pb-gutter-xs">
+          <div data-component-id="loading-linear" data-component-type="loading" data-component-variant="linear" class="w-full flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between px-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Workspace ready</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-primary">100%</span>
+            </div>
+            <div role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Workspace initialization complete" class="w-full h-1 rounded-full bg-dark-surface-container-highest overflow-hidden">
+              <div class="progress-fill-reveal w-full h-full rounded-full bg-gradient-to-r from-light-primary-container to-brand-magenta"></div>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="cta-enter cta-press w-full min-h-[48px] px-gutter-xl py-gutter-md rounded-lg bg-gradient-to-r from-light-primary-container to-light-secondary text-light-on-primary shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-surface-container inline-flex items-center justify-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="text-label-lg font-label">Get Started</span>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Android Gesture Navigation Inset -->
+    <footer class="relative z-10 w-full pb-gutter-md pt-gutter-sm flex items-center justify-center">
+      <div aria-hidden="true" class="w-28 h-1 rounded-full bg-dark-on-surface/30"></div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('toggle-2d-models');
+      var stateBadge = document.getElementById('toggle-2d-state');
+      if (!toggleBtn || !stateBadge) return;
+      toggleBtn.addEventListener('click', function () {
+        var isOn = toggleBtn.getAttribute('aria-pressed') === 'true';
+        var next = !isOn;
+        toggleBtn.setAttribute('aria-pressed', String(next));
+        stateBadge.textContent = next ? 'ON' : 'OFF';
+        if (next) {
+          stateBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm';
+        } else {
+          stateBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-highest text-dark-on-surface-variant font-label text-label-sm';
+        }
+      });
+    })();
+  </script>
+
+
+
+</body></html>

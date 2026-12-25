@@ -1,0 +1,487 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backup Data — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes svgDraw {
+      from { stroke-dashoffset: var(--dash-len, 72); opacity: 0.35; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes checkDraw {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .svg-folder-draw {
+      stroke-dasharray: var(--dash-len, 72);
+      stroke-dashoffset: var(--dash-len, 72);
+      animation: svgDraw 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--icon-delay, 80ms) forwards;
+    }
+
+    .svg-check-draw {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      animation: checkDraw 340ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+    }
+
+    .bk-panel-in {
+      animation: panelIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .bk-progress-fill {
+      transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bk-sync-spin {
+      animation: spinSlow 1100ms linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-folder-draw,
+      .svg-check-draw,
+      .bk-panel-in,
+      .bk-sync-spin,
+      .bk-progress-fill {
+        animation: none !important;
+        transition: none !important;
+      }
+      .svg-folder-draw,
+      .svg-check-draw { stroke-dashoffset: 0 !important; opacity: 1 !important; }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Header -->
+      <section aria-label="Backup Header" class="flex items-center gap-gutter-sm">
+        <a href="../profile-settings/ProfileSettings.html" aria-label="Back to Profile and Settings" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Backup Data</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Create a portable local snapshot</span>
+        </div>
+      </section>
+
+      <!-- State Preview Bar -->
+      <div role="group" aria-label="Backup state preview" class="grid grid-cols-3 gap-1 rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+        <button data-bk-state="ready" type="button" aria-pressed="true" class="bk-state-btn min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition-colors duration-150">Ready</button>
+        <button data-bk-state="progress" type="button" aria-pressed="false" class="bk-state-btn min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">Progress</button>
+        <button data-bk-state="complete" type="button" aria-pressed="false" class="bk-state-btn min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">Complete</button>
+      </div>
+
+      <!-- READY STATE -->
+      <section id="bk-ready" aria-label="Backup Explanation" class="flex flex-col gap-gutter-md">
+        <div class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-12 h-12 rounded-xl bg-dark-primary-container/30 border border-dark-primary/40 text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path class="svg-folder-draw" style="--dash-len: 76; --icon-delay: 80ms;" d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+                <path class="svg-folder-draw" style="--dash-len: 16; --icon-delay: 260ms;" d="M12 10v6"></path>
+                <path class="svg-folder-draw" style="--dash-len: 16; --icon-delay: 340ms;" d="m9.5 12.5 2.5-2.5 2.5 2.5"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Full Semester Snapshot</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Saves a single portable JSON backup file</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-xs pt-gutter-xs border-t border-dark-outline-variant/30">
+            <div class="rounded-lg bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Students</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">62</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Attendance</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">148d</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Timetable</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">32</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Est. Size</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">2.4 MB</span>
+            </div>
+          </div>
+
+          <button id="btn-start-backup" type="button" class="min-h-[48px] w-full rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg flex items-center justify-center gap-2 transition-transform duration-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">backup</span>
+            <span>Create Backup Now</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Backups are saved as plain structured JSON files for portability. Store the exported file in a secure location before sharing or resetting your device.</p>
+        </div>
+      </section>
+
+      <!-- PROGRESS STATE -->
+      <section id="bk-progress" aria-label="Backup Progress" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-primary/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="bk-progress-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Creating Backup…</h2>
+          <span id="bk-progress-pct" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary tabular-nums">68%</span>
+        </div>
+
+        <div id="bk-progress-track" class="w-full h-2.5 rounded-full bg-dark-surface-container-lowest overflow-hidden" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100">
+          <div id="bk-progress-fill" class="bk-progress-fill h-full rounded-full bg-gradient-to-r from-brand-violet to-dark-primary" style="width: 68%;"></div>
+        </div>
+
+        <ul class="flex flex-col gap-gutter-sm pt-gutter-xs">
+          <li id="bk-stage-0" class="flex items-center gap-gutter-sm text-present transition-colors duration-200">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Collecting student &amp; faculty records</span>
+          </li>
+          <li id="bk-stage-1" class="flex items-center gap-gutter-sm text-dark-primary transition-colors duration-200">
+            <span class="material-symbols-outlined text-[18px] bk-sync-spin" aria-hidden="true">sync</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Bundling 148 attendance days &amp; timetable</span>
+          </li>
+          <li id="bk-stage-2" class="flex items-center gap-gutter-sm text-dark-on-surface-variant transition-colors duration-200">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">radio_button_unchecked</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Verifying snapshot checksum</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- COMPLETE STATE -->
+      <section id="bk-complete" aria-label="Backup Complete" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-present/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-full bg-present/15 border border-present/40 text-present flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path id="bk-complete-check" class="svg-check-draw" d="m5 13 4 4L19 7"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Backup Ready</h2>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant truncate">attendx-sem4-20261225.json</span>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/30 px-gutter-md py-gutter-sm flex items-center justify-between">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Snapshot Size · Verified</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-present">2.4 MB</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" data-bk-toast="Saved to Downloads folder" class="bk-action min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center justify-center gap-1.5 transition-transform duration-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span>Save File</span>
+          </button>
+          <button type="button" data-bk-toast="Opening Android Share Sheet" class="bk-action min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg inline-flex items-center justify-center gap-1.5 transition-transform duration-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+            <span>Share</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="bk-toast" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-40 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest border border-dark-primary/50 shadow-2xl font-label text-label-sm text-dark-on-surface whitespace-nowrap"></div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a>
+      <a href="../mark-attendance/MarkAttendance.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span></a>
+      <a href="../timetable/Timetable.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span></a>
+      <a href="../analytics/Analytics.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span></a>
+      <a href="../profile-settings/ProfileSettings.html" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/80 text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span></a>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      let timers = [];
+      function clearTimers() {
+        timers.forEach(t => clearTimeout(t));
+        timers = [];
+      }
+
+      function renderProgress(pct, activeStageIdx) {
+        const fill = document.getElementById('bk-progress-fill');
+        const pctEl = document.getElementById('bk-progress-pct');
+        const track = document.getElementById('bk-progress-track');
+        fill.style.width = `${pct}%`;
+        pctEl.textContent = `${pct}%`;
+        track.setAttribute('aria-valuenow', String(pct));
+
+        for (let i = 0; i < 3; i++) {
+          const row = document.getElementById(`bk-stage-${i}`);
+          const icon = row.querySelector('.material-symbols-outlined');
+          row.classList.remove('text-present', 'text-dark-primary', 'text-dark-on-surface-variant');
+          icon.classList.remove('bk-sync-spin');
+          if (i < activeStageIdx) {
+            row.classList.add('text-present');
+            icon.textContent = 'check_circle';
+          } else if (i === activeStageIdx) {
+            row.classList.add('text-dark-primary');
+            icon.textContent = 'sync';
+            icon.classList.add('bk-sync-spin');
+          } else {
+            row.classList.add('text-dark-on-surface-variant');
+            icon.textContent = 'radio_button_unchecked';
+          }
+        }
+      }
+
+      function setState(st, keepTimers) {
+        if (!keepTimers) clearTimers();
+        ['ready', 'progress', 'complete'].forEach(s => {
+          const el = document.getElementById(`bk-${s}`);
+          el.hidden = (s !== st);
+          if (s === st) {
+            el.classList.remove('bk-panel-in');
+            void el.offsetWidth;
+            el.classList.add('bk-panel-in');
+          }
+        });
+        if (st === 'progress' && !keepTimers) {
+          renderProgress(68, 1);
+        }
+        if (st === 'complete') {
+          const chk = document.getElementById('bk-complete-check');
+          chk.classList.remove('svg-check-draw');
+          void chk.getBoundingClientRect();
+          chk.classList.add('svg-check-draw');
+        }
+        document.querySelectorAll('.bk-state-btn').forEach(b => {
+          const act = b.getAttribute('data-bk-state') === st;
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+          b.className = act
+            ? 'bk-state-btn min-h-[48px] rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition-colors duration-150'
+            : 'bk-state-btn min-h-[48px] rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150';
+        });
+      }
+
+      document.querySelectorAll('.bk-state-btn').forEach(b => {
+        b.addEventListener('click', () => setState(b.getAttribute('data-bk-state')));
+      });
+
+      document.getElementById('btn-start-backup').addEventListener('click', () => {
+        clearTimers();
+        renderProgress(28, 0);
+        setState('progress', true);
+        timers.push(setTimeout(() => renderProgress(68, 1), 360));
+        timers.push(setTimeout(() => renderProgress(94, 2), 760));
+        timers.push(setTimeout(() => {
+          renderProgress(100, 3);
+        }, 1100));
+        timers.push(setTimeout(() => setState('complete', true), 1320));
+      });
+
+      document.querySelectorAll('.bk-action').forEach(b => {
+        b.addEventListener('click', () => {
+          const t = document.getElementById('bk-toast');
+          t.textContent = b.getAttribute('data-bk-toast');
+          t.hidden = false;
+          setTimeout(() => { t.hidden = true; }, 2200);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

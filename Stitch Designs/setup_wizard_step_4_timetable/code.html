@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Step 4: Timetable — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes floatParticle {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
+      50% { transform: translate3d(8px, -14px, 0) scale(1.2); opacity: 0.75; }
+    }
+
+    @keyframes stepAdvanceDraw {
+      0% { transform: scaleX(0); opacity: 0.35; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+
+    @keyframes calendarStrokeDraw {
+      0% { stroke-dashoffset: 96; opacity: 0.35; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    @keyframes checkDraw {
+      0% { stroke-dashoffset: 20; opacity: 0.2; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    @keyframes selectPop {
+      0% { transform: scale(0.985); }
+      60% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+
+    .particle-1 { animation: floatParticle 7s ease-in-out infinite; }
+    .particle-2 { animation: floatParticle 9s ease-in-out 1.4s infinite; }
+    .step-active-bar {
+      transform-origin: left center;
+      animation: stepAdvanceDraw 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+    }
+    .calendar-stroke-draw {
+      stroke-dasharray: 96;
+      stroke-dashoffset: 96;
+      animation: calendarStrokeDraw 380ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+    }
+    .select-pop { animation: selectPop 200ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    .opt-card {
+      transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease-out;
+    }
+    .opt-check-ring {
+      transition: border-color 180ms ease-out, background-color 180ms ease-out, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .opt-check-path {
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      transition: stroke-dashoffset 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease-out;
+      opacity: 0;
+    }
+    .opt-card[aria-checked="true"] .opt-check-path {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+
+    .preview-expand-wrap {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out;
+    }
+    .preview-expand-wrap.is-collapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .preview-expand-inner {
+      overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .particle-1, .particle-2, .step-active-bar,
+      .calendar-stroke-draw, .select-pop {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+      .opt-card, .opt-check-ring, .opt-check-path, .preview-expand-wrap {
+        transition: none !important;
+      }
+    }
+
+    html[data-motion-mode="off"] .particle-1,
+    html[data-motion-mode="off"] .particle-2,
+    html[data-motion-mode="off"] .step-active-bar,
+    html[data-motion-mode="off"] .calendar-stroke-draw,
+    html[data-motion-mode="off"] .select-pop {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+
+    html[data-motion-mode="off"] .opt-card,
+    html[data-motion-mode="off"] .opt-check-ring,
+    html[data-motion-mode="off"] .opt-check-path,
+    html[data-motion-mode="off"] .preview-expand-wrap {
+      transition: none !important;
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows & Subtle Particles -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute bottom-1/3 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+      <span class="particle-1 absolute top-20 left-8 w-1.5 h-1.5 rounded-full bg-dark-primary/60"></span>
+      <span class="particle-2 absolute top-36 right-10 w-2 h-2 rounded-full bg-brand-magenta/50"></span>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Seven-Stage Numbered Stepper (Step 4 Active) -->
+    <section aria-label="Setup Wizard Progress" class="relative z-10 px-gutter-lg pt-gutter-xs pb-gutter-sm flex flex-col gap-gutter-sm shrink-0">
+      <div class="flex items-center justify-between px-gutter-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Step 4 of 7</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">4. Timetable Setup</span>
+      </div>
+
+      <ol class="w-full flex items-center" role="progressbar" aria-valuenow="4" aria-valuemin="1" aria-valuemax="7" aria-label="Setup progress: Step 4 of 7">
+        <li aria-label="Step 1: Welcome (completed)" class="w-7 h-7 rounded-full bg-present/20 border border-present text-present flex items-center justify-center font-mono text-label-sm shrink-0">1</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-present mx-1"></li>
+        <li aria-label="Step 2: Academic (completed)" class="w-7 h-7 rounded-full bg-present/20 border border-present text-present flex items-center justify-center font-mono text-label-sm shrink-0">2</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-present mx-1"></li>
+        <li aria-label="Step 3: Security (completed)" class="w-7 h-7 rounded-full bg-present/20 border border-present text-present flex items-center justify-center font-mono text-label-sm shrink-0">3</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-present mx-1"></li>
+        <li aria-current="step" aria-label="Step 4: Timetable Setup (current)" class="w-7 h-7 rounded-full bg-dark-primary-container border border-dark-primary text-dark-on-primary-container ring-4 ring-dark-primary/25 shadow-md flex items-center justify-center font-mono text-label-sm shrink-0">4</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 5: Preferences" class="w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">5</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 6: Review" class="w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">6</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 7: Done" class="w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">7</li>
+      </ol>
+    </section>
+
+    <!-- Main Dark-Glass Timetable Selection Card -->
+    <section aria-label="Timetable Template Selection" class="relative z-10 flex-1 px-gutter-lg pb-gutter-sm flex items-center justify-center">
+      <div class="w-full max-w-sm rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 shadow-2xl p-gutter-xl flex flex-col gap-gutter-md">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Class Timetable</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Start with the 8-period template or set up later</p>
+          </div>
+          <svg class="w-6 h-6 text-dark-primary shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path class="calendar-stroke-draw" d="M8 3.5V6.5M16 3.5V6.5M4.5 9.5H19.5M6.5 5H17.5C18.6 5 19.5 5.9 19.5 7V18.5C19.5 19.6 18.6 20.5 17.5 20.5H6.5C5.4 20.5 4.5 19.6 4.5 18.5V7C4.5 5.9 5.4 5 6.5 5Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+
+        <!-- Two Clear Selectable Cards -->
+        <div role="radiogroup" aria-label="Timetable setup option" class="flex flex-col gap-gutter-sm">
+
+          <!-- Option 1: Use Default Template (Selected by default) -->
+          <button id="opt-template" type="button" role="radio" aria-checked="true" class="opt-card w-full min-h-[48px] p-gutter-md rounded-lg bg-dark-primary-container/20 border-2 border-dark-primary shadow-lg text-left flex items-start gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[22px] text-dark-primary mt-0.5 shrink-0" aria-hidden="true">calendar_view_day</span>
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Use Default Template</span>
+                <span id="check-template" class="opt-check-ring w-5 h-5 rounded-full border border-dark-primary bg-dark-primary/20 text-dark-primary inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+                    <path class="opt-check-path" d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Standard 8-period college schedule from 08:40 to 16:40 with breaks.</p>
+            </div>
+          </button>
+
+          <!-- Option 2: Skip for Now -->
+          <button id="opt-skip" type="button" role="radio" aria-checked="false" class="opt-card w-full min-h-[48px] p-gutter-md rounded-lg bg-dark-surface-container-lowest/70 border-2 border-dark-outline-variant/40 text-left flex items-start gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[22px] text-dark-on-surface-variant mt-0.5 shrink-0" aria-hidden="true">edit_calendar</span>
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Skip for Now</span>
+                <span id="check-skip" class="opt-check-ring w-5 h-5 rounded-full border border-dark-outline/60 bg-transparent text-dark-primary inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+                    <path class="opt-check-path" d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Configure periods and subjects later from the Timetable screen.</p>
+            </div>
+          </button>
+
+        </div>
+
+        <!-- Smoothly Expanding Schedule Preview -->
+        <div class="flex flex-col">
+          <div id="preview-template-wrap" class="preview-expand-wrap">
+            <div class="preview-expand-inner">
+              <div id="preview-template" class="p-gutter-md rounded-lg bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Schedule Preview (08:40 – 16:40)</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">8 Periods</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-gutter-xs font-mono text-label-sm tabular-nums">
+                  <div class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/80 flex items-center justify-between">
+                    <span class="text-dark-primary font-semibold">P1</span>
+                    <span class="text-dark-on-surface-variant">08:40–09:30</span>
+                  </div>
+                  <div class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/80 flex items-center justify-between">
+                    <span class="text-dark-primary font-semibold">P2</span>
+                    <span class="text-dark-on-surface-variant">09:30–10:20</span>
+                  </div>
+                  <div class="col-span-2 px-gutter-sm py-gutter-xs rounded-sm bg-brand-violet/15 border border-dark-primary/20 flex items-center justify-between text-dark-primary">
+                    <span>Morning Break</span>
+                    <span>10:20–10:40</span>
+                  </div>
+                  <div class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/80 flex items-center justify-between">
+                    <span class="text-dark-primary font-semibold">P3</span>
+                    <span class="text-dark-on-surface-variant">10:40–11:30</span>
+                  </div>
+                  <div class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/80 flex items-center justify-between">
+                    <span class="text-dark-primary font-semibold">P4</span>
+                    <span class="text-dark-on-surface-variant">11:30–12:20</span>
+                  </div>
+                  <div class="col-span-2 px-gutter-sm py-gutter-xs rounded-sm bg-brand-violet/15 border border-dark-primary/20 flex items-center justify-between text-dark-primary">
+                    <span>Lunch Break</span>
+                    <span>12:20–13:10</span>
+                  </div>
+                  <div class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/80 flex items-center justify-between">
+                    <span class="text-dark-primary font-semibold">P5</span>
+                    <span class="text-dark-on-surface-variant">13:10–14:00</span>
+                  </div>
+                  <div class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/80 flex items-center justify-between">
+                    <span class="text-dark-primary font-semibold">P6</span>
+                    <span class="text-dark-on-surface-variant">14:00–14:50</span>
+                  </div>
+                  <div class="col-span-2 px-gutter-sm py-gutter-xs rounded-sm bg-brand-violet/15 border border-dark-primary/20 flex items-center justify-between text-dark-primary">
+                    <span>Afternoon Break</span>
+                    <span>14:50–15:00</span>
+                  </div>
+                  <div class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/80 flex items-center justify-between">
+                    <span class="text-dark-primary font-semibold">P7</span>
+                    <span class="text-dark-on-surface-variant">15:00–15:50</span>
+                  </div>
+                  <div class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/80 flex items-center justify-between">
+                    <span class="text-dark-primary font-semibold">P8</span>
+                    <span class="text-dark-on-surface-variant">15:50–16:40</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview when Skip for Now is selected -->
+          <div id="preview-skip-wrap" class="preview-expand-wrap is-collapsed" aria-hidden="true">
+            <div class="preview-expand-inner">
+              <div id="preview-skip" class="p-gutter-lg rounded-lg bg-dark-surface-container-lowest/70 border border-dashed border-dark-outline-variant/50 flex flex-col items-center text-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[24px] text-dark-on-surface-variant" aria-hidden="true">event_note</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">No timetable template applied yet. You can add periods and subjects anytime later.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Back & Continue Actions -->
+        <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+          <button id="wizard-back" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back</span>
+          </button>
+
+          <button id="wizard-continue" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 min-h-[48px] px-gutter-xl py-gutter-md rounded-lg bg-light-surface-container-lowest text-light-on-surface shadow-lg transition-transform duration-state-change active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary inline-flex items-center justify-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="text-label-lg font-label">Continue</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Interactive State Previewer + Android Gesture Inset -->
+    <footer class="relative z-10 w-full px-gutter-lg pb-gutter-md pt-gutter-xs flex flex-col items-center gap-gutter-sm shrink-0">
+      <div aria-label="Preview timetable selection" class="flex flex-wrap items-center justify-center gap-gutter-xs">
+        <button type="button" data-preview="template" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-primary">Default Template</button>
+        <button type="button" data-preview="skip" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-on-surface-variant">Skip for Now</button>
+        <button type="button" data-motion-toggle aria-pressed="false" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-on-surface-variant">Reduced</button>
+      </div>
+      <div aria-hidden="true" class="w-28 h-1 rounded-full bg-dark-on-surface/30"></div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      var optTemplate = document.getElementById('opt-template');
+      var optSkip = document.getElementById('opt-skip');
+      var checkTemplate = document.getElementById('check-template');
+      var checkSkip = document.getElementById('check-skip');
+      var previewTemplateWrap = document.getElementById('preview-template-wrap');
+      var previewSkipWrap = document.getElementById('preview-skip-wrap');
+      var motionToggleBtn = document.querySelector('[data-motion-toggle]');
+
+      function selectOption(mode) {
+        optTemplate.classList.remove('select-pop');
+        optSkip.classList.remove('select-pop');
+
+        if (mode === 'template') {
+          optTemplate.setAttribute('aria-checked', 'true');
+          optSkip.setAttribute('aria-checked', 'false');
+          optTemplate.className = 'opt-card w-full min-h-[48px] p-gutter-md rounded-lg bg-dark-primary-container/20 border-2 border-dark-primary shadow-lg text-left flex items-start gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary select-pop';
+          optSkip.className = 'opt-card w-full min-h-[48px] p-gutter-md rounded-lg bg-dark-surface-container-lowest/70 border-2 border-dark-outline-variant/40 text-left flex items-start gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary';
+          checkTemplate.className = 'opt-check-ring w-5 h-5 rounded-full border border-dark-primary bg-dark-primary/20 text-dark-primary inline-flex items-center justify-center shrink-0';
+          checkSkip.className = 'opt-check-ring w-5 h-5 rounded-full border border-dark-outline/60 bg-transparent text-dark-primary inline-flex items-center justify-center shrink-0';
+          previewTemplateWrap.classList.remove('is-collapsed');
+          previewTemplateWrap.removeAttribute('aria-hidden');
+          previewSkipWrap.classList.add('is-collapsed');
+          previewSkipWrap.setAttribute('aria-hidden', 'true');
+        } else {
+          optTemplate.setAttribute('aria-checked', 'false');
+          optSkip.setAttribute('aria-checked', 'true');
+          optSkip.className = 'opt-card w-full min-h-[48px] p-gutter-md rounded-lg bg-dark-primary-container/20 border-2 border-dark-primary shadow-lg text-left flex items-start gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary select-pop';
+          optTemplate.className = 'opt-card w-full min-h-[48px] p-gutter-md rounded-lg bg-dark-surface-container-lowest/70 border-2 border-dark-outline-variant/40 text-left flex items-start gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary';
+          checkSkip.className = 'opt-check-ring w-5 h-5 rounded-full border border-dark-primary bg-dark-primary/20 text-dark-primary inline-flex items-center justify-center shrink-0';
+          checkTemplate.className = 'opt-check-ring w-5 h-5 rounded-full border border-dark-outline/60 bg-transparent text-dark-primary inline-flex items-center justify-center shrink-0';
+          previewSkipWrap.classList.remove('is-collapsed');
+          previewSkipWrap.removeAttribute('aria-hidden');
+          previewTemplateWrap.classList.add('is-collapsed');
+          previewTemplateWrap.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      optTemplate.addEventListener('click', function () { selectOption('template'); });
+      optSkip.addEventListener('click', function () { selectOption('skip'); });
+
+      document.querySelectorAll('[data-preview]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectOption(btn.getAttribute('data-preview'));
+        });
+      });
+
+      if (motionToggleBtn) {
+        motionToggleBtn.addEventListener('click', function () {
+          var isOff = document.documentElement.getAttribute('data-motion-mode') === 'off';
+          if (isOff) {
+            document.documentElement.removeAttribute('data-motion-mode');
+            motionToggleBtn.setAttribute('aria-pressed', 'false');
+            motionToggleBtn.classList.remove('border-dark-primary/70', 'text-dark-primary');
+            motionToggleBtn.classList.add('border-dark-outline-variant/40', 'text-dark-on-surface-variant');
+          } else {
+            document.documentElement.setAttribute('data-motion-mode', 'off');
+            motionToggleBtn.setAttribute('aria-pressed', 'true');
+            motionToggleBtn.classList.remove('border-dark-outline-variant/40', 'text-dark-on-surface-variant');
+            motionToggleBtn.classList.add('border-dark-primary/70', 'text-dark-primary');
+          }
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

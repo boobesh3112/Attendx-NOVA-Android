@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="en" class="dark" data-motion-mode="high"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback, Dialogs &amp; Sheets — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    @keyframes checkCircleDraw {
+      from { stroke-dashoffset: 68; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes checkMarkDraw {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes snackSlideHigh {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes snackFadeBalanced {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheetSlideHigh {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes rippleExpand {
+      from { transform: scale(0); opacity: 0.35; }
+      to { transform: scale(2.6); opacity: 0; }
+    }
+
+    /* Success SVG draw */
+    [data-motion-mode="high"] .success-circle-draw {
+      stroke-dasharray: 68;
+      stroke-dashoffset: 0;
+      animation: checkCircleDraw 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    [data-motion-mode="high"] .success-check-draw {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 0;
+      animation: checkMarkDraw 260ms 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    [data-motion-mode="balanced"] .success-svg-fade {
+      animation: snackFadeBalanced 180ms ease-out both;
+    }
+    [data-motion-mode="off"] .success-circle-draw,
+    [data-motion-mode="off"] .success-check-draw,
+    [data-motion-mode="off"] .success-svg-fade {
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+
+    /* Single error shake */
+    [data-motion-mode="high"] .motion-safe-shake {
+      animation: shakeX 260ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+    [data-motion-mode="balanced"] .motion-safe-shake {
+      animation: snackFadeBalanced 180ms ease-out 1;
+    }
+    [data-motion-mode="off"] .motion-safe-shake {
+      animation: none !important;
+    }
+
+    /* Snackbar slide */
+    [data-motion-mode="high"] .snack-enter {
+      animation: snackSlideHigh 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    [data-motion-mode="balanced"] .snack-enter {
+      animation: snackFadeBalanced 180ms ease-out both;
+    }
+    [data-motion-mode="off"] .snack-enter {
+      animation: none !important;
+    }
+
+    /* Bottom sheet & backdrop */
+    [data-motion-mode="high"] .sheet-enter {
+      animation: sheetSlideHigh 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    [data-motion-mode="balanced"] .sheet-enter {
+      animation: snackFadeBalanced 180ms ease-out both;
+    }
+    [data-motion-mode="high"] .backdrop-enter,
+    [data-motion-mode="balanced"] .backdrop-enter {
+      animation: backdropFade 180ms ease-out both;
+    }
+    [data-motion-mode="off"] .sheet-enter,
+    [data-motion-mode="off"] .backdrop-enter {
+      animation: none !important;
+    }
+
+    /* Buttons: quick press scale & contained ripple */
+    .btn-motion {
+      position: relative;
+      overflow: hidden;
+      transition: transform 130ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease;
+    }
+    [data-motion-mode="high"] .btn-motion:active {
+      transform: scale(0.97);
+    }
+    [data-motion-mode="balanced"] .btn-motion:active {
+      opacity: 0.85;
+    }
+    [data-motion-mode="off"] .btn-motion {
+      transition: none !important;
+    }
+    .btn-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      background-color: currentColor;
+      animation: rippleExpand 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .success-circle-draw,
+      .success-check-draw,
+      .success-svg-fade,
+      .motion-safe-shake,
+      .snack-enter,
+      .sheet-enter,
+      .backdrop-enter,
+      .btn-ripple { animation: none !important; stroke-dashoffset: 0 !important; }
+      .btn-motion { transition: none !important; }
+      .btn-motion:active { transform: none !important; }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden pb-32 bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Header -->
+      <section aria-label="Feedback and Overlays Header" class="flex items-center gap-gutter-sm">
+        <a href="../home-dashboard/HomeDashboard.html" aria-label="Back to Home Dashboard" class="btn-motion min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Feedback &amp; Overlays</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Checkmark, shake, snackbar, dialog &amp; sheet</span>
+        </div>
+      </section>
+
+      <!-- Motion Mode Switcher (High / Balanced / Off) -->
+      <div role="group" aria-label="Motion intensity mode" class="grid grid-cols-3 gap-1 rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+        <button type="button" data-motion-pick="high" aria-pressed="true" class="motion-mode-btn btn-motion min-h-[36px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">High</button>
+        <button type="button" data-motion-pick="balanced" aria-pressed="false" class="motion-mode-btn btn-motion min-h-[36px] rounded-lg text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Balanced</button>
+        <button type="button" data-motion-pick="off" aria-pressed="false" class="motion-mode-btn btn-motion min-h-[36px] rounded-lg text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Off</button>
+      </div>
+
+      <!-- 1. Success Checkmark SVG & Error Shake -->
+      <section aria-label="Micro-Feedback States" class="grid grid-cols-2 gap-gutter-sm">
+        <div id="success-card" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-present/40 p-gutter-md flex flex-col items-center text-center gap-gutter-sm">
+          <div class="w-12 h-12 rounded-full bg-present/15 border border-present/50 text-present flex items-center justify-center">
+            <svg id="success-svg" viewBox="0 0 24 24" class="success-svg-fade w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle class="success-circle-draw" cx="12" cy="12" r="9.5"></circle>
+              <path class="success-check-draw" d="M8.5 12.5l2.5 2.5 4.8-5.2"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Saved</span>
+          <button id="btn-replay-success" type="button" class="btn-motion min-h-[36px] px-gutter-md rounded-lg bg-present/20 border border-present/40 text-present font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Replay Check</button>
+        </div>
+
+        <div id="error-shake-card" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-error/50 p-gutter-md flex flex-col items-center text-center gap-gutter-sm">
+          <div class="w-12 h-12 rounded-full bg-dark-error-container/70 border border-dark-error/50 text-dark-error flex items-center justify-center">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">error</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-error">Invalid Input</span>
+          <button id="btn-trigger-shake" type="button" class="btn-motion min-h-[36px] px-gutter-md rounded-lg bg-dark-error-container text-dark-error font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Test Shake</button>
+        </div>
+      </section>
+
+      <!-- 2. Toast / Snackbar with Undo -->
+      <section id="snackbar-toast" aria-label="Snackbar with Undo" class="snack-enter rounded-xl bg-dark-surface-container-highest/95 backdrop-blur-xl border border-dark-primary/50 shadow-2xl px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="material-symbols-outlined text-[20px] text-dark-primary shrink-0" aria-hidden="true">delete_sweep</span>
+          <span id="snackbar-copy" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">Marked 1 student absent</span>
+        </div>
+        <button id="btn-undo-snack" type="button" class="btn-motion min-h-[40px] px-gutter-md rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Undo</button>
+      </section>
+
+      <!-- 3. Confirmation Dialog -->
+      <section aria-label="Confirmation Dialog" role="dialog" aria-labelledby="dlg-title" class="rounded-2xl bg-dark-surface-container/95 backdrop-blur-xl border border-dark-outline-variant/50 p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+        <div class="flex items-start gap-gutter-md">
+          <div class="w-11 h-11 rounded-full bg-dark-error-container/70 border border-dark-error/40 text-dark-error flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">warning</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 id="dlg-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Discard Unsaved Marks?</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">You have 4 pending attendance changes in CS-402 that have not been saved yet.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="btn-motion min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Keep Editing</button>
+          <button type="button" class="btn-motion min-h-[48px] rounded-lg bg-dark-error-container border border-dark-error/50 text-dark-error font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Discard</button>
+        </div>
+      </section>
+
+      <!-- Trigger for Slide-Up Bottom Sheet -->
+      <button id="btn-open-sheet" type="button" class="btn-motion min-h-[48px] w-full rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">vertical_align_top</span>
+        <span>Preview Slide-Up Sheet</span>
+      </button>
+
+    </div>
+
+    <!-- 4. Bottom Sheet Backdrop + Slide-Up Bottom Sheet -->
+    <div id="sheet-backdrop" hidden class="backdrop-enter fixed inset-0 z-30 bg-dark-surface-container-lowest/70 backdrop-blur-sm"></div>
+    <section id="reusable-sheet" aria-label="Slide-Up Bottom Sheet" hidden class="sheet-enter fixed inset-x-0 bottom-0 z-40 max-w-md mx-auto rounded-t-3xl bg-dark-surface-container/95 backdrop-blur-2xl border-t border-x border-dark-primary/40 p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+      <div aria-hidden="true" class="w-10 h-1 rounded-full bg-dark-outline-variant mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Quick Period Actions</h2>
+        <button id="btn-close-sheet" type="button" aria-label="Close bottom sheet" class="btn-motion min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <button type="button" class="btn-motion min-h-[48px] rounded-xl bg-dark-surface-container-high/80 border border-dark-outline-variant/40 px-gutter-md flex items-center gap-gutter-md text-dark-on-surface font-body text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">done_all</span>
+          <span>Mark Remaining Present</span>
+        </button>
+        <button type="button" class="btn-motion min-h-[48px] rounded-xl bg-dark-surface-container-high/80 border border-dark-outline-variant/40 px-gutter-md flex items-center gap-gutter-md text-dark-on-surface font-body text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px] text-dark-secondary" aria-hidden="true">ios_share</span>
+          <span>Export Period Summary</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Persistent Floating Bottom Navigation (6 destinations) -->
+    <nav aria-label="Primary App Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-md rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-1.5 py-gutter-xs grid grid-cols-6 gap-0.5">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span><span class="font-label text-[10px] leading-tight">Home</span></a>
+      <a href="../mark-attendance/MarkAttendance.html" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/80 text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span><span class="font-label text-[10px] leading-tight">Mark</span></a>
+      <a href="../timetable/Timetable.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span><span class="font-label text-[10px] leading-tight">Timetable</span></a>
+      <a href="../students-directory/StudentsDirectory.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span><span class="font-label text-[10px] leading-tight">Students</span></a>
+      <a href="../faculty-directory/FacultyDirectory.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">school</span><span class="font-label text-[10px] leading-tight">Faculty</span></a>
+      <a href="../profile-settings/ProfileSettings.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span><span class="font-label text-[10px] leading-tight">Profile</span></a>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const getMode = () => root.getAttribute('data-motion-mode') || 'high';
+
+      document.querySelectorAll('.motion-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          root.setAttribute('data-motion-mode', btn.getAttribute('data-motion-pick'));
+          document.querySelectorAll('.motion-mode-btn').forEach(b => {
+            const act = b === btn;
+            b.setAttribute('aria-pressed', act ? 'true' : 'false');
+            b.className = act
+              ? 'motion-mode-btn btn-motion min-h-[36px] rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary'
+              : 'motion-mode-btn btn-motion min-h-[36px] rounded-full text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary';
+          });
+        });
+      });
+
+      document.getElementById('btn-replay-success').addEventListener('click', () => {
+        const svg = document.getElementById('success-svg');
+        svg.innerHTML = svg.innerHTML;
+      });
+
+      const shakeCard = document.getElementById('error-shake-card');
+      document.getElementById('btn-trigger-shake').addEventListener('click', () => {
+        shakeCard.classList.remove('motion-safe-shake');
+        void shakeCard.offsetWidth;
+        shakeCard.classList.add('motion-safe-shake');
+      });
+
+      const snackbar = document.getElementById('snackbar-toast');
+      document.getElementById('btn-undo-snack').addEventListener('click', () => {
+        document.getElementById('snackbar-copy').textContent = 'Restored student status';
+        snackbar.classList.remove('snack-enter');
+        void snackbar.offsetWidth;
+        snackbar.classList.add('snack-enter');
+      });
+
+      const sheet = document.getElementById('reusable-sheet');
+      const backdrop = document.getElementById('sheet-backdrop');
+      document.getElementById('btn-open-sheet').addEventListener('click', () => {
+        backdrop.hidden = false;
+        sheet.hidden = false;
+        sheet.classList.remove('sheet-enter');
+        void sheet.offsetWidth;
+        sheet.classList.add('sheet-enter');
+      });
+      function closeSheet() {
+        sheet.hidden = true;
+        backdrop.hidden = true;
+      }
+      document.getElementById('btn-close-sheet').addEventListener('click', closeSheet);
+      backdrop.addEventListener('click', closeSheet);
+
+      document.querySelectorAll('.btn-motion').forEach(btn => {
+        btn.addEventListener('pointerdown', (e) => {
+          if (getMode() !== 'high') return;
+          const rect = btn.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const ripple = document.createElement('span');
+          ripple.className = 'btn-ripple';
+          ripple.style.width = size + 'px';
+          ripple.style.height = size + 'px';
+          ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          btn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 400);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

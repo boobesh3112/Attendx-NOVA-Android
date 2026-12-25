@@ -1,0 +1,1116 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mark Attendance — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes countPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    @keyframes svgDraw {
+      0% { stroke-dashoffset: 1; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+      85% { transform: translateX(2px); }
+    }
+    @keyframes spinOnce {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes shimmerFade {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.8; }
+    }
+
+    button {
+      transition: transform 100ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    .bulk-action-btn:active {
+      transform: scale(0.96);
+      filter: brightness(1.12);
+    }
+
+    .clock-draw-path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: svgDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+    }
+
+    .status-svg-draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: svgDraw 150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .save-check-draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: svgDraw 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .lock-shackle {
+      transform-origin: 16px 11px;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lock-icon-unlocked .lock-shackle {
+      transform: translateY(-2.5px) rotate(-18deg);
+    }
+    .lock-icon-locked .lock-shackle {
+      transform: translateY(0) rotate(0deg);
+    }
+
+    .count-pop {
+      animation: countPop 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .error-shake {
+      animation: errorShake 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    .save-spinner {
+      animation: spinOnce 700ms linear infinite;
+    }
+
+    .skeleton-pulse {
+      animation: shimmerFade 1.4s ease-in-out infinite;
+    }
+
+    .roster-card {
+      touch-action: pan-y;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 120ms ease;
+    }
+    .roster-card.swiping {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      .roster-card,
+      .lock-shackle,
+      #marked-progress-bar {
+        transition: none !important;
+      }
+      button:active,
+      .bulk-action-btn:active {
+        transform: none !important;
+      }
+      .clock-draw-path,
+      .status-svg-draw,
+      .save-check-draw {
+        stroke-dashoffset: 0 !important;
+        animation: none !important;
+      }
+      .count-pop,
+      .error-shake,
+      .save-spinner,
+      .skeleton-pulse {
+        animation: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Scrollable Screen Content (with clearance for floating bottom nav) -->
+    <div class="relative z-10 flex-1 px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md max-w-md w-full mx-auto">
+
+      <!-- Interactive State Preview Switcher -->
+      <div class="flex items-center justify-between gap-gutter-xs rounded-full bg-dark-surface-container/75 border border-dark-outline-variant/40 px-gutter-xs py-gutter-xs overflow-x-auto">
+        <div role="group" aria-label="Attendance state preview" class="grid grid-cols-5 gap-gutter-xs w-full">
+          <button id="btn-mode-unsaved" type="button" aria-pressed="true" class="min-h-[48px] px-1 rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Unsaved</button>
+          <button id="btn-mode-locked" type="button" aria-pressed="false" class="min-h-[48px] px-1 rounded-lg text-dark-on-surface-variant font-label text-label-sm">Locked</button>
+          <button id="btn-mode-loading" type="button" aria-pressed="false" class="min-h-[48px] px-1 rounded-lg text-dark-on-surface-variant font-label text-label-sm">Loading</button>
+          <button id="btn-mode-empty" type="button" aria-pressed="false" class="min-h-[48px] px-1 rounded-lg text-dark-on-surface-variant font-label text-label-sm">Empty</button>
+          <button id="btn-mode-error" type="button" aria-pressed="false" class="min-h-[48px] px-1 rounded-lg text-dark-on-surface-variant font-label text-label-sm">Error</button>
+        </div>
+      </div>
+
+      <!-- 1. Screen Header: Title, Date, Class/Period Context & Save/Lock Action -->
+      <section aria-label="Attendance Header" class="flex flex-col gap-gutter-sm pt-gutter-xs">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">Mark Attendance</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Thursday, December 24, 2026</p>
+          </div>
+
+          <button id="btn-primary-save" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center gap-gutter-xs shadow-lg shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span id="save-btn-icon-wrap" class="w-5 h-5 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg id="save-lock-svg" class="w-5 h-5 lock-icon-unlocked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                <path class="lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+              <svg id="save-check-svg" hidden class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path id="save-check-path" class="save-check-draw" pathLength="1" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <svg id="save-spinner-svg" hidden class="w-5 h-5 save-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.25"></circle>
+                <path d="M21 12a9 9 0 0 0-9-9"></path>
+              </svg>
+            </span>
+            <span id="save-btn-label">Save</span>
+          </button>
+        </div>
+
+        <!-- Class & Period Selector Card -->
+        <div class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-10 h-10 rounded-DEFAULT bg-dark-primary-container/30 border border-dark-primary/40 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-dark-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle class="clock-draw-path" pathLength="1" cx="12" cy="12" r="9"></circle>
+                <path class="clock-draw-path" pathLength="1" d="M12 7v5l3.5 2"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span id="period-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Period 3 · Artificial Intelligence</span>
+              <span id="period-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">II AI &amp; DS · Sec A · 10:35 – 11:25</span>
+            </div>
+          </div>
+          <button id="btn-cycle-period" type="button" aria-label="Switch period" class="min-h-[48px] px-gutter-sm rounded-lg bg-dark-surface-container-high/80 border border-dark-outline-variant/40 text-dark-primary font-label text-label-sm inline-flex items-center gap-1 shrink-0 active:scale-95 transition-transform">
+            <span id="period-chip" data-design-text-token="mono-md" class="font-mono text-mono-md">P3</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- State Banners: Unsaved / Locked / Error -->
+      <div id="banner-unsaved" class="rounded-lg bg-leave/15 border border-leave/40 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[18px] text-leave" aria-hidden="true">edit_note</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Unsaved changes · Tap Save to lock</span>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-leave shrink-0">Draft</span>
+      </div>
+
+      <div id="banner-locked" hidden class="rounded-lg bg-present/15 border border-present/40 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[18px] text-present" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Saved &amp; Locked at 10:42 AM</span>
+        </div>
+        <button id="btn-banner-unlock" type="button" class="min-h-[48px] px-gutter-sm rounded-lg bg-dark-surface-container-high/90 border border-dark-outline-variant/50 text-dark-primary font-label text-label-sm shrink-0">Unlock</button>
+      </div>
+
+      <div id="banner-error" role="alert" hidden class="rounded-lg bg-dark-error-container/85 border border-absent/60 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[18px] text-dark-error" aria-hidden="true">cloud_off</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-error">Sync failed. Kept locally—retry to save.</span>
+        </div>
+        <button id="btn-retry-save" type="button" class="min-h-[48px] px-gutter-sm rounded-lg bg-dark-surface-container-lowest/80 border border-dark-error/50 text-dark-error font-label text-label-sm shrink-0">Retry</button>
+      </div>
+
+      <!-- 2. Live Attendance Counts Summary Bar -->
+      <section aria-label="Live Attendance Counts" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="grid grid-cols-4 gap-gutter-xs text-center">
+          <div class="rounded-DEFAULT bg-dark-surface-container-lowest/75 border border-present/30 px-gutter-xs py-gutter-sm flex flex-col items-center">
+            <span id="count-present" data-design-text-token="title-md" class="font-mono text-title-md tabular-nums text-present">5</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Present</span>
+          </div>
+          <div class="rounded-DEFAULT bg-dark-surface-container-lowest/75 border border-absent/30 px-gutter-xs py-gutter-sm flex flex-col items-center">
+            <span id="count-absent" data-design-text-token="title-md" class="font-mono text-title-md tabular-nums text-dark-error">1</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Absent</span>
+          </div>
+          <div class="rounded-DEFAULT bg-dark-surface-container-lowest/75 border border-on-duty/40 px-gutter-xs py-gutter-sm flex flex-col items-center">
+            <span id="count-od" data-design-text-token="title-md" class="font-mono text-title-md tabular-nums text-dark-on-surface">1</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">On Duty</span>
+          </div>
+          <div class="rounded-DEFAULT bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 px-gutter-xs py-gutter-sm flex flex-col items-center">
+            <span id="count-marked" data-design-text-token="title-md" class="font-mono text-title-md tabular-nums text-dark-primary">7/8</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Marked</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-dark-surface-container-lowest overflow-hidden">
+          <div id="marked-progress-bar" class="h-full rounded-full bg-gradient-to-r from-present via-brand-violet to-dark-primary transition-[width] duration-150 ease-out" style="width: 87.5%;"></div>
+        </div>
+      </section>
+
+      <!-- 3. Bulk Actions (Mark All Present / Mark All Absent) -->
+      <section aria-label="Bulk Attendance Actions" class="grid grid-cols-2 gap-gutter-sm">
+        <button id="btn-all-present" type="button" class="bulk-action-btn min-h-[48px] rounded-xl bg-present/15 border border-present/50 text-present font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-present">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">done_all</span>
+          <span>All Present</span>
+        </button>
+        <button id="btn-all-absent" type="button" class="bulk-action-btn min-h-[48px] rounded-xl bg-dark-error-container/70 border border-absent/50 text-dark-error font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-error">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          <span>All Absent</span>
+        </button>
+      </section>
+
+      <!-- 4. Daily Report Export Bar (CSV & PDF) -->
+      <section aria-label="Daily Report Export" class="rounded-xl bg-dark-surface-container/75 backdrop-blur-xl border border-dark-outline-variant/40 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Daily Report Export</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Save or share official records</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button id="btn-export-csv" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-high/90 border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1 active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">table_view</span>
+            <span>CSV</span>
+          </button>
+          <button id="btn-export-pdf" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-high/90 border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1 active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[16px] text-dark-secondary" aria-hidden="true">picture_as_pdf</span>
+            <span>PDF</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5. Search & Sort / Filter Controls -->
+      <section aria-label="Search and Filter Roster" class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="roster-search" type="search" placeholder="Search student or roll no..." aria-label="Search student or roll number" class="w-full min-h-[48px] pl-10 pr-gutter-md rounded-xl bg-dark-surface-container/85 border border-dark-outline-variant/50 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/30 focus:outline-none">
+          </div>
+          <button id="btn-sort-roll" type="button" aria-label="Sort by roll number" class="min-h-[48px] px-gutter-md rounded-xl bg-dark-surface-container/85 border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1 shrink-0 active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">swap_vert</span>
+            <span id="sort-label">Roll</span>
+          </button>
+        </div>
+
+        <!-- Status Filter Chips -->
+        <div role="group" aria-label="Filter by status" class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs">
+          <button type="button" data-filter="all" aria-pressed="true" class="filter-chip min-h-[48px] px-gutter-md rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm shrink-0">All</button>
+          <button type="button" data-filter="unmarked" aria-pressed="false" class="filter-chip min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0">Unmarked</button>
+          <button type="button" data-filter="P" aria-pressed="false" class="filter-chip min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0">Present</button>
+          <button type="button" data-filter="A" aria-pressed="false" class="filter-chip min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0">Absent</button>
+          <button type="button" data-filter="OD" aria-pressed="false" class="filter-chip min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0">On Duty</button>
+        </div>
+      </section>
+
+      <!-- 6. Student Roster List -->
+      <section aria-label="Student Roster" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Students</h2>
+          <span id="roster-showing-count" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Showing 8 of 8</span>
+        </div>
+
+        <div id="student-list" class="flex flex-col gap-gutter-sm"></div>
+
+        <!-- Loading Roster State -->
+        <div id="loading-roster" hidden class="flex flex-col gap-gutter-sm" aria-label="Loading student roster">
+          <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm skeleton-pulse">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-10 h-10 rounded-full bg-dark-surface-container-highest"></div>
+                <div class="flex flex-col gap-1.5">
+                  <div class="w-36 h-4 rounded-DEFAULT bg-dark-surface-container-highest"></div>
+                  <div class="w-24 h-3 rounded-DEFAULT bg-dark-surface-container-high"></div>
+                </div>
+              </div>
+              <div class="w-10 h-4 rounded-DEFAULT bg-dark-surface-container-high"></div>
+            </div>
+            <div class="grid grid-cols-5 gap-gutter-xs">
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm skeleton-pulse">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-10 h-10 rounded-full bg-dark-surface-container-highest"></div>
+                <div class="flex flex-col gap-1.5">
+                  <div class="w-32 h-4 rounded-DEFAULT bg-dark-surface-container-highest"></div>
+                  <div class="w-20 h-3 rounded-DEFAULT bg-dark-surface-container-high"></div>
+                </div>
+              </div>
+              <div class="w-10 h-4 rounded-DEFAULT bg-dark-surface-container-high"></div>
+            </div>
+            <div class="grid grid-cols-5 gap-gutter-xs">
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+              <div class="h-12 rounded-DEFAULT bg-dark-surface-container-lowest/80"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty Roster State -->
+        <div id="empty-roster" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
+          <div class="w-14 h-14 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[28px] text-dark-primary" aria-hidden="true">group_off</span>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">No students in this view</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">No roster entries match your current search or filter, or the class list has not been synced yet.</p>
+          <button id="btn-reset-roster" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">Reset Roster View</button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Confirmation Modal Dialog -->
+    <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden class="fixed inset-0 z-50 flex items-center justify-center p-gutter-lg bg-dark-surface-container-lowest/80 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-xl bg-dark-surface-container-high border border-dark-outline-variant/60 p-gutter-xl shadow-2xl flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <div id="confirm-icon-wrap" class="w-10 h-10 rounded-full bg-dark-primary-container/40 border border-dark-primary/40 flex items-center justify-center shrink-0">
+            <span id="confirm-icon" class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">help</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="confirm-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Confirm Action</h2>
+            <p id="confirm-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Are you sure you want to continue?</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="btn-confirm-cancel" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg">Cancel</button>
+          <button id="btn-confirm-ok" type="button" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast-msg" role="status" aria-live="polite" hidden class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest border border-dark-primary/50 text-dark-on-surface font-label text-label-sm shadow-xl"></div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/35 text-dark-primary flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </button>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      const periods = [
+        { chip: 'P3', title: 'Period 3 · Artificial Intelligence', meta: 'II AI & DS · Sec A · 10:35 – 11:25' },
+        { chip: 'P4', title: 'Period 4 · Database Systems', meta: 'II AI & DS · Sec A · 11:25 – 12:15' },
+        { chip: 'P5', title: 'Period 5 · Operating Systems', meta: 'II AI & DS · Sec A · 13:15 – 14:05' }
+      ];
+      let periodIdx = 0;
+
+      const students = [
+        { id: 1, name: 'ABDUL RAHMAN B', roll: '25AD001', pct: 87, status: 'P' },
+        { id: 2, name: 'AMBARISH S J', roll: '25AD002', pct: 93, status: 'P' },
+        { id: 3, name: 'ANFIYA SAALIM M', roll: '25AD003', pct: 100, status: 'OD' },
+        { id: 4, name: 'BHARATH B', roll: '25AD004', pct: 80, status: 'P' },
+        { id: 5, name: 'KAMLESHWAR S O', roll: '25AD005', pct: 73, status: 'A' },
+        { id: 6, name: 'KARTHICK S', roll: '25AD006', pct: 96, status: 'P' },
+        { id: 7, name: 'MANOJ A', roll: '25AD007', pct: 68, status: '' },
+        { id: 8, name: 'PRIYA M', roll: '25AD008', pct: 91, status: 'P' }
+      ];
+
+      const statusMeta = {
+        P:  { label: 'Present', icon: 'check_circle', badgeCls: 'bg-present/15 border-present/50 text-present', btnActive: 'bg-present text-dark-surface-container-lowest border-present shadow-md' },
+        A:  { label: 'Absent',  icon: 'cancel',       badgeCls: 'bg-dark-error-container/80 border-absent/60 text-dark-error', btnActive: 'bg-dark-error-container text-dark-error border-absent shadow-md' },
+        OD: { label: 'On Duty', icon: 'work',         badgeCls: 'bg-on-duty/20 border-on-duty/60 text-dark-on-surface', btnActive: 'bg-on-duty text-dark-surface-container-lowest border-on-duty shadow-md' },
+        L:  { label: 'Leave',   icon: 'event_busy',   badgeCls: 'bg-leave/15 border-leave/50 text-leave', btnActive: 'bg-leave text-dark-surface-container-lowest border-leave shadow-md' },
+        O:  { label: 'Other',   icon: 'more_horiz',   badgeCls: 'bg-other/25 border-other/60 text-dark-on-surface', btnActive: 'bg-dark-surface-container-highest text-dark-on-surface border-other shadow-md' }
+      };
+
+      const statusOrder = [
+        { code: 'P', short: 'P', name: 'Present' },
+        { code: 'A', short: 'A', name: 'Absent' },
+        { code: 'OD', short: 'OD', name: 'On Duty' },
+        { code: 'L', short: 'L', name: 'Leave' },
+        { code: 'O', short: 'O', name: 'Other' }
+      ];
+
+      function getStatusSvg(code, animateDraw) {
+        const cls = animateDraw ? 'status-svg-draw' : '';
+        switch (code) {
+          case 'P':
+            return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="${cls}" pathLength="1" d="M5 13l4 4L19 7"></path></svg>`;
+          case 'A':
+            return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path class="${cls}" pathLength="1" d="M6 6l12 12"></path><path class="${cls}" pathLength="1" d="M18 6L6 18"></path></svg>`;
+          case 'OD':
+            return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="${cls}" pathLength="1" x="3" y="7" width="18" height="13" rx="2"></rect><path class="${cls}" pathLength="1" d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+          case 'L':
+            return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="${cls}" pathLength="1" x="3" y="5" width="18" height="16" rx="2"></rect><path class="${cls}" pathLength="1" d="M9 14h6"></path></svg>`;
+          default:
+            return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="1.2"></circle><circle cx="12" cy="12" r="1.2"></circle><circle cx="18" cy="12" r="1.2"></circle></svg>`;
+        }
+      }
+
+      let mode = 'unsaved'; // 'unsaved' | 'locked' | 'loading' | 'empty' | 'error'
+      let filter = 'all';
+      let sortAsc = true;
+      let query = '';
+      let pendingAction = null;
+      let saveAnimTimer = null;
+
+      const prefersReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const listEl = document.getElementById('student-list');
+      const loadingEl = document.getElementById('loading-roster');
+      const emptyEl = document.getElementById('empty-roster');
+      const showingEl = document.getElementById('roster-showing-count');
+
+      const countPresent = document.getElementById('count-present');
+      const countAbsent = document.getElementById('count-absent');
+      const countOd = document.getElementById('count-od');
+      const countMarked = document.getElementById('count-marked');
+      const progressBar = document.getElementById('marked-progress-bar');
+
+      const bannerUnsaved = document.getElementById('banner-unsaved');
+      const bannerLocked = document.getElementById('banner-locked');
+      const bannerError = document.getElementById('banner-error');
+
+      const saveBtn = document.getElementById('btn-primary-save');
+      const saveLockSvg = document.getElementById('save-lock-svg');
+      const saveCheckSvg = document.getElementById('save-check-svg');
+      const saveCheckPath = document.getElementById('save-check-path');
+      const saveSpinnerSvg = document.getElementById('save-spinner-svg');
+      const saveBtnLabel = document.getElementById('save-btn-label');
+
+      const confirmModal = document.getElementById('confirm-modal');
+      const confirmTitle = document.getElementById('confirm-title');
+      const confirmDesc = document.getElementById('confirm-desc');
+      const toastEl = document.getElementById('toast-msg');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { toastEl.hidden = true; }, 2200);
+      }
+
+      function popEl(el) {
+        if (prefersReducedMotion()) return;
+        el.classList.remove('count-pop');
+        void el.offsetWidth;
+        el.classList.add('count-pop');
+      }
+
+      function updateCounts() {
+        const activeStudents = (mode === 'empty' || mode === 'loading') ? [] : students;
+        const p = activeStudents.filter(s => s.status === 'P').length;
+        const a = activeStudents.filter(s => s.status === 'A').length;
+        const od = activeStudents.filter(s => s.status === 'OD').length;
+        const marked = activeStudents.filter(s => s.status !== '').length;
+        const total = activeStudents.length;
+
+        if (countPresent.textContent !== String(p)) { countPresent.textContent = p; popEl(countPresent); }
+        if (countAbsent.textContent !== String(a)) { countAbsent.textContent = a; popEl(countAbsent); }
+        if (countOd.textContent !== String(od)) { countOd.textContent = od; popEl(countOd); }
+        countMarked.textContent = `${marked}/${total}`;
+        const pct = total > 0 ? Math.round((marked / total) * 100) : 0;
+        progressBar.style.width = `${pct}%`;
+      }
+
+      function showSaveCheckThenLock() {
+        clearTimeout(saveAnimTimer);
+        if (prefersReducedMotion()) {
+          saveCheckSvg.hidden = true;
+          saveSpinnerSvg.hidden = true;
+          saveLockSvg.hidden = false;
+          saveLockSvg.classList.remove('lock-icon-unlocked');
+          saveLockSvg.classList.add('lock-icon-locked');
+          return;
+        }
+        saveLockSvg.hidden = true;
+        saveSpinnerSvg.hidden = true;
+        saveCheckSvg.hidden = false;
+        saveCheckPath.classList.remove('save-check-draw');
+        void saveCheckPath.offsetWidth;
+        saveCheckPath.classList.add('save-check-draw');
+
+        saveAnimTimer = setTimeout(() => {
+          saveCheckSvg.hidden = true;
+          saveLockSvg.hidden = false;
+          saveLockSvg.classList.remove('lock-icon-locked');
+          saveLockSvg.classList.add('lock-icon-unlocked');
+          void saveLockSvg.offsetWidth;
+          saveLockSvg.classList.remove('lock-icon-unlocked');
+          saveLockSvg.classList.add('lock-icon-locked');
+        }, 420);
+      }
+
+      function setMode(nextMode, opts = {}) {
+        const prevMode = mode;
+        mode = nextMode;
+        clearTimeout(saveAnimTimer);
+
+        const modeMap = {
+          unsaved: document.getElementById('btn-mode-unsaved'),
+          locked: document.getElementById('btn-mode-locked'),
+          loading: document.getElementById('btn-mode-loading'),
+          empty: document.getElementById('btn-mode-empty'),
+          error: document.getElementById('btn-mode-error')
+        };
+        Object.entries(modeMap).forEach(([k, btn]) => {
+          const active = k === mode;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.className = active
+            ? 'min-h-[48px] px-1 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+            : 'min-h-[48px] px-1 rounded-full text-dark-on-surface-variant font-label text-label-sm';
+        });
+
+        bannerUnsaved.hidden = mode !== 'unsaved';
+        bannerLocked.hidden = mode !== 'locked';
+        bannerError.hidden = mode !== 'error';
+
+        if (mode === 'error' && !prefersReducedMotion()) {
+          bannerError.classList.remove('error-shake');
+          void bannerError.offsetWidth;
+          bannerError.classList.add('error-shake');
+        }
+
+        if (mode === 'loading') {
+          saveBtn.disabled = true;
+          saveLockSvg.hidden = true;
+          saveCheckSvg.hidden = true;
+          saveSpinnerSvg.hidden = false;
+          saveBtnLabel.textContent = 'Syncing';
+          saveBtn.className = 'min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-surface-container-high border border-dark-outline-variant/60 text-dark-on-surface-variant font-label text-label-lg inline-flex items-center gap-gutter-xs shrink-0 opacity-80 cursor-wait';
+        } else if (mode === 'locked') {
+          saveBtn.disabled = false;
+          saveBtnLabel.textContent = 'Unlock';
+          saveBtn.className = 'min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-surface-container-high border border-dark-outline-variant/60 text-dark-primary font-label text-label-lg inline-flex items-center gap-gutter-xs shrink-0';
+          if (opts.animateSave) {
+            showSaveCheckThenLock();
+          } else {
+            saveSpinnerSvg.hidden = true;
+            saveCheckSvg.hidden = true;
+            saveLockSvg.hidden = false;
+            saveLockSvg.classList.remove('lock-icon-unlocked');
+            saveLockSvg.classList.add('lock-icon-locked');
+          }
+        } else {
+          saveBtn.disabled = false;
+          saveSpinnerSvg.hidden = true;
+          saveCheckSvg.hidden = true;
+          saveLockSvg.hidden = false;
+          saveBtnLabel.textContent = 'Save';
+          saveBtn.className = 'min-h-[48px] px-gutter-md rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center gap-gutter-xs shadow-lg shrink-0';
+          if (prevMode === 'locked' && !prefersReducedMotion()) {
+            saveLockSvg.classList.remove('lock-icon-unlocked');
+            saveLockSvg.classList.add('lock-icon-locked');
+            void saveLockSvg.offsetWidth;
+          }
+          saveLockSvg.classList.remove('lock-icon-locked');
+          saveLockSvg.classList.add('lock-icon-unlocked');
+        }
+
+        renderRoster();
+        updateCounts();
+      }
+
+      function buildBadgeHtml(status) {
+        const meta = statusMeta[status];
+        if (!meta) {
+          return `<span class="px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-highest/80 border border-dark-outline-variant/50 font-label text-label-sm text-dark-on-surface-variant">Unmarked</span>`;
+        }
+        return `<span class="px-gutter-sm py-0.5 rounded-full border font-label text-label-sm inline-flex items-center gap-1 ${meta.badgeCls}">
+          <span class="w-3.5 h-3.5 inline-flex items-center justify-center" aria-hidden="true">${getStatusSvg(status, false)}</span>
+          <span>${meta.label}</span>
+        </span>`;
+      }
+
+      function updateCardInPlace(card, student, animateCode) {
+        const isLocked = mode === 'locked';
+        const badgeSlot = card.querySelector('.student-badge-slot');
+        if (badgeSlot) {
+          badgeSlot.innerHTML = buildBadgeHtml(student.status);
+        }
+        card.querySelectorAll('.mark-btn').forEach(btn => {
+          const code = btn.getAttribute('data-status');
+          const isSelected = student.status === code;
+          const activeCls = isSelected ? statusMeta[code].btnActive : 'bg-dark-surface-container-lowest/75 border-dark-outline-variant/40 text-dark-on-surface-variant';
+          const lockedCls = isLocked ? 'opacity-60 cursor-not-allowed' : '';
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          btn.disabled = isLocked;
+          btn.className = `mark-btn min-h-[48px] rounded-DEFAULT border font-label text-label-sm flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 ${activeCls} ${lockedCls}`;
+          const iconSlot = btn.querySelector('.mark-btn-icon');
+          if (iconSlot) {
+            iconSlot.innerHTML = getStatusSvg(code, isSelected && animateCode === code && !prefersReducedMotion());
+          }
+        });
+      }
+
+      function attachSwipeFeedback(card, student) {
+        let startX = 0;
+        let startY = 0;
+        let dragging = false;
+        let currentDx = 0;
+
+        card.addEventListener('pointerdown', (e) => {
+          if (mode === 'locked' || mode === 'loading') return;
+          if (e.target.closest('button')) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          dragging = true;
+          currentDx = 0;
+          card.classList.add('swiping');
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 10) {
+            dragging = false;
+            card.classList.remove('swiping');
+            card.style.transform = '';
+            return;
+          }
+          currentDx = Math.max(-36, Math.min(36, dx));
+          if (!prefersReducedMotion()) {
+            card.style.transform = `translateX(${currentDx}px)`;
+          }
+          card.classList.toggle('border-present/70', currentDx > 16);
+          card.classList.toggle('border-absent/70', currentDx < -16);
+        });
+
+        const endSwipe = () => {
+          if (!dragging) return;
+          dragging = false;
+          card.classList.remove('swiping', 'border-present/70', 'border-absent/70');
+          card.style.transform = '';
+          if (currentDx >= 28) {
+            student.status = 'P';
+            if (mode === 'error') setMode('unsaved');
+            updateCardInPlace(card, student, 'P');
+            updateCounts();
+          } else if (currentDx <= -28) {
+            student.status = 'A';
+            if (mode === 'error') setMode('unsaved');
+            updateCardInPlace(card, student, 'A');
+            updateCounts();
+          }
+          currentDx = 0;
+        };
+
+        card.addEventListener('pointerup', endSwipe);
+        card.addEventListener('pointercancel', endSwipe);
+      }
+
+      function renderRoster() {
+        const isLocked = mode === 'locked';
+
+        if (mode === 'loading') {
+          listEl.hidden = true;
+          emptyEl.hidden = true;
+          loadingEl.hidden = false;
+          showingEl.textContent = 'Loading roster...';
+          return;
+        }
+        loadingEl.hidden = true;
+
+        let visible = mode === 'empty' ? [] : students.filter(s => {
+          const q = query.trim().toLowerCase();
+          const matchQ = !q || s.name.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q);
+          const matchF = filter === 'all'
+            ? true
+            : filter === 'unmarked'
+              ? s.status === ''
+              : s.status === filter;
+          return matchQ && matchF;
+        });
+
+        visible = [...visible].sort((a, b) => sortAsc ? a.roll.localeCompare(b.roll) : b.roll.localeCompare(a.roll));
+
+        showingEl.textContent = mode === 'empty' ? 'Showing 0 of 0' : `Showing ${visible.length} of ${students.length}`;
+        listEl.innerHTML = '';
+
+        if (visible.length === 0) {
+          listEl.hidden = true;
+          emptyEl.hidden = false;
+          return;
+        }
+        listEl.hidden = false;
+        emptyEl.hidden = true;
+
+        visible.forEach(student => {
+          const card = document.createElement('article');
+          card.className = 'roster-card rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm';
+
+          const buttonsHtml = statusOrder.map(opt => {
+            const isSelected = student.status === opt.code;
+            const activeCls = isSelected ? statusMeta[opt.code].btnActive : 'bg-dark-surface-container-lowest/75 border-dark-outline-variant/40 text-dark-on-surface-variant';
+            const disabledAttr = isLocked ? 'disabled' : '';
+            const lockedCls = isLocked ? 'opacity-60 cursor-not-allowed' : '';
+            return `
+              <button type="button" data-student="${student.id}" data-status="${opt.code}" aria-label="Mark ${student.name} as ${opt.name}" aria-pressed="${isSelected}" ${disabledAttr}
+                class="mark-btn min-h-[48px] rounded-lg border font-label text-label-sm flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 ${activeCls} ${lockedCls}">
+                <span class="mark-btn-icon w-4 h-4 inline-flex items-center justify-center" aria-hidden="true">${getStatusSvg(opt.code, false)}</span>
+                <span>${opt.short}</span>
+              </button>`;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <div class="w-10 h-10 rounded-full bg-dark-primary-container/35 border border-dark-primary/40 flex items-center justify-center font-title text-title-md text-dark-primary shrink-0">${student.name[0]}</div>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">${student.name}</span>
+                  <div class="flex items-center gap-gutter-xs flex-wrap">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">Roll No: ${student.roll}</span>
+                    <span class="student-badge-slot">${buildBadgeHtml(student.status)}</span>
+                  </div>
+                </div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-primary shrink-0">${student.pct}%</span>
+            </div>
+            <div class="grid grid-cols-5 gap-gutter-xs">
+              ${buttonsHtml}
+            </div>
+          `;
+
+          card.querySelectorAll('.mark-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (mode === 'locked' || mode === 'loading') return;
+              const st = btn.getAttribute('data-status');
+              const nextStatus = student.status === st ? '' : st;
+              student.status = nextStatus;
+              if (mode === 'error') {
+                setMode('unsaved');
+              } else {
+                updateCardInPlace(card, student, nextStatus);
+                updateCounts();
+              }
+            });
+          });
+
+          attachSwipeFeedback(card, student);
+          listEl.appendChild(card);
+        });
+      }
+
+      function openConfirm(title, desc, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmDesc.textContent = desc;
+        pendingAction = onConfirm;
+        confirmModal.hidden = false;
+      }
+
+      document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+        confirmModal.hidden = true;
+        pendingAction = null;
+      });
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        confirmModal.hidden = true;
+        if (pendingAction) pendingAction();
+        pendingAction = null;
+      });
+
+      document.getElementById('btn-mode-unsaved').addEventListener('click', () => setMode('unsaved'));
+      document.getElementById('btn-mode-locked').addEventListener('click', () => setMode('locked'));
+      document.getElementById('btn-mode-loading').addEventListener('click', () => setMode('loading'));
+      document.getElementById('btn-mode-empty').addEventListener('click', () => setMode('empty'));
+      document.getElementById('btn-mode-error').addEventListener('click', () => setMode('error'));
+
+      saveBtn.addEventListener('click', () => {
+        if (mode === 'loading') return;
+        if (mode === 'locked') {
+          openConfirm('Unlock Attendance?', 'Unlocking allows edits to this period’s saved attendance.', () => {
+            setMode('unsaved');
+            showToast('Attendance unlocked for editing');
+          });
+        } else {
+          openConfirm('Save & Lock Attendance?', 'All marked statuses will be finalized for Period 3.', () => {
+            setMode('locked', { animateSave: true });
+            showToast('Attendance saved & locked');
+          });
+        }
+      });
+
+      document.getElementById('btn-banner-unlock').addEventListener('click', () => {
+        openConfirm('Unlock Attendance?', 'Unlocking allows edits to this period’s saved attendance.', () => {
+          setMode('unsaved');
+          showToast('Attendance unlocked');
+        });
+      });
+
+      document.getElementById('btn-retry-save').addEventListener('click', () => {
+        setMode('locked', { animateSave: true });
+        showToast('Synced & locked successfully');
+      });
+
+      document.getElementById('btn-all-present').addEventListener('click', () => {
+        if (mode === 'locked' || mode === 'empty' || mode === 'loading') return;
+        openConfirm('Mark All Present?', 'Every student in this roster will be marked Present.', () => {
+          students.forEach(s => { s.status = 'P'; });
+          renderRoster();
+          updateCounts();
+          showToast('All students marked Present');
+        });
+      });
+
+      document.getElementById('btn-all-absent').addEventListener('click', () => {
+        if (mode === 'locked' || mode === 'empty' || mode === 'loading') return;
+        openConfirm('Mark All Absent?', 'Every student in this roster will be marked Absent.', () => {
+          students.forEach(s => { s.status = 'A'; });
+          renderRoster();
+          updateCounts();
+          showToast('All students marked Absent');
+        });
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => showToast('CSV report prepared for sharing'));
+      document.getElementById('btn-export-pdf').addEventListener('click', () => showToast('PDF report prepared for sharing'));
+
+      document.getElementById('btn-cycle-period').addEventListener('click', () => {
+        periodIdx = (periodIdx + 1) % periods.length;
+        const p = periods[periodIdx];
+        document.getElementById('period-chip').textContent = p.chip;
+        document.getElementById('period-title').textContent = p.title;
+        document.getElementById('period-meta').textContent = p.meta;
+      });
+
+      document.getElementById('roster-search').addEventListener('input', (e) => {
+        query = e.target.value;
+        renderRoster();
+      });
+
+      document.getElementById('btn-sort-roll').addEventListener('click', () => {
+        sortAsc = !sortAsc;
+        document.getElementById('sort-label').textContent = sortAsc ? 'Roll ↑' : 'Roll ↓';
+        renderRoster();
+      });
+
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          filter = chip.getAttribute('data-filter');
+          document.querySelectorAll('.filter-chip').forEach(c => {
+            const active = c === chip;
+            c.setAttribute('aria-pressed', active ? 'true' : 'false');
+            c.className = active
+              ? 'filter-chip min-h-[48px] px-gutter-md rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm shrink-0'
+              : 'filter-chip min-h-[48px] px-gutter-md rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm shrink-0';
+          });
+          renderRoster();
+        });
+      });
+
+      document.getElementById('btn-reset-roster').addEventListener('click', () => {
+        query = '';
+        filter = 'all';
+        document.getElementById('roster-search').value = '';
+        setMode('unsaved');
+      });
+
+      setMode('unsaved');
+    })();
+  </script>
+
+
+</body></html>

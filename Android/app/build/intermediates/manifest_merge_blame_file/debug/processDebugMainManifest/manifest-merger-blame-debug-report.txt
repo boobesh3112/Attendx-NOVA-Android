@@ -1,0 +1,127 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.attendx.nova"
+4    android:versionCode="1"
+5    android:versionName="0.1.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="26"
+8-->INJECTED
+9        android:targetSdkVersion="36" />
+9-->INJECTED
+10
+11    <permission
+11-->[androidx.core:core:1.13.1] C:\Users\boobe\.gradle\caches\9.3.1\transforms\c9d1f01a65e4459085e46584238092e6\workspace\transformed\core-1.13.1\AndroidManifest.xml:22:5-24:47
+12        android:name="com.attendx.nova.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+12-->[androidx.core:core:1.13.1] C:\Users\boobe\.gradle\caches\9.3.1\transforms\c9d1f01a65e4459085e46584238092e6\workspace\transformed\core-1.13.1\AndroidManifest.xml:23:9-81
+13        android:protectionLevel="signature" />
+13-->[androidx.core:core:1.13.1] C:\Users\boobe\.gradle\caches\9.3.1\transforms\c9d1f01a65e4459085e46584238092e6\workspace\transformed\core-1.13.1\AndroidManifest.xml:24:9-44
+14
+15    <uses-permission android:name="com.attendx.nova.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+15-->[androidx.core:core:1.13.1] C:\Users\boobe\.gradle\caches\9.3.1\transforms\c9d1f01a65e4459085e46584238092e6\workspace\transformed\core-1.13.1\AndroidManifest.xml:26:5-97
+15-->[androidx.core:core:1.13.1] C:\Users\boobe\.gradle\caches\9.3.1\transforms\c9d1f01a65e4459085e46584238092e6\workspace\transformed\core-1.13.1\AndroidManifest.xml:26:22-94
+16
+17    <application
+17-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:2:5-9:19
+18        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+18-->[androidx.core:core:1.13.1] C:\Users\boobe\.gradle\caches\9.3.1\transforms\c9d1f01a65e4459085e46584238092e6\workspace\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
+19        android:debuggable="true"
+20        android:extractNativeLibs="false"
+20-->INJECTED
+21        android:label="AttendX Nova"
+21-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:2:18-46
+22        android:theme="@android:style/Theme.Material.NoActionBar" >
+22-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:2:47-104
+23        <activity
+23-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:3:9-8:20
+24            android:name="com.attendx.nova.MainActivity"
+24-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:3:19-47
+25            android:exported="true" >
+25-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:3:48-71
+26            <intent-filter>
+26-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:4:13-7:29
+27                <action android:name="android.intent.action.MAIN" />
+27-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:5:17-69
+27-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:5:25-66
+28
+29                <category android:name="android.intent.category.LAUNCHER" />
+29-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:6:17-77
+29-->C:\Users\boobe\OneDrive\Documents\ChatGPT\Boobesh\Android\app\src\main\AndroidManifest.xml:6:27-74
+30            </intent-filter>
+31        </activity>
+32        <activity
+32-->[androidx.compose.ui:ui-tooling-android:1.8.3] C:\Users\boobe\.gradle\caches\9.3.1\transforms\207a69ccf3048463b10759a26c8a1991\workspace\transformed\ui-tooling-release\AndroidManifest.xml:23:9-25:39
+33            android:name="androidx.compose.ui.tooling.PreviewActivity"
+33-->[androidx.compose.ui:ui-tooling-android:1.8.3] C:\Users\boobe\.gradle\caches\9.3.1\transforms\207a69ccf3048463b10759a26c8a1991\workspace\transformed\ui-tooling-release\AndroidManifest.xml:24:13-71
+34            android:exported="true" />
+34-->[androidx.compose.ui:ui-tooling-android:1.8.3] C:\Users\boobe\.gradle\caches\9.3.1\transforms\207a69ccf3048463b10759a26c8a1991\workspace\transformed\ui-tooling-release\AndroidManifest.xml:25:13-36
+35
+36        <provider
+36-->[androidx.emoji2:emoji2:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\03cbed0b1312a74d5d02dae6c0469ece\workspace\transformed\emoji2-1.4.0\AndroidManifest.xml:24:9-32:20
+37            android:name="androidx.startup.InitializationProvider"
+37-->[androidx.emoji2:emoji2:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\03cbed0b1312a74d5d02dae6c0469ece\workspace\transformed\emoji2-1.4.0\AndroidManifest.xml:25:13-67
+38            android:authorities="com.attendx.nova.androidx-startup"
+38-->[androidx.emoji2:emoji2:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\03cbed0b1312a74d5d02dae6c0469ece\workspace\transformed\emoji2-1.4.0\AndroidManifest.xml:26:13-68
+39            android:exported="false" >
+39-->[androidx.emoji2:emoji2:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\03cbed0b1312a74d5d02dae6c0469ece\workspace\transformed\emoji2-1.4.0\AndroidManifest.xml:27:13-37
+40            <meta-data
+40-->[androidx.emoji2:emoji2:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\03cbed0b1312a74d5d02dae6c0469ece\workspace\transformed\emoji2-1.4.0\AndroidManifest.xml:29:13-31:52
+41                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+41-->[androidx.emoji2:emoji2:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\03cbed0b1312a74d5d02dae6c0469ece\workspace\transformed\emoji2-1.4.0\AndroidManifest.xml:30:17-75
+42                android:value="androidx.startup" />
+42-->[androidx.emoji2:emoji2:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\03cbed0b1312a74d5d02dae6c0469ece\workspace\transformed\emoji2-1.4.0\AndroidManifest.xml:31:17-49
+43            <meta-data
+43-->[androidx.lifecycle:lifecycle-process:2.8.7] C:\Users\boobe\.gradle\caches\9.3.1\transforms\141524da8f450b9842cba9ea2141cd3d\workspace\transformed\lifecycle-process-2.8.7\AndroidManifest.xml:29:13-31:52
+44                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+44-->[androidx.lifecycle:lifecycle-process:2.8.7] C:\Users\boobe\.gradle\caches\9.3.1\transforms\141524da8f450b9842cba9ea2141cd3d\workspace\transformed\lifecycle-process-2.8.7\AndroidManifest.xml:30:17-78
+45                android:value="androidx.startup" />
+45-->[androidx.lifecycle:lifecycle-process:2.8.7] C:\Users\boobe\.gradle\caches\9.3.1\transforms\141524da8f450b9842cba9ea2141cd3d\workspace\transformed\lifecycle-process-2.8.7\AndroidManifest.xml:31:17-49
+46            <meta-data
+46-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
+47                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+47-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
+48                android:value="androidx.startup" />
+48-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
+49        </provider>
+50
+51        <receiver
+51-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
+52            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+52-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
+53            android:directBootAware="false"
+53-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
+54            android:enabled="true"
+54-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
+55            android:exported="true"
+55-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
+56            android:permission="android.permission.DUMP" >
+56-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
+57            <intent-filter>
+57-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
+58                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+58-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
+58-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
+59            </intent-filter>
+60            <intent-filter>
+60-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
+61                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+61-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
+61-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
+62            </intent-filter>
+63            <intent-filter>
+63-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
+64                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+64-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
+64-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
+65            </intent-filter>
+66            <intent-filter>
+66-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
+67                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+67-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
+67-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\boobe\.gradle\caches\9.3.1\transforms\e379634e76b07b2d85f319c7bf59cf1f\workspace\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
+68            </intent-filter>
+69        </receiver>
+70    </application>
+71
+72</manifest>

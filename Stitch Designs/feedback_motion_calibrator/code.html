@@ -1,0 +1,565 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accelerometer Motion &amp; Calibrator — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    .nova-slider {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .nova-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: currentColor;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .nova-slider:active::-webkit-slider-thumb,
+    .nova-slider:focus-visible::-webkit-slider-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 25%, transparent);
+    }
+    .nova-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 9999px;
+      background: currentColor;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .nova-slider:active::-moz-range-thumb,
+    .nova-slider:focus-visible::-moz-range-thumb {
+      transform: scale(1.18);
+    }
+
+    .mode-preview-puck {
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mode-preview-puck.mode-high {
+      transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .mode-preview-puck.mode-balanced {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mode-preview-puck.mode-off {
+      transition: none;
+    }
+
+    .motion-safe-dot {
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nova-slider::-webkit-slider-thumb,
+      .nova-slider::-moz-range-thumb,
+      .mode-preview-puck,
+      .motion-safe-dot { transition: none !important; }
+      .nova-slider:active::-webkit-slider-thumb,
+      .nova-slider:focus-visible::-webkit-slider-thumb { transform: none !important; }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Top App Bar -->
+      <section aria-label="Motion and Calibrator Header" class="flex items-center gap-gutter-sm">
+        <a href="../profile-settings/ProfileSettings.html" aria-label="Back to Profile and Settings" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0 flex-1">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Motion &amp; Calibrator</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Animation level &amp; 3-axis sensor</span>
+        </div>
+      </section>
+
+      <!-- Animation Mode & Reduced-Motion Friendly State -->
+      <section aria-label="Animation Level" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Animation Mode</h2>
+          <span id="anim-mode-badge" class="px-gutter-sm py-1 rounded-full bg-dark-primary-container/30 border border-dark-primary/40 text-dark-primary font-label text-label-sm">Balanced</span>
+        </div>
+
+        <div role="group" aria-label="Animation mode presets" class="grid grid-cols-3 gap-gutter-xs">
+          <button type="button" data-anim="High" class="anim-btn min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">High</button>
+          <button type="button" data-anim="Balanced" aria-pressed="true" class="anim-btn min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Balanced</button>
+          <button type="button" data-anim="Off" class="anim-btn min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Off</button>
+        </div>
+
+        <!-- Visible Preview for High / Balanced / Off Modes -->
+        <div class="rounded-lg bg-dark-surface-container-lowest/80 border border-dark-outline-variant/30 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0 flex-1">
+            <span id="mode-preview-desc" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Balanced: crisp 220ms ease-out</span>
+            <div aria-hidden="true" class="w-full max-w-[140px] h-2.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/30 p-0.5 flex items-center">
+              <div id="mode-preview-puck" class="mode-preview-puck mode-balanced w-5 h-1.5 rounded-full bg-dark-primary"></div>
+            </div>
+          </div>
+          <button id="btn-preview-mode" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Preview</button>
+        </div>
+
+        <div class="border-t border-dark-outline-variant/30 pt-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-dark-primary shrink-0" aria-hidden="true">accessibility_new</span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Reduced-Motion Friendly</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Disables tilt &amp; spring transitions</span>
+            </div>
+          </div>
+          <button id="toggle-reduced-motion" type="button" role="switch" aria-checked="false" aria-label="Toggle Reduced-Motion Friendly mode" class="min-h-[48px] min-w-[48px] flex items-center justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-full">
+            <span class="track w-12 h-7 rounded-full bg-dark-surface-container-highest border border-dark-outline p-1 flex items-center justify-start transition-colors">
+              <span class="thumb w-5 h-5 rounded-full bg-dark-on-surface-variant"></span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Axis Options & Sensitivity -->
+      <section aria-label="Accelerometer Axis and Sensitivity" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Tilt Parallax Axes</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Select active accelerometer axes</span>
+          </div>
+          <button id="toggle-tilt-master" type="button" role="switch" aria-checked="true" aria-label="Enable Tilt Parallax" class="min-h-[48px] min-w-[48px] flex items-center justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-full">
+            <span class="track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end transition-colors">
+              <span class="thumb w-5 h-5 rounded-full bg-dark-on-primary-container shadow"></span>
+            </span>
+          </button>
+        </div>
+
+        <div role="group" aria-label="Axis options" class="grid grid-cols-3 gap-gutter-xs">
+          <button type="button" aria-pressed="true" class="axis-btn min-h-[48px] rounded-xl bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">X-Axis</button>
+          <button type="button" aria-pressed="true" class="axis-btn min-h-[48px] rounded-xl bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Y-Axis</button>
+          <button type="button" aria-pressed="false" class="axis-btn min-h-[48px] rounded-xl bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Z-Depth</button>
+        </div>
+
+        <div class="border-t border-dark-outline-variant/30 pt-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="slider-motion-sens" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Tilt Sensitivity</label>
+            <span id="val-motion-sens" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">1.0x</span>
+          </div>
+          <div class="min-h-[48px] flex items-center">
+            <input id="slider-motion-sens" type="range" min="0.2" max="2.0" step="0.1" value="1.0" class="nova-slider text-brand-violet w-full h-2 rounded-full bg-dark-surface-container-lowest cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Sensor Calibration Card -->
+      <section aria-label="Sensor Calibration" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-primary/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Sensor Calibration</h2>
+          <span id="calib-status-chip" class="px-gutter-sm py-1 rounded-full bg-present/15 border border-present/40 text-present font-label text-label-sm">Calibrated</span>
+        </div>
+
+        <!-- Simple SVG Axis Indicator & Readout -->
+        <div class="flex items-center gap-gutter-md">
+          <div aria-hidden="true" class="relative w-24 h-24 rounded-full bg-dark-surface-container-lowest/90 border border-dark-outline-variant/50 flex items-center justify-center shrink-0">
+            <svg class="absolute inset-0 w-full h-full text-dark-outline-variant" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <line x1="12" y1="48" x2="84" y2="48" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"></line>
+              <line x1="48" y1="12" x2="48" y2="84" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"></line>
+              <circle cx="48" cy="48" r="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="3 3"></circle>
+              <line id="calib-vector" x1="48" y1="48" x2="48" y2="48" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-dark-primary"></line>
+            </svg>
+            <span class="absolute top-1.5 text-label-sm font-mono text-dark-on-surface-variant opacity-70">Y</span>
+            <span class="absolute right-1.5 text-label-sm font-mono text-dark-on-surface-variant opacity-70">X</span>
+            <div id="calib-dot" class="motion-safe-dot relative w-3.5 h-3.5 rounded-full bg-dark-primary shadow"></div>
+          </div>
+
+          <div class="flex-1 grid grid-cols-1 gap-gutter-xs">
+            <div class="rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">X Offset</span>
+              <span id="readout-x" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">+0.01g</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Y Offset</span>
+              <span id="readout-y" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">-0.01g</span>
+            </div>
+            <div class="rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/30 px-gutter-sm py-gutter-xs flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Z Gravity</span>
+              <span id="readout-z" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">+0.98g</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="btn-calibrate-now" type="button" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+            <span>Calibrate Now</span>
+          </button>
+          <button id="btn-reset-calib" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+            <span>Reset</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="motion-toast" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-40 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest border border-dark-primary/50 shadow-2xl font-label text-label-sm text-dark-on-surface whitespace-nowrap"></div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a>
+      <a href="../mark-attendance/MarkAttendance.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span></a>
+      <a href="../timetable/Timetable.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span></a>
+      <a href="../analytics/Analytics.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span></a>
+      <a href="../profile-settings/ProfileSettings.html" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/80 text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span></a>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      function setSwitch(btn, on) {
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        const track = btn.querySelector('.track');
+        const thumb = btn.querySelector('.thumb');
+        if (on) {
+          track.className = 'track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end transition-colors';
+          thumb.className = 'thumb w-5 h-5 rounded-full bg-dark-on-primary-container shadow';
+        } else {
+          track.className = 'track w-12 h-7 rounded-full bg-dark-surface-container-highest border border-dark-outline p-1 flex items-center justify-start transition-colors';
+          thumb.className = 'thumb w-5 h-5 rounded-full bg-dark-on-surface-variant';
+        }
+      }
+
+      const animBtns = document.querySelectorAll('.anim-btn');
+      const animBadge = document.getElementById('anim-mode-badge');
+      const reducedToggle = document.getElementById('toggle-reduced-motion');
+      const tiltToggle = document.getElementById('toggle-tilt-master');
+      const modePuck = document.getElementById('mode-preview-puck');
+      const modeDesc = document.getElementById('mode-preview-desc');
+      const btnPreviewMode = document.getElementById('btn-preview-mode');
+      let currentMode = 'Balanced';
+      let modeTimer = null;
+
+      function runModePreview(mode) {
+        if (!modePuck) return;
+        clearTimeout(modeTimer);
+        modePuck.classList.remove('mode-high', 'mode-balanced', 'mode-off');
+        const cls = mode === 'High' ? 'mode-high' : (mode === 'Off' ? 'mode-off' : 'mode-balanced');
+        modePuck.classList.add(cls);
+        modePuck.style.transform = 'translateX(0px)';
+        void modePuck.offsetWidth;
+        modePuck.style.transform = mode === 'High'
+          ? 'translateX(108px) scaleX(1.15)'
+          : (mode === 'Off' ? 'translateX(108px)' : 'translateX(108px)');
+        modeTimer = setTimeout(() => {
+          modePuck.style.transform = 'translateX(0px)';
+        }, mode === 'Off' ? 280 : 520);
+      }
+
+      function selectAnim(mode, shouldPreview) {
+        currentMode = mode;
+        animBtns.forEach(b => {
+          const act = b.getAttribute('data-anim') === mode;
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+          b.className = act
+            ? 'anim-btn min-h-[48px] rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary'
+            : 'anim-btn min-h-[48px] rounded-full bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary';
+        });
+        animBadge.textContent = mode;
+        if (modeDesc) {
+          modeDesc.textContent = mode === 'High'
+            ? 'High: expressive spring & scale'
+            : (mode === 'Off' ? 'Off: instant snap, zero motion' : 'Balanced: crisp 220ms ease-out');
+        }
+        if (shouldPreview) runModePreview(mode);
+      }
+
+      animBtns.forEach(b => {
+        b.addEventListener('click', () => {
+          const m = b.getAttribute('data-anim');
+          selectAnim(m, true);
+          setSwitch(reducedToggle, m === 'Off');
+        });
+      });
+
+      if (btnPreviewMode) {
+        btnPreviewMode.addEventListener('click', () => {
+          runModePreview(currentMode);
+        });
+      }
+
+      reducedToggle.addEventListener('click', () => {
+        const next = reducedToggle.getAttribute('aria-checked') !== 'true';
+        setSwitch(reducedToggle, next);
+        if (next) {
+          selectAnim('Off', false);
+          setSwitch(tiltToggle, false);
+        } else {
+          selectAnim('Balanced', false);
+        }
+      });
+
+      tiltToggle.addEventListener('click', () => {
+        const next = tiltToggle.getAttribute('aria-checked') !== 'true';
+        setSwitch(tiltToggle, next);
+      });
+
+      document.querySelectorAll('.axis-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const act = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+          b.className = act
+            ? 'axis-btn min-h-[48px] rounded-xl bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary'
+            : 'axis-btn min-h-[48px] rounded-xl bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary';
+        });
+      });
+
+      const sensSlider = document.getElementById('slider-motion-sens');
+      const sensVal = document.getElementById('val-motion-sens');
+      sensSlider.addEventListener('input', () => {
+        sensVal.textContent = Number(sensSlider.value).toFixed(1) + 'x';
+      });
+
+      const calibChip = document.getElementById('calib-status-chip');
+      const calibDot = document.getElementById('calib-dot');
+      const calibVector = document.getElementById('calib-vector');
+      const rx = document.getElementById('readout-x');
+      const ry = document.getElementById('readout-y');
+      const rz = document.getElementById('readout-z');
+
+      function setAxisDot(dx, dy) {
+        calibDot.style.transform = `translate(${dx}px, ${dy}px)`;
+        if (calibVector) {
+          calibVector.setAttribute('x2', String(48 + dx));
+          calibVector.setAttribute('y2', String(48 + dy));
+        }
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('motion-toast');
+        t.textContent = msg;
+        t.hidden = false;
+        setTimeout(() => { t.hidden = true; }, 2200);
+      }
+
+      document.getElementById('btn-calibrate-now').addEventListener('click', () => {
+        calibChip.textContent = 'Calibrating…';
+        calibChip.className = 'px-gutter-sm py-1 rounded-full bg-dark-primary-container/30 border border-dark-primary/40 text-dark-primary font-label text-label-sm';
+        setAxisDot(6, -6);
+        setTimeout(() => {
+          calibChip.textContent = 'Calibrated';
+          calibChip.className = 'px-gutter-sm py-1 rounded-full bg-present/15 border border-present/40 text-present font-label text-label-sm';
+          setAxisDot(0, 0);
+          rx.textContent = '+0.00g';
+          ry.textContent = '+0.00g';
+          rz.textContent = '+1.00g';
+          showToast('Zero-point sensor calibration saved');
+        }, 700);
+      });
+
+      document.getElementById('btn-reset-calib').addEventListener('click', () => {
+        calibChip.textContent = 'Needs Calibration';
+        calibChip.className = 'px-gutter-sm py-1 rounded-full bg-leave/15 border border-leave/40 text-leave font-label text-label-sm';
+        setAxisDot(-10, 8);
+        rx.textContent = '+0.08g';
+        ry.textContent = '-0.06g';
+        rz.textContent = '+0.96g';
+        showToast('Calibration reset to factory defaults');
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,828 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Calendar — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes monthSlideFromRight {
+      from { opacity: 0.35; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes monthSlideFromLeft {
+      from { opacity: 0.35; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes dateOutlineSettle {
+      0% { transform: scale(0.94); }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    @keyframes calIconFade {
+      from { opacity: 0; transform: scale(0.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes detailSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes svgCalDraw {
+      from { stroke-dashoffset: var(--dash-len, 80); opacity: 0.35; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    .month-slide-next {
+      animation: monthSlideFromRight 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .month-slide-prev {
+      animation: monthSlideFromLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .date-selected-settle {
+      animation: dateOutlineSettle 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cal-icon-fade {
+      animation: calIconFade 220ms ease-out var(--icon-delay, 0ms) both;
+    }
+    .detail-slide-in {
+      animation: detailSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .filter-indicator {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .svg-cal-draw {
+      stroke-dasharray: var(--dash-len, 80);
+      stroke-dashoffset: var(--dash-len, 80);
+      animation: svgCalDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+    }
+    .svg-cal-draw-delay {
+      stroke-dasharray: var(--dash-len, 32);
+      stroke-dashoffset: var(--dash-len, 32);
+      animation: svgCalDraw 360ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards;
+    }
+
+    button {
+      transition: transform 130ms cubic-bezier(0.2, 0, 0, 1), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .month-slide-next,
+      .month-slide-prev,
+      .date-selected-settle,
+      .cal-icon-fade,
+      .detail-slide-in,
+      .svg-cal-draw,
+      .svg-cal-draw-delay {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+      .filter-indicator,
+      button {
+        transition: none !important;
+      }
+      button:active {
+        transform: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- 1. Back Action to Analytics & Title -->
+      <section aria-label="Calendar Header" class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="btn-back-analytics" type="button" aria-label="Back to Analytics" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Calendar</h1>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Analytics · II B.Tech AI &amp; DS</span>
+          </div>
+        </div>
+
+        <button id="btn-today" type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/85 border border-dark-primary/40 text-dark-primary font-label text-label-sm shrink-0">Today</button>
+      </section>
+
+      <!-- Quick Date State Preview (Marked / Holiday / No Record) -->
+      <div role="group" aria-label="Calendar date state preview" class="grid grid-cols-3 gap-gutter-xs rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+        <button id="btn-preview-marked" type="button" aria-pressed="true" class="min-h-[48px] px-gutter-xs rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Marked Day</button>
+        <button id="btn-preview-holiday" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm">Holiday</button>
+        <button id="btn-preview-empty" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm">No Record</button>
+      </div>
+
+      <!-- 2. Month Header & Seven-Column Calendar Grid -->
+      <section aria-label="Monthly Calendar" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+
+        <!-- Month Navigation -->
+        <div class="flex items-center justify-between">
+          <button id="btn-prev-month" type="button" aria-label="Previous month" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container-high/80 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <h2 id="month-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">December 2026</h2>
+          <button id="btn-next-month" type="button" aria-label="Next month" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container-high/80 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- 7-Column Weekday Header -->
+        <div class="grid grid-cols-7 gap-1 text-center font-label text-label-sm text-dark-on-surface-variant pt-gutter-xs">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+
+        <!-- Calendar Days Grid -->
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <!-- Accessible Legend (Color + Icon + Label) -->
+        <div class="pt-gutter-xs border-t border-dark-outline-variant/30 flex items-center justify-between flex-wrap gap-gutter-xs font-label text-label-sm text-dark-on-surface-variant">
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px] text-present" aria-hidden="true">check_circle</span>
+            <span>Marked</span>
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px] text-dark-error" aria-hidden="true">warning</span>
+            <span>Low &lt;75%</span>
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px] text-leave" aria-hidden="true">celebration</span>
+            <span>Holiday</span>
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px] text-dark-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+            <span>Unmarked</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- 3. Selected Date Detail Panel -->
+      <section aria-label="Selected Date Details" class="flex flex-col gap-gutter-md">
+
+        <!-- MARKED DAY DETAIL -->
+        <div id="detail-marked" class="flex flex-col gap-gutter-md">
+          <!-- Daily Statistics Card -->
+          <div class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-primary/40 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span id="detail-date-label" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Thu, Dec 17, 2026</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">6 periods logged · Verified</span>
+              </div>
+              <span id="detail-pct-badge" data-design-text-token="mono-md" class="px-gutter-sm py-1 rounded-full bg-present/15 border border-present/50 font-mono text-mono-md text-present">96.8%</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-gutter-xs">
+              <div class="rounded-lg bg-dark-surface-container-lowest/75 border border-present/35 p-gutter-sm flex flex-col items-center">
+                <div class="flex items-center gap-1 text-present">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                  <span class="font-label text-label-sm">Present</span>
+                </div>
+                <span id="stat-p" class="font-headline text-headline-md text-present tabular-nums">58</span>
+              </div>
+
+              <div class="rounded-lg bg-dark-surface-container-lowest/75 border border-absent/35 p-gutter-sm flex flex-col items-center">
+                <div class="flex items-center gap-1 text-dark-error">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">cancel</span>
+                  <span class="font-label text-label-sm">Absent</span>
+                </div>
+                <span id="stat-a" class="font-headline text-headline-md text-dark-error tabular-nums">2</span>
+              </div>
+
+              <div class="rounded-lg bg-dark-surface-container-lowest/75 border border-on-duty/40 p-gutter-sm flex flex-col items-center">
+                <div class="flex items-center gap-1 text-dark-primary">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">work_history</span>
+                  <span class="font-label text-label-sm">On Duty</span>
+                </div>
+                <span id="stat-od" class="font-headline text-headline-md text-dark-on-surface tabular-nums">2</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Status Filters (All, Present, Absent, On Duty) -->
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="relative">
+              <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="student-search" type="search" placeholder="Search name or roll number..." aria-label="Search students by name or roll number" class="w-full min-h-[48px] pl-10 pr-gutter-md rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/50 text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/30 focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none">
+            </div>
+
+            <div id="filter-bar" class="relative flex items-center gap-gutter-xs overflow-x-auto no-scrollbar py-0.5">
+              <span id="filter-indicator" aria-hidden="true" class="filter-indicator absolute top-0.5 bottom-0.5 left-0 rounded-full bg-dark-primary-container pointer-events-none"></span>
+              <button type="button" data-filter="all" aria-pressed="true" class="filter-chip relative z-10 min-h-[48px] px-gutter-md rounded-lg border border-transparent text-dark-on-primary-container font-label text-label-sm shrink-0">All (6)</button>
+              <button type="button" data-filter="Present" aria-pressed="false" class="filter-chip relative z-10 min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm inline-flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[16px] text-present" aria-hidden="true">check_circle</span>
+                <span>Present</span>
+              </button>
+              <button type="button" data-filter="Absent" aria-pressed="false" class="filter-chip relative z-10 min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm inline-flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[16px] text-dark-error" aria-hidden="true">cancel</span>
+                <span>Absent</span>
+              </button>
+              <button type="button" data-filter="On Duty" aria-pressed="false" class="filter-chip relative z-10 min-h-[48px] px-gutter-md rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm inline-flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">work_history</span>
+                <span>On Duty</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Student Roster -->
+          <div id="daily-roster" class="flex flex-col gap-gutter-xs"></div>
+          <div id="roster-no-match" hidden class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-lg text-center">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">No students matched your search or status filter.</span>
+          </div>
+        </div>
+
+        <!-- HOLIDAY STATE -->
+        <div id="detail-holiday" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-leave/45 p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
+          <div class="w-14 h-14 rounded-full bg-leave/15 border border-leave/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[28px] text-leave" aria-hidden="true">celebration</span>
+          </div>
+          <h3 id="holiday-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Christmas Holiday</h3>
+          <p id="holiday-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">
+            Fri, Dec 25, 2026 is marked as an institutional holiday. No attendance sessions were scheduled.
+          </p>
+        </div>
+
+        <!-- NO-RECORD STATE -->
+        <div id="detail-empty" hidden class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
+          <div class="w-14 h-14 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/50 flex items-center justify-center text-dark-primary">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.8" style="--dash-len: 66" class="svg-cal-draw"></rect>
+              <path d="M8 3v3M16 3v3M3.5 9.5h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="--dash-len: 28" class="svg-cal-draw-delay"></path>
+              <path d="M9.5 14.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="--dash-len: 10" class="svg-cal-draw-delay"></path>
+            </svg>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">No attendance recorded</h3>
+          <p id="empty-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">
+            No attendance sheet was submitted for Tue, Dec 29, 2026.
+          </p>
+          <button id="btn-mark-date" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+            <span>Mark Attendance</span>
+          </button>
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- Subtle Feedback Toast -->
+    <div id="cal-toast" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest/95 border border-dark-primary/50 text-dark-on-surface font-label text-label-sm shadow-xl whitespace-nowrap"></div>
+
+    <!-- Persistent Floating Bottom Navigation Bar (Reports Active) -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </button>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      const months = [
+        { name: 'November 2026', offset: 6, days: 30 },
+        { name: 'December 2026', offset: 1, days: 31 },
+        { name: 'January 2027',  offset: 4, days: 31 }
+      ];
+      let monthIdx = 1;
+      let selectedDay = 17;
+      let activeFilter = 'all';
+      let searchQuery = '';
+
+      // Day metadata for December 2026
+      const dayMeta = {
+        7:  { type: 'low',     pct: '72.6%', p: 45, a: 15, od: 2 },
+        17: { type: 'marked',  pct: '96.8%', p: 58, a: 2,  od: 2 },
+        24: { type: 'marked',  pct: '90.3%', p: 54, a: 4,  od: 2 },
+        25: { type: 'holiday', name: 'Christmas Holiday' },
+        26: { type: 'holiday', name: 'Boxing Day / Weekend' },
+        27: { type: 'holiday', name: 'Sunday Holiday' },
+        29: { type: 'empty' },
+        30: { type: 'empty' },
+        31: { type: 'empty' }
+      };
+
+      function getMeta(d) {
+        if (dayMeta[d]) return dayMeta[d];
+        if ((d + 1) % 7 === 0) return { type: 'holiday', name: 'Sunday Holiday' };
+        return { type: 'marked', pct: '88.7%', p: 53, a: 7, od: 2 };
+      }
+
+      const rosterData = [
+        { name: 'ANFIYA SAALIM M',   roll: '25AD003', status: 'Present' },
+        { name: 'KARTHIK RAJA V',    roll: '25AD019', status: 'Present' },
+        { name: 'PRIYA DHARSHINI S', roll: '25AD031', status: 'On Duty' },
+        { name: 'ROHIT SHARMA K',    roll: '25AD038', status: 'Absent'  },
+        { name: 'VIGNESH BABU M',    roll: '25AD044', status: 'Absent'  },
+        { name: 'SNEHA LAKSHMI R',   roll: '25AD052', status: 'Present' }
+      ];
+
+      const gridEl = document.getElementById('calendar-grid');
+      const monthTitleEl = document.getElementById('month-title');
+      const toastEl = document.getElementById('cal-toast');
+      const filterIndicatorEl = document.getElementById('filter-indicator');
+      const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let toastTimer;
+
+      function prefersReducedMotion() {
+        return reduceMotionQuery.matches;
+      }
+
+      function triggerAnim(el, cls) {
+        if (!el || prefersReducedMotion()) return;
+        el.classList.remove('month-slide-next', 'month-slide-prev', 'detail-slide-in', 'date-selected-settle');
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+      }
+
+      function updateFilterIndicator(btn) {
+        if (!filterIndicatorEl || !btn) return;
+        filterIndicatorEl.style.width = `${btn.offsetWidth}px`;
+        filterIndicatorEl.style.transform = `translateX(${btn.offsetLeft}px)`;
+      }
+
+      function syncFilterChips(activeBtn) {
+        document.querySelectorAll('.filter-chip').forEach(b => {
+          const act = b === activeBtn;
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+          b.className = act
+            ? 'filter-chip relative z-10 min-h-[48px] px-gutter-md rounded-full border border-transparent text-dark-on-primary-container font-label text-label-sm inline-flex items-center gap-1 shrink-0'
+            : 'filter-chip relative z-10 min-h-[48px] px-gutter-md rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm inline-flex items-center gap-1 shrink-0';
+        });
+        updateFilterIndicator(activeBtn);
+      }
+
+      function renderCalendar({ monthDir = null, animateSelection = false, animateIcons = false } = {}) {
+        const m = months[monthIdx];
+        monthTitleEl.textContent = m.name;
+        gridEl.innerHTML = '';
+
+        if (monthDir === 'next') {
+          triggerAnim(monthTitleEl, 'month-slide-next');
+          triggerAnim(gridEl, 'month-slide-next');
+        } else if (monthDir === 'prev') {
+          triggerAnim(monthTitleEl, 'month-slide-prev');
+          triggerAnim(gridEl, 'month-slide-prev');
+        }
+
+        for (let i = 0; i < m.offset; i++) {
+          const blank = document.createElement('div');
+          blank.className = 'h-12';
+          gridEl.appendChild(blank);
+        }
+
+        for (let d = 1; d <= m.days; d++) {
+          const meta = getMeta(d);
+          const isSelected = d === selectedDay;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          let icon = 'radio_button_unchecked';
+          let iconCls = 'text-dark-on-surface-variant';
+          let cellCls = 'bg-dark-surface-container-lowest/60 border-dark-outline-variant/30 text-dark-on-surface';
+
+          if (meta.type === 'marked') {
+            icon = 'check_circle';
+            iconCls = 'text-present';
+            cellCls = 'bg-present/10 border-present/40 text-dark-on-surface';
+          } else if (meta.type === 'low') {
+            icon = 'warning';
+            iconCls = 'text-dark-error';
+            cellCls = 'bg-dark-error-container/50 border-absent/50 text-dark-on-surface';
+          } else if (meta.type === 'holiday') {
+            icon = 'celebration';
+            iconCls = 'text-leave';
+            cellCls = 'bg-leave/10 border-leave/40 text-dark-on-surface';
+          }
+
+          if (isSelected) {
+            cellCls = 'bg-dark-primary-container border-dark-primary text-dark-on-primary-container ring-2 ring-dark-primary';
+            iconCls = 'text-dark-on-primary-container';
+          }
+
+          const settleCls = (isSelected && animateSelection && !prefersReducedMotion()) ? 'date-selected-settle' : '';
+          const iconFadeCls = (animateIcons && !prefersReducedMotion()) ? 'cal-icon-fade' : '';
+          const iconDelayStyle = (animateIcons && !prefersReducedMotion()) ? `style="--icon-delay: ${Math.min(d * 8, 180)}ms"` : '';
+
+          btn.className = `h-12 rounded-lg border ${cellCls} ${settleCls} flex flex-col items-center justify-center gap-0.5`;
+          btn.setAttribute('aria-label', `${m.name.split(' ')[0]} ${d}, ${meta.type}`);
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          btn.innerHTML = `
+            <span class="font-mono text-label-sm leading-none">${d}</span>
+            <span class="material-symbols-outlined text-[12px] ${iconCls} ${iconFadeCls}" ${iconDelayStyle} aria-hidden="true">${icon}</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            selectedDay = d;
+            renderCalendar({ animateSelection: true });
+            renderDetail(true);
+          });
+
+          gridEl.appendChild(btn);
+        }
+      }
+
+      function renderDetail(slideIn = false) {
+        const meta = getMeta(selectedDay);
+        const detailMarked = document.getElementById('detail-marked');
+        const detailHoliday = document.getElementById('detail-holiday');
+        const detailEmpty = document.getElementById('detail-empty');
+
+        detailMarked.hidden = true;
+        detailHoliday.hidden = true;
+        detailEmpty.hidden = true;
+
+        // Sync preview switcher
+        const pBtns = {
+          marked: document.getElementById('btn-preview-marked'),
+          holiday: document.getElementById('btn-preview-holiday'),
+          empty: document.getElementById('btn-preview-empty')
+        };
+        const activeKey = meta.type === 'low' ? 'marked' : meta.type;
+        Object.entries(pBtns).forEach(([k, b]) => {
+          const act = k === activeKey;
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+          b.className = act
+            ? 'min-h-[48px] px-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+            : 'min-h-[48px] px-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm';
+        });
+
+        const shortMonth = months[monthIdx].name.split(' ')[0].slice(0, 3);
+        const fullDate = `${shortMonth} ${selectedDay}, 2026`;
+
+        if (meta.type === 'holiday') {
+          detailHoliday.hidden = false;
+          if (slideIn) triggerAnim(detailHoliday, 'detail-slide-in');
+          document.getElementById('holiday-title').textContent = meta.name || 'Institutional Holiday';
+          document.getElementById('holiday-sub').textContent = `${fullDate} is marked as a holiday. No attendance sessions were scheduled.`;
+          return;
+        }
+
+        if (meta.type === 'empty') {
+          detailEmpty.hidden = false;
+          if (slideIn) triggerAnim(detailEmpty, 'detail-slide-in');
+          document.getElementById('empty-sub').textContent = `No attendance sheet was submitted for ${fullDate}.`;
+          return;
+        }
+
+        detailMarked.hidden = false;
+        if (slideIn) triggerAnim(detailMarked, 'detail-slide-in');
+        document.getElementById('detail-date-label').textContent = fullDate;
+        const pctBadge = document.getElementById('detail-pct-badge');
+        pctBadge.textContent = meta.pct;
+        pctBadge.className = meta.type === 'low'
+          ? 'px-gutter-sm py-1 rounded-full bg-dark-error-container border border-absent/50 font-mono text-mono-md text-dark-error'
+          : 'px-gutter-sm py-1 rounded-full bg-present/15 border border-present/50 font-mono text-mono-md text-present';
+
+        document.getElementById('stat-p').textContent = meta.p;
+        document.getElementById('stat-a').textContent = meta.a;
+        document.getElementById('stat-od').textContent = meta.od;
+
+        requestAnimationFrame(() => {
+          const activeChip = document.querySelector(`.filter-chip[data-filter="${activeFilter}"]`);
+          if (activeChip) updateFilterIndicator(activeChip);
+        });
+
+        const rosterEl = document.getElementById('daily-roster');
+        const noMatchEl = document.getElementById('roster-no-match');
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = rosterData.filter(s => {
+          const matchF = activeFilter === 'all' || s.status === activeFilter;
+          const matchQ = !q || s.name.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q);
+          return matchF && matchQ;
+        });
+
+        rosterEl.innerHTML = '';
+        if (filtered.length === 0) {
+          rosterEl.hidden = true;
+          noMatchEl.hidden = false;
+          return;
+        }
+        rosterEl.hidden = false;
+        noMatchEl.hidden = true;
+
+        filtered.forEach(s => {
+          let badgeCls = 'bg-present/15 border-present/50 text-present';
+          let icon = 'check_circle';
+          if (s.status === 'Absent') {
+            badgeCls = 'bg-dark-error-container border-absent/50 text-dark-error';
+            icon = 'cancel';
+          } else if (s.status === 'On Duty') {
+            badgeCls = 'bg-on-duty/20 border-on-duty/60 text-dark-on-surface';
+            icon = 'work_history';
+          }
+
+          const row = document.createElement('div');
+          row.className = 'rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm';
+          row.innerHTML = `
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface truncate">${s.name}</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">${s.roll}</span>
+            </div>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full border font-label text-label-sm inline-flex items-center gap-1 shrink-0 ${badgeCls}">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${icon}</span>
+              <span>${s.status}</span>
+            </span>
+          `;
+          rosterEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        monthIdx = (monthIdx - 1 + months.length) % months.length;
+        selectedDay = 15;
+        renderCalendar({ monthDir: 'prev', animateSelection: true, animateIcons: true });
+        renderDetail(true);
+      });
+
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        monthIdx = (monthIdx + 1) % months.length;
+        selectedDay = 15;
+        renderCalendar({ monthDir: 'next', animateSelection: true, animateIcons: true });
+        renderDetail(true);
+      });
+
+      document.getElementById('btn-today').addEventListener('click', () => {
+        const dir = monthIdx < 1 ? 'next' : (monthIdx > 1 ? 'prev' : null);
+        monthIdx = 1;
+        selectedDay = 24;
+        renderCalendar({ monthDir: dir, animateSelection: true, animateIcons: dir !== null });
+        renderDetail(true);
+        showToast('Jumped to Dec 24, 2026');
+      });
+
+      document.getElementById('btn-preview-marked').addEventListener('click', () => {
+        monthIdx = 1; selectedDay = 17;
+        renderCalendar({ animateSelection: true });
+        renderDetail(true);
+      });
+      document.getElementById('btn-preview-holiday').addEventListener('click', () => {
+        monthIdx = 1; selectedDay = 25;
+        renderCalendar({ animateSelection: true });
+        renderDetail(true);
+      });
+      document.getElementById('btn-preview-empty').addEventListener('click', () => {
+        monthIdx = 1; selectedDay = 29;
+        renderCalendar({ animateSelection: true });
+        renderDetail(true);
+      });
+
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter');
+          syncFilterChips(btn);
+          renderDetail(false);
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        const activeChip = document.querySelector(`.filter-chip[data-filter="${activeFilter}"]`);
+        if (activeChip) updateFilterIndicator(activeChip);
+      });
+
+      document.getElementById('student-search').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderDetail(false);
+      });
+
+      document.getElementById('btn-back-analytics').addEventListener('click', () => showToast('Returning to Analytics'));
+      document.getElementById('btn-mark-date').addEventListener('click', () => showToast('Opening Mark Attendance'));
+
+      renderCalendar({ animateIcons: true });
+      renderDetail(false);
+    })();
+  </script>
+
+
+</body></html>

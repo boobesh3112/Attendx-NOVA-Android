@@ -1,0 +1,583 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Step 1: Welcome — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes floatParticle {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
+      50% { transform: translate3d(8px, -14px, 0) scale(1.2); opacity: 0.75; }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+
+    @keyframes progressDraw {
+      0% { transform: scaleX(0); opacity: 0.25; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+
+    @keyframes pillReveal {
+      0% { opacity: 0; transform: translateX(-6px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes setupReveal {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes emblemScale {
+      0% { opacity: 0; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes strokeDraw {
+      0% { stroke-dashoffset: var(--dash-len, 64); opacity: 0.3; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    .particle-1 { animation: floatParticle 7s ease-in-out infinite; }
+    .particle-2 { animation: floatParticle 9s ease-in-out 1.4s infinite; }
+    .shake-error { animation: errorShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+    .progress-segment {
+      transform-origin: left center;
+      animation: progressDraw 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--seg-i, 0) * 24ms);
+    }
+
+    .stage-pill {
+      animation: pillReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--pill-i, 0) * 20ms + 30ms);
+    }
+
+    .emblem-enter {
+      animation: emblemScale 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+    }
+
+    .welcome-ring-draw {
+      --dash-len: 64;
+      stroke-dasharray: 64;
+      stroke-dashoffset: 64;
+      animation: strokeDraw 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+    }
+
+    .welcome-check-draw {
+      --dash-len: 20;
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      animation: strokeDraw 180ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+    }
+
+    .stagger-item {
+      animation: setupReveal 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--stagger-delay, 0ms);
+    }
+
+    .consent-check-path {
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      transition: stroke-dashoffset 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .peer:checked + .consent-box .consent-check-path {
+      stroke-dashoffset: 0;
+    }
+
+    .peer:checked + .consent-box {
+      background-color: #7C3AED;
+      border-color: #D2BBFF;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .particle-1, .particle-2, .shake-error,
+      .progress-segment, .stage-pill, .emblem-enter,
+      .welcome-ring-draw, .welcome-check-draw, .stagger-item {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+      .consent-check-path {
+        transition: none !important;
+      }
+    }
+
+    html[data-motion-mode="off"] .particle-1,
+    html[data-motion-mode="off"] .particle-2,
+    html[data-motion-mode="off"] .shake-error,
+    html[data-motion-mode="off"] .progress-segment,
+    html[data-motion-mode="off"] .stage-pill,
+    html[data-motion-mode="off"] .emblem-enter,
+    html[data-motion-mode="off"] .welcome-ring-draw,
+    html[data-motion-mode="off"] .welcome-check-draw,
+    html[data-motion-mode="off"] .stagger-item {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+
+    html[data-motion-mode="off"] .consent-check-path {
+      transition: none !important;
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows & Subtle Particles -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute bottom-1/3 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+      <span class="particle-1 absolute top-20 left-8 w-1.5 h-1.5 rounded-full bg-dark-primary/60"></span>
+      <span class="particle-2 absolute top-36 right-10 w-2 h-2 rounded-full bg-brand-magenta/50"></span>
+      <span class="particle-1 absolute bottom-32 left-12 w-1 h-1 rounded-full bg-on-duty/60"></span>
+      <span class="particle-2 absolute bottom-20 right-14 w-1.5 h-1.5 rounded-full bg-dark-primary/50"></span>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Seven-Stage Numbered Stepper (Step 1 Active) -->
+    <section aria-label="Setup Wizard Progress" class="relative z-10 px-gutter-lg pt-gutter-xs pb-gutter-sm flex flex-col gap-gutter-sm shrink-0">
+      <div class="flex items-center justify-between px-gutter-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Step 1 of 7</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">1. Welcome</span>
+      </div>
+
+      <ol class="w-full flex items-center" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="7" aria-label="Setup progress: Step 1 of 7">
+        <li aria-current="step" aria-label="Step 1: Welcome (current)" class="stage-pill w-7 h-7 rounded-full bg-dark-primary-container border border-dark-primary text-dark-on-primary-container ring-4 ring-dark-primary/25 shadow-md flex items-center justify-center font-mono text-label-sm shrink-0">1</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 2: Academic" class="stage-pill w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">2</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 3: Security" class="stage-pill w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">3</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 4: Timetable" class="stage-pill w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">4</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 5: Preferences" class="stage-pill w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">5</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 6: Review" class="stage-pill w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">6</li>
+        <li aria-hidden="true" class="flex-1 h-0.5 bg-dark-outline-variant/40 mx-1"></li>
+        <li aria-label="Step 7: Done" class="stage-pill w-7 h-7 rounded-full bg-dark-surface-container/80 border border-dark-outline-variant/50 text-dark-on-surface-variant flex items-center justify-center font-mono text-label-sm shrink-0">7</li>
+      </ol>
+    </section>
+
+    <!-- Main Purple Glass Welcome & Consent Card -->
+    <section aria-label="Welcome and Legal Consent" class="relative z-10 flex-1 flex items-center justify-center px-gutter-lg py-gutter-xs">
+      <div id="wizard-card" class="w-full max-w-sm p-gutter-xl rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 shadow-2xl flex flex-col gap-gutter-md">
+
+        <!-- Existing ClassRep Branding -->
+        <div class="flex flex-col items-center text-center gap-gutter-sm">
+          <div class="emblem-enter w-16 h-16 rounded-full bg-gradient-to-br from-dark-primary-container to-brand-magenta border border-dark-primary/50 shadow-lg flex items-center justify-center text-dark-on-primary-container">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle class="welcome-ring-draw" cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></circle>
+              <path class="welcome-check-draw" d="M8.5 12.4L10.9 14.8L15.8 9.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" style="--stagger-delay: 40ms" class="stagger-item font-headline text-headline-lg text-dark-on-surface">Welcome to ClassRep</h1>
+            <p data-design-text-token="body-sm" style="--stagger-delay: 70ms" class="stagger-item font-body text-body-sm text-dark-on-surface-variant">AttendX Nova helps class representatives track attendance, manage timetables, and keep records backed up.</p>
+          </div>
+        </div>
+
+        <!-- Validation Error Banner -->
+        <div id="consent-error" hidden role="alert" class="p-gutter-md rounded-DEFAULT bg-dark-error-container/40 border border-absent/50 flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-dark-error shrink-0" aria-hidden="true">error</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-error">Please accept both Terms &amp; Conditions and Privacy Policy to continue.</p>
+        </div>
+
+        <!-- Consent Controls -->
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Terms & Conditions -->
+          <div id="row-terms" style="--stagger-delay: 100ms" class="stagger-item p-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 flex items-center justify-between gap-gutter-sm transition-colors duration-state-change">
+            <label for="check-terms" class="min-h-[48px] flex-1 inline-flex items-center gap-gutter-md cursor-pointer">
+              <input id="check-terms" type="checkbox" class="sr-only peer">
+              <span aria-hidden="true" class="consent-box w-5 h-5 shrink-0 rounded-sm bg-dark-surface-container-lowest border border-dark-outline flex items-center justify-center transition-colors duration-state-change peer-focus-visible:ring-2 peer-focus-visible:ring-dark-primary">
+                <svg class="w-3.5 h-3.5 text-dark-on-primary-container" viewBox="0 0 20 20" fill="none">
+                  <path class="consent-check-path" d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">I agree to the <a href="#terms" class="legal-link inline-flex items-center py-1 px-0.5 rounded text-dark-primary underline font-semibold hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Terms &amp; Conditions</a></span>
+            </label>
+            <a href="#terms" aria-label="Open Terms &amp; Conditions" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-DEFAULT text-dark-on-surface-variant hover:text-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+
+          <!-- Privacy Policy -->
+          <div id="row-privacy" style="--stagger-delay: 130ms" class="stagger-item p-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest/80 border border-dark-outline-variant/50 flex items-center justify-between gap-gutter-sm transition-colors duration-state-change">
+            <label for="check-privacy" class="min-h-[48px] flex-1 inline-flex items-center gap-gutter-md cursor-pointer">
+              <input id="check-privacy" type="checkbox" class="sr-only peer">
+              <span aria-hidden="true" class="consent-box w-5 h-5 shrink-0 rounded-sm bg-dark-surface-container-lowest border border-dark-outline flex items-center justify-center transition-colors duration-state-change peer-focus-visible:ring-2 peer-focus-visible:ring-dark-primary">
+                <svg class="w-3.5 h-3.5 text-dark-on-primary-container" viewBox="0 0 20 20" fill="none">
+                  <path class="consent-check-path" d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">I agree to the <a href="#privacy" class="legal-link inline-flex items-center py-1 px-0.5 rounded text-dark-primary underline font-semibold hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Privacy Policy</a></span>
+            </label>
+            <a href="#privacy" aria-label="Open Privacy Policy" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-DEFAULT text-dark-on-surface-variant hover:text-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Wizard Navigation Row (Preserved Back Slot + Continue Action) -->
+        <div style="--stagger-delay: 160ms" class="stagger-item flex items-center gap-gutter-sm pt-gutter-xs">
+          <button id="wizard-back" type="button" disabled aria-label="Back (unavailable on step 1)" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-surface-container-lowest/40 border border-dark-outline-variant/30 text-dark-on-surface-variant font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs opacity-40 cursor-not-allowed">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back</span>
+          </button>
+
+          <button id="wizard-continue" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 min-h-[48px] px-gutter-xl py-gutter-md rounded-lg bg-dark-surface-container-lowest/80 text-dark-on-surface-variant border border-dark-outline-variant/40 cursor-not-allowed transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary inline-flex items-center justify-center gap-gutter-sm">
+            <svg id="continue-spinner" hidden class="w-4 h-4 animate-spin text-light-on-surface" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2.2"></circle>
+              <path d="M10 3A7 7 0 0 1 17 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+            <span id="continue-label" data-design-text-token="label-lg" class="text-label-lg font-label">Continue</span>
+            <span id="continue-arrow" class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Interactive State Previewer + Android Gesture Inset -->
+    <footer class="relative z-10 w-full px-gutter-lg pb-gutter-md pt-gutter-xs flex flex-col items-center gap-gutter-sm">
+      <div aria-label="Preview wizard states" class="flex flex-wrap items-center justify-center gap-gutter-xs">
+        <button type="button" data-preview="disabled" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-on-surface-variant">Disabled</button>
+        <button type="button" data-preview="selected" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-primary">Selected</button>
+        <button type="button" data-preview="validation" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-error">Validation</button>
+        <button type="button" data-preview="progress" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-present">Progress</button>
+        <button type="button" data-preview="reduced" aria-pressed="false" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-on-surface-variant">Reduced</button>
+      </div>
+      <div aria-hidden="true" class="w-28 h-1 rounded-full bg-dark-on-surface/30"></div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var card = document.getElementById('wizard-card');
+      var checkTerms = document.getElementById('check-terms');
+      var checkPrivacy = document.getElementById('check-privacy');
+      var rowTerms = document.getElementById('row-terms');
+      var rowPrivacy = document.getElementById('row-privacy');
+      var errBanner = document.getElementById('consent-error');
+      var continueBtn = document.getElementById('wizard-continue');
+      var continueSpinner = document.getElementById('continue-spinner');
+      var continueLabel = document.getElementById('continue-label');
+      var continueArrow = document.getElementById('continue-arrow');
+      var reducedBtn = document.querySelector('[data-preview="reduced"]');
+
+      function updateRowStyle(row, checked, showError) {
+        row.classList.remove('border-dark-outline-variant/50', 'border-dark-primary/60', 'bg-dark-primary-container/15', 'border-absent');
+        if (checked) {
+          row.classList.add('border-dark-primary/60', 'bg-dark-primary-container/15');
+        } else if (showError) {
+          row.classList.add('border-absent');
+        } else {
+          row.classList.add('border-dark-outline-variant/50');
+        }
+      }
+
+      function syncButton(isProgress) {
+        var ready = checkTerms.checked && checkPrivacy.checked;
+        continueBtn.className = 'flex-1 min-h-[48px] px-gutter-xl py-gutter-md rounded-DEFAULT transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary inline-flex items-center justify-center gap-gutter-sm';
+
+        if (isProgress) {
+          continueBtn.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface', 'shadow-lg', 'opacity-85');
+          continueSpinner.removeAttribute('hidden');
+          continueArrow.setAttribute('hidden', '');
+          continueLabel.textContent = 'Starting Setup...';
+        } else if (ready) {
+          continueBtn.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface', 'shadow-lg', 'active:scale-[0.98]', 'cursor-pointer');
+          continueSpinner.setAttribute('hidden', '');
+          continueArrow.removeAttribute('hidden');
+          continueLabel.textContent = 'Continue';
+        } else {
+          continueBtn.classList.add('bg-dark-surface-container-lowest/80', 'text-dark-on-surface-variant', 'border', 'border-dark-outline-variant/40', 'cursor-not-allowed');
+          continueSpinner.setAttribute('hidden', '');
+          continueArrow.removeAttribute('hidden');
+          continueLabel.textContent = 'Continue';
+        }
+      }
+
+      function setState(mode) {
+        if (mode === 'reduced') {
+          var isOff = root.getAttribute('data-motion-mode') === 'off';
+          if (isOff) {
+            root.removeAttribute('data-motion-mode');
+            reducedBtn.setAttribute('aria-pressed', 'false');
+            reducedBtn.classList.remove('border-dark-primary/60', 'text-dark-primary');
+            reducedBtn.classList.add('border-dark-outline-variant/40', 'text-dark-on-surface-variant');
+          } else {
+            root.setAttribute('data-motion-mode', 'off');
+            reducedBtn.setAttribute('aria-pressed', 'true');
+            reducedBtn.classList.remove('border-dark-outline-variant/40', 'text-dark-on-surface-variant');
+            reducedBtn.classList.add('border-dark-primary/60', 'text-dark-primary');
+          }
+          return;
+        }
+
+        errBanner.setAttribute('hidden', '');
+        card.classList.remove('shake-error');
+
+        if (mode === 'disabled') {
+          checkTerms.checked = false;
+          checkPrivacy.checked = false;
+          updateRowStyle(rowTerms, false, false);
+          updateRowStyle(rowPrivacy, false, false);
+          syncButton(false);
+        } else if (mode === 'selected') {
+          checkTerms.checked = true;
+          checkPrivacy.checked = true;
+          updateRowStyle(rowTerms, true, false);
+          updateRowStyle(rowPrivacy, true, false);
+          syncButton(false);
+        } else if (mode === 'validation') {
+          checkTerms.checked = false;
+          checkPrivacy.checked = false;
+          errBanner.removeAttribute('hidden');
+          updateRowStyle(rowTerms, false, true);
+          updateRowStyle(rowPrivacy, false, true);
+          void card.offsetWidth;
+          card.classList.add('shake-error');
+          syncButton(false);
+        } else if (mode === 'progress') {
+          checkTerms.checked = true;
+          checkPrivacy.checked = true;
+          updateRowStyle(rowTerms, true, false);
+          updateRowStyle(rowPrivacy, true, false);
+          syncButton(true);
+        }
+      }
+
+      document.querySelectorAll('.legal-link').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          e.stopPropagation();
+        });
+      });
+
+      checkTerms.addEventListener('change', function () {
+        errBanner.setAttribute('hidden', '');
+        updateRowStyle(rowTerms, checkTerms.checked, false);
+        syncButton(false);
+      });
+
+      checkPrivacy.addEventListener('change', function () {
+        errBanner.setAttribute('hidden', '');
+        updateRowStyle(rowPrivacy, checkPrivacy.checked, false);
+        syncButton(false);
+      });
+
+      continueBtn.addEventListener('click', function () {
+        if (!checkTerms.checked || !checkPrivacy.checked) {
+          errBanner.removeAttribute('hidden');
+          updateRowStyle(rowTerms, checkTerms.checked, true);
+          updateRowStyle(rowPrivacy, checkPrivacy.checked, true);
+          void card.offsetWidth;
+          card.classList.add('shake-error');
+          return;
+        }
+        syncButton(true);
+      });
+
+      document.querySelectorAll('[data-preview]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setState(btn.getAttribute('data-preview'));
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

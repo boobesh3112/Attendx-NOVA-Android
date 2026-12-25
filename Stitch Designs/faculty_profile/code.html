@@ -1,0 +1,573 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Profile — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .icon-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes avatar-enter {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes svg-ring-draw {
+      from {
+        stroke-dashoffset: 202;
+        opacity: 0.3;
+      }
+      to {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+    }
+
+    @keyframes star-pop {
+      0% { transform: scale(0.84); }
+      55% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .avatar-enter {
+      animation: avatar-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .avatar-ring-draw {
+      stroke-dasharray: 202;
+      stroke-dashoffset: 202;
+      animation: svg-ring-draw 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+    }
+
+    .press-btn {
+      transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+    }
+
+    .press-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .press-btn .press-icon {
+      transition: transform 140ms ease, color 160ms ease;
+    }
+
+    .press-btn:active:not(:disabled) .press-icon {
+      transform: scale(0.9);
+    }
+
+    .star-pop {
+      animation: star-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .avatar-enter,
+      .avatar-ring-draw,
+      .star-pop {
+        animation: none !important;
+      }
+      .avatar-ring-draw {
+        stroke-dashoffset: 0 !important;
+        opacity: 1 !important;
+      }
+      .press-btn,
+      .press-btn .press-icon {
+        transition: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Dimmed Background Context (Faculty Directory) -->
+    <div aria-hidden="true" class="relative z-0 px-gutter-lg pt-gutter-xs flex items-center justify-between opacity-30 pointer-events-none max-w-md w-full mx-auto">
+      <span class="font-headline text-headline-lg text-dark-on-surface">Faculty</span>
+      <span class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Add</span>
+    </div>
+
+    <!-- Dark Glass Profile Sheet -->
+    <section aria-label="Faculty Profile Sheet" class="relative z-20 mt-gutter-sm w-full max-w-md mx-auto flex-1 flex flex-col">
+      <div class="flex-1 rounded-t-2xl bg-dark-surface-container-low/95 backdrop-blur-xl border-t border-x border-dark-outline-variant/60 shadow-2xl flex flex-col overflow-hidden">
+
+        <!-- Sheet Top Handle, State Switcher & Action Bar -->
+        <div class="px-gutter-lg pt-gutter-sm pb-gutter-md border-b border-dark-outline-variant/30 flex flex-col gap-gutter-sm">
+          <div aria-hidden="true" class="w-10 h-1 rounded-full bg-dark-outline-variant/70 mx-auto"></div>
+
+          <!-- State Preview Switcher (Full / Empty Optional / Remove Confirm) -->
+          <div role="group" aria-label="Faculty profile state preview" class="grid grid-cols-3 gap-gutter-xs w-full rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+            <button id="btn-state-full" type="button" aria-pressed="true" class="min-h-[48px] px-gutter-xs rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition-colors duration-150">Profile</button>
+            <button id="btn-state-sparse" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">Empty Opt.</button>
+            <button id="btn-state-remove" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-xs rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">Remove</button>
+          </div>
+
+          <!-- Top Utility Controls: Close, Favorite, Edit, Remove -->
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <button id="btn-close-profile" type="button" aria-label="Close faculty profile" class="press-btn min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-dark-on-surface-variant flex items-center justify-center">
+              <span class="press-icon material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+
+            <div class="flex items-center gap-gutter-xs">
+              <button id="btn-fav-toggle" type="button" aria-label="Toggle favorite faculty" aria-pressed="true" class="press-btn min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant/40 text-leave flex items-center justify-center">
+                <span id="fav-icon" class="press-icon material-symbols-outlined text-[20px] icon-filled" aria-hidden="true">star</span>
+              </button>
+              <button id="btn-edit-faculty" type="button" aria-label="Edit faculty" class="press-btn min-h-[48px] px-gutter-md rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm inline-flex items-center gap-1">
+                <span class="press-icon material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                <span>Edit</span>
+              </button>
+              <button id="btn-remove-open" type="button" aria-label="Remove faculty" class="press-btn min-h-[48px] min-w-[48px] rounded-lg bg-dark-error-container/70 border border-absent/50 text-dark-error flex items-center justify-center">
+                <span class="press-icon material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Strong Identity Header -->
+          <div class="flex items-center gap-gutter-md pt-gutter-xs">
+            <div id="fac-avatar" class="avatar-enter relative w-16 h-16 rounded-full bg-gradient-to-br from-brand-violet/45 to-dark-primary-container/60 border border-dark-primary/30 flex items-center justify-center font-headline text-headline-md text-dark-on-surface shrink-0">
+              <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none text-dark-primary" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+                <circle class="avatar-ring-draw" cx="34" cy="34" r="32" stroke="currentColor" stroke-width="2" stroke-linecap="round"></circle>
+              </svg>
+              <span>K</span>
+            </div>
+            <div class="flex flex-col gap-1 min-w-0 flex-1">
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <h1 id="fac-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface truncate">Dr. Kavitha R</h1>
+              </div>
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <span id="fac-code-badge" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">FAC-AD-014</span>
+                <button id="btn-copy-code" type="button" aria-label="Copy staff code" class="press-btn min-h-[48px] min-w-[48px] -my-2 rounded-lg text-dark-primary inline-flex items-center justify-center">
+                  <span class="press-icon material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-gutter-xs flex-wrap pt-0.5">
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-present/15 border border-present/50 font-label text-label-sm text-present">Active</span>
+                <span id="fac-dept-chip" data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-dark-primary-container/35 border border-dark-primary/40 font-label text-label-sm text-dark-primary">AI &amp; DS</span>
+                <span id="fac-desig-chip" data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-highest/80 border border-dark-outline-variant/50 font-label text-label-sm text-dark-on-surface">Professor &amp; HoD</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Quick Actions: Call & Email -->
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <button id="btn-call-faculty" type="button" class="press-btn action-toast min-h-[48px] rounded-xl bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs" data-msg="Calling +91 98422 11045">
+              <span class="press-icon material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+              <span>Call Faculty</span>
+            </button>
+            <button id="btn-email-faculty" type="button" class="press-btn action-toast min-h-[48px] rounded-xl bg-dark-surface-container/85 border border-dark-outline-variant/50 text-dark-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs" data-msg="Composing email to kavitha.ad@college.edu">
+              <span class="press-icon material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
+              <span>Email</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Details Body -->
+        <div class="flex-1 overflow-y-auto px-gutter-lg py-gutter-md flex flex-col gap-gutter-md pb-gutter-xl">
+
+          <!-- Contact Information -->
+          <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 divide-y divide-dark-outline-variant/30">
+            <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">call</span>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Phone</span>
+                  <span id="val-phone" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface truncate">+91 98422 11045</span>
+                </div>
+              </div>
+              <button type="button" aria-label="Copy phone number" class="action-toast press-btn min-h-[48px] min-w-[48px] rounded-lg text-dark-primary flex items-center justify-center shrink-0" data-msg="Phone number copied">
+                <span class="material-symbols-outlined press-icon text-[18px]" aria-hidden="true">content_copy</span>
+              </button>
+            </div>
+
+            <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">mail</span>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Email</span>
+                  <span id="val-email" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface truncate">kavitha.ad@college.edu</span>
+                </div>
+              </div>
+              <button id="btn-copy-email" type="button" aria-label="Copy email address" class="action-toast press-btn min-h-[48px] min-w-[48px] rounded-lg text-dark-primary flex items-center justify-center shrink-0" data-msg="Email copied">
+                <span class="material-symbols-outlined press-icon text-[18px]" aria-hidden="true">content_copy</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Role & Staff Metadata -->
+          <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 divide-y divide-dark-outline-variant/30">
+            <div class="px-gutter-md py-gutter-sm grid grid-cols-2 gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Department</span>
+                <span id="val-dept" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">AI &amp; DS</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Staff Code</span>
+                <span id="val-code" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface">FAC-AD-014</span>
+              </div>
+            </div>
+            <div class="px-gutter-md py-gutter-sm flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Designation</span>
+              <span id="val-desig" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Professor &amp; Head of Department</span>
+            </div>
+          </div>
+
+          <!-- Tag-Style Subjects -->
+          <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Subjects</span>
+              <span id="subjects-count" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">2 Assigned</span>
+            </div>
+            <div id="subjects-tags" class="flex items-center gap-gutter-xs flex-wrap">
+              <span data-design-text-token="label-sm" class="px-gutter-md py-1.5 rounded-full bg-dark-primary-container/25 border border-dark-primary/40 font-label text-label-sm text-dark-on-surface">Artificial Intelligence</span>
+              <span data-design-text-token="label-sm" class="px-gutter-md py-1.5 rounded-full bg-dark-primary-container/25 border border-dark-primary/40 font-label text-label-sm text-dark-on-surface">Machine Learning Lab</span>
+            </div>
+            <p id="subjects-empty" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant italic">No subjects assigned yet.</p>
+          </div>
+
+          <!-- Tag-Style Assigned Classes -->
+          <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Assigned Classes</span>
+              <span id="classes-count" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">2 Classes</span>
+            </div>
+            <div id="classes-tags" class="flex items-center gap-gutter-xs flex-wrap">
+              <span data-design-text-token="label-sm" class="px-gutter-md py-1.5 rounded-full bg-dark-surface-container-highest/80 border border-dark-outline-variant/50 font-label text-label-sm text-dark-on-surface">II B.Tech AI &amp; DS · A</span>
+              <span data-design-text-token="label-sm" class="px-gutter-md py-1.5 rounded-full bg-dark-surface-container-highest/80 border border-dark-outline-variant/50 font-label text-label-sm text-dark-on-surface">III B.Tech AI &amp; DS · B</span>
+            </div>
+            <p id="classes-empty" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant italic">No classes assigned yet.</p>
+          </div>
+
+          <!-- Notes -->
+          <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Notes</span>
+            <p id="val-notes" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Faculty advisor for II AI &amp; DS. Available 3:30–4:30 PM in Block C Cabin 204 for student mentoring.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Distinct Remove Confirmation Modal -->
+    <div id="remove-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="remove-title" hidden class="fixed inset-0 z-50 flex items-center justify-center p-gutter-lg bg-dark-surface-container-lowest/85 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-xl bg-dark-surface-container-high border border-absent/50 p-gutter-xl shadow-2xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-full bg-dark-error-container border border-absent/50 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px] text-dark-error" aria-hidden="true">person_remove</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 id="remove-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Remove Faculty?</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">
+            <strong class="text-dark-on-surface">Dr. Kavitha R</strong> (<span class="font-mono">FAC-AD-014</span>) will be removed from the Faculty directory and unlinked from assigned timetable periods.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm w-full pt-gutter-xs">
+          <button id="btn-cancel-remove" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg">Cancel</button>
+          <button id="btn-confirm-remove" type="button" class="min-h-[48px] rounded-lg bg-dark-error-container border border-absent/60 text-dark-error font-label text-label-lg">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Feedback Toast -->
+    <div id="profile-toast" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest/95 border border-dark-primary/50 text-dark-on-surface font-label text-label-sm shadow-xl whitespace-nowrap"></div>
+
+  </main>
+
+  <script>
+    (function () {
+      const btnFull = document.getElementById('btn-state-full');
+      const btnSparse = document.getElementById('btn-state-sparse');
+      const btnRemove = document.getElementById('btn-state-remove');
+      const removeModal = document.getElementById('remove-confirm-modal');
+
+      const favBtn = document.getElementById('btn-fav-toggle');
+      const favIcon = document.getElementById('fav-icon');
+      const toastEl = document.getElementById('profile-toast');
+      let toastTimer;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+      }
+
+      function setMode(mode) {
+        const btns = { full: btnFull, sparse: btnSparse, remove: btnRemove };
+        Object.entries(btns).forEach(([k, b]) => {
+          const active = k === mode;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.className = active
+            ? 'min-h-[48px] px-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm'
+            : 'min-h-[48px] px-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm';
+        });
+
+        removeModal.hidden = mode !== 'remove';
+
+        const isSparse = mode === 'sparse';
+        document.getElementById('fac-code-badge').textContent = isSparse ? 'No staff code' : 'FAC-AD-014';
+        document.getElementById('val-code').textContent = isSparse ? 'Not provided' : 'FAC-AD-014';
+        document.getElementById('val-email').textContent = isSparse ? 'Not provided' : 'kavitha.ad@college.edu';
+        document.getElementById('val-email').className = isSparse
+          ? 'font-body text-body-md text-dark-on-surface-variant italic truncate'
+          : 'font-body text-body-md text-dark-on-surface truncate';
+        document.getElementById('btn-copy-email').hidden = isSparse;
+        document.getElementById('btn-email-faculty').disabled = isSparse;
+        document.getElementById('btn-email-faculty').className = isSparse
+          ? 'action-toast press-btn min-h-[48px] rounded-xl bg-dark-surface-container/40 border border-dark-outline-variant/30 text-dark-on-surface-variant font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs opacity-60'
+          : 'action-toast press-btn min-h-[48px] rounded-xl bg-dark-surface-container/85 border border-dark-outline-variant/50 text-dark-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs';
+
+        document.getElementById('subjects-tags').hidden = isSparse;
+        document.getElementById('subjects-empty').hidden = !isSparse;
+        document.getElementById('subjects-count').textContent = isSparse ? '0 Assigned' : '2 Assigned';
+
+        document.getElementById('classes-tags').hidden = isSparse;
+        document.getElementById('classes-empty').hidden = !isSparse;
+        document.getElementById('classes-count').textContent = isSparse ? '0 Classes' : '2 Classes';
+
+        document.getElementById('val-notes').textContent = isSparse
+          ? 'No notes added.'
+          : 'Faculty advisor for II AI & DS. Available 3:30–4:30 PM in Block C Cabin 204 for student mentoring.';
+        document.getElementById('val-notes').className = isSparse
+          ? 'font-body text-body-md text-dark-on-surface-variant italic'
+          : 'font-body text-body-md text-dark-on-surface';
+      }
+
+      btnFull.addEventListener('click', () => setMode('full'));
+      btnSparse.addEventListener('click', () => setMode('sparse'));
+      btnRemove.addEventListener('click', () => setMode('remove'));
+
+      document.getElementById('btn-remove-open').addEventListener('click', () => setMode('remove'));
+      document.getElementById('btn-cancel-remove').addEventListener('click', () => setMode('full'));
+      document.getElementById('btn-confirm-remove').addEventListener('click', () => {
+        setMode('full');
+        showToast('Dr. Kavitha R removed from Faculty');
+      });
+
+      let starred = true;
+      favBtn.addEventListener('click', () => {
+        starred = !starred;
+        favBtn.setAttribute('aria-pressed', starred ? 'true' : 'false');
+        favIcon.className = starred
+          ? 'material-symbols-outlined press-icon text-[20px] text-leave icon-filled star-pop'
+          : 'material-symbols-outlined press-icon text-[20px] text-dark-on-surface-variant';
+        showToast(starred ? 'Added to starred faculty' : 'Removed from starred faculty');
+      });
+
+      document.getElementById('btn-copy-code').addEventListener('click', () => showToast('Staff code copied'));
+      document.getElementById('btn-edit-faculty').addEventListener('click', () => showToast('Opening Edit Faculty form'));
+      document.getElementById('btn-close-profile').addEventListener('click', () => showToast('Returned to Faculty Directory'));
+
+      document.querySelectorAll('.action-toast').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!btn.disabled) showToast(btn.getAttribute('data-msg'));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

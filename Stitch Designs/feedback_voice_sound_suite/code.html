@@ -1,0 +1,568 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Alert &amp; Sound Suite — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    /* Smooth range slider thumb */
+    .nova-slider {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .nova-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: currentColor;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .nova-slider:active::-webkit-slider-thumb,
+    .nova-slider:focus-visible::-webkit-slider-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.25);
+    }
+    .nova-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 9999px;
+      background: currentColor;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .nova-slider:active::-moz-range-thumb,
+    .nova-slider:focus-visible::-moz-range-thumb {
+      transform: scale(1.18);
+    }
+
+    .switch-thumb {
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+
+    .svg-wave-bar {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), fill 160ms ease, opacity 160ms ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nova-slider::-webkit-slider-thumb,
+      .nova-slider::-moz-range-thumb,
+      .switch-thumb,
+      .svg-wave-bar {
+        transition: none !important;
+      }
+      .nova-slider:active::-webkit-slider-thumb,
+      .nova-slider:focus-visible::-webkit-slider-thumb {
+        transform: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Top App Bar -->
+      <section aria-label="Voice and Sound Header" class="flex items-center gap-gutter-sm">
+        <a href="../profile-settings/ProfileSettings.html" aria-label="Back to Profile and Settings" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0 flex-1">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Voice &amp; Sound Suite</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Spoken alerts &amp; UI audio cues</span>
+        </div>
+        <span id="voice-status-chip" class="px-gutter-sm py-1 rounded-full bg-present/15 border border-present/40 text-present font-label text-label-sm shrink-0">Active</span>
+      </section>
+
+      <!-- Master Toggles -->
+      <section aria-label="Master Audio Controls" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-dark-primary-container/30 border border-dark-primary/40 text-dark-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">record_voice_over</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Voice Alerts (TTS)</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Spoken period &amp; attendance cues</span>
+            </div>
+          </div>
+          <button id="toggle-voice-master" type="button" role="switch" aria-checked="true" aria-label="Enable Voice Alerts" class="min-h-[48px] min-w-[48px] flex items-center justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-full">
+            <span class="track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end transition-colors">
+              <span class="thumb w-5 h-5 rounded-full bg-dark-on-primary-container shadow"></span>
+            </span>
+          </button>
+        </div>
+
+        <div class="border-t border-dark-outline-variant/30 pt-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">music_note</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">UI Sound Effects</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Soft chimes on save &amp; sync</span>
+            </div>
+          </div>
+          <button id="toggle-sfx-master" type="button" role="switch" aria-checked="true" aria-label="Enable UI Sound Effects" class="min-h-[48px] min-w-[48px] flex items-center justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-full">
+            <span class="track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end transition-colors">
+              <span class="thumb w-5 h-5 rounded-full bg-dark-on-primary-container shadow"></span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Speech Speed & Volume Sliders -->
+      <section aria-label="Speech Speed and Volume" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Voice Tuning</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Android TTS Engine</span>
+        </div>
+
+        <!-- Speed Slider -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="slider-speech-speed" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Speech Speed</label>
+            <span id="val-speech-speed" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">1.05x</span>
+          </div>
+          <div class="min-h-[48px] flex items-center">
+            <input id="slider-speech-speed" type="range" min="0.75" max="1.75" step="0.05" value="1.05" class="nova-slider text-brand-violet w-full h-2 rounded-full bg-dark-surface-container-lowest cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          </div>
+          <div class="flex items-center justify-between text-dark-on-surface-variant font-label text-label-sm">
+            <span>0.75x Slow</span>
+            <span>1.00x Normal</span>
+            <span>1.75x Fast</span>
+          </div>
+        </div>
+
+        <!-- Volume / Pitch Slider -->
+        <div class="border-t border-dark-outline-variant/30 pt-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="slider-voice-volume" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Alert Volume</label>
+            <span id="val-voice-volume" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">80%</span>
+          </div>
+          <div class="min-h-[48px] flex items-center">
+            <input id="slider-voice-volume" type="range" min="10" max="100" step="5" value="80" class="nova-slider text-brand-violet w-full h-2 rounded-full bg-dark-surface-container-lowest cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          </div>
+        </div>
+      </section>
+
+      <!-- Alert Categories -->
+      <section aria-label="Alert Categories" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface pb-gutter-xs">Alert Triggers</h2>
+
+        <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-dark-outline-variant/30">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-dark-primary shrink-0" aria-hidden="true">schedule</span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Period Start Cue</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Announce next lecture 2m prior</span>
+            </div>
+          </div>
+          <button type="button" role="switch" aria-checked="true" aria-label="Toggle Period Start Cue" class="cat-switch min-h-[48px] min-w-[48px] flex items-center justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-full">
+            <span class="track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end"><span class="thumb w-5 h-5 rounded-full bg-dark-on-primary-container"></span></span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-dark-outline-variant/30">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-warning shrink-0" aria-hidden="true">warning</span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Low Attendance Warning</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Alert when class dips below 75%</span>
+            </div>
+          </div>
+          <button type="button" role="switch" aria-checked="true" aria-label="Toggle Low Attendance Warning" class="cat-switch min-h-[48px] min-w-[48px] flex items-center justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-full">
+            <span class="track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end"><span class="thumb w-5 h-5 rounded-full bg-dark-on-primary-container"></span></span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-present shrink-0" aria-hidden="true">check_circle</span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Save &amp; Sync Chime</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Play confirmation tone on submit</span>
+            </div>
+          </div>
+          <button type="button" role="switch" aria-checked="false" aria-label="Toggle Save and Sync Chime" class="cat-switch min-h-[48px] min-w-[48px] flex items-center justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-full">
+            <span class="track w-12 h-7 rounded-full bg-dark-surface-container-highest border border-dark-outline p-1 flex items-center justify-start"><span class="thumb w-5 h-5 rounded-full bg-dark-on-surface-variant"></span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Preview & Test Actions -->
+      <section aria-label="Preview and Test Audio" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-primary/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">graphic_eq</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Audio Preview</h2>
+          </div>
+          <span id="preview-state-badge" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">IDLE</span>
+        </div>
+
+        <!-- Responsive SVG Waveform -->
+        <div aria-hidden="true" class="h-12 rounded-lg bg-dark-surface-container-lowest/80 border border-dark-outline-variant/30 px-gutter-md flex items-center justify-center">
+          <svg id="voice-waveform-svg" class="w-full max-w-[240px] h-9 text-dark-outline-variant" viewBox="0 0 220 36" fill="none" aria-hidden="true">
+            <rect class="svg-wave-bar" x="6" y="14" width="6" height="8" rx="3" fill="currentColor" opacity="0.65"></rect>
+            <rect class="svg-wave-bar" x="21" y="10" width="6" height="16" rx="3" fill="currentColor" opacity="0.75"></rect>
+            <rect class="svg-wave-bar" x="36" y="6" width="6" height="24" rx="3" fill="currentColor"></rect>
+            <rect class="svg-wave-bar" x="51" y="12" width="6" height="12" rx="3" fill="currentColor" opacity="0.75"></rect>
+            <rect class="svg-wave-bar" x="66" y="8" width="6" height="20" rx="3" fill="currentColor"></rect>
+            <rect class="svg-wave-bar" x="81" y="4" width="6" height="28" rx="3" fill="currentColor"></rect>
+            <rect class="svg-wave-bar" x="96" y="10" width="6" height="16" rx="3" fill="currentColor" opacity="0.85"></rect>
+            <rect class="svg-wave-bar" x="111" y="6" width="6" height="24" rx="3" fill="currentColor"></rect>
+            <rect class="svg-wave-bar" x="126" y="12" width="6" height="12" rx="3" fill="currentColor" opacity="0.75"></rect>
+            <rect class="svg-wave-bar" x="141" y="5" width="6" height="26" rx="3" fill="currentColor"></rect>
+            <rect class="svg-wave-bar" x="156" y="9" width="6" height="18" rx="3" fill="currentColor" opacity="0.85"></rect>
+            <rect class="svg-wave-bar" x="171" y="7" width="6" height="22" rx="3" fill="currentColor"></rect>
+            <rect class="svg-wave-bar" x="186" y="11" width="6" height="14" rx="3" fill="currentColor" opacity="0.75"></rect>
+            <rect class="svg-wave-bar" x="201" y="14" width="6" height="8" rx="3" fill="currentColor" opacity="0.65"></rect>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="btn-test-voice" type="button" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+            <span>Test Voice</span>
+          </button>
+          <button id="btn-test-chime" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications_active</span>
+            <span>Test Chime</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="voice-toast" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-40 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest border border-dark-primary/50 shadow-2xl font-label text-label-sm text-dark-on-surface whitespace-nowrap"></div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a>
+      <a href="../mark-attendance/MarkAttendance.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span></a>
+      <a href="../timetable/Timetable.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span></a>
+      <a href="../analytics/Analytics.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span></a>
+      <a href="../profile-settings/ProfileSettings.html" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/80 text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span></a>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      function bindSwitch(btn, onToggle) {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('aria-checked') !== 'true';
+          btn.setAttribute('aria-checked', next ? 'true' : 'false');
+          const track = btn.querySelector('.track');
+          const thumb = btn.querySelector('.thumb');
+          if (next) {
+            track.className = 'track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end transition-colors';
+            thumb.className = 'thumb w-5 h-5 rounded-full bg-dark-on-primary-container shadow';
+          } else {
+            track.className = 'track w-12 h-7 rounded-full bg-dark-surface-container-highest border border-dark-outline p-1 flex items-center justify-start transition-colors';
+            thumb.className = 'thumb w-5 h-5 rounded-full bg-dark-on-surface-variant';
+          }
+          if (onToggle) onToggle(next);
+        });
+      }
+
+      const voiceMaster = document.getElementById('toggle-voice-master');
+      const sfxMaster = document.getElementById('toggle-sfx-master');
+      const statusChip = document.getElementById('voice-status-chip');
+
+      function updateStatusChip() {
+        const vOn = voiceMaster.getAttribute('aria-checked') === 'true';
+        const sOn = sfxMaster.getAttribute('aria-checked') === 'true';
+        if (!vOn && !sOn) {
+          statusChip.textContent = 'Muted';
+          statusChip.className = 'px-gutter-sm py-1 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm shrink-0';
+        } else {
+          statusChip.textContent = 'Active';
+          statusChip.className = 'px-gutter-sm py-1 rounded-full bg-present/15 border border-present/40 text-present font-label text-label-sm shrink-0';
+        }
+      }
+
+      bindSwitch(voiceMaster, updateStatusChip);
+      bindSwitch(sfxMaster, updateStatusChip);
+      document.querySelectorAll('.cat-switch').forEach(b => bindSwitch(b));
+
+      const speedSlider = document.getElementById('slider-speech-speed');
+      const speedVal = document.getElementById('val-speech-speed');
+      speedSlider.addEventListener('input', () => {
+        speedVal.textContent = Number(speedSlider.value).toFixed(2) + 'x';
+      });
+
+      const volSlider = document.getElementById('slider-voice-volume');
+      const volVal = document.getElementById('val-voice-volume');
+      volSlider.addEventListener('input', () => {
+        volVal.textContent = volSlider.value + '%';
+      });
+
+      function showToast(msg) {
+        const t = document.getElementById('voice-toast');
+        t.textContent = msg;
+        t.hidden = false;
+        setTimeout(() => { t.hidden = true; }, 2200);
+      }
+
+      const previewBadge = document.getElementById('preview-state-badge');
+      const waveSvg = document.getElementById('voice-waveform-svg');
+      const waveBars = waveSvg ? waveSvg.querySelectorAll('.svg-wave-bar') : [];
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let waveInterval = null;
+      let waveEndTimer = null;
+
+      function resetWaveform() {
+        clearInterval(waveInterval);
+        clearTimeout(waveEndTimer);
+        if (waveSvg) {
+          waveSvg.classList.remove('text-dark-primary');
+          waveSvg.classList.add('text-dark-outline-variant');
+        }
+        waveBars.forEach(bar => {
+          bar.style.transform = 'scaleY(1)';
+        });
+      }
+
+      function runPreview(label, toastMsg) {
+        resetWaveform();
+        previewBadge.textContent = label;
+        previewBadge.className = 'font-mono text-mono-md text-dark-primary';
+        if (waveSvg) {
+          waveSvg.classList.remove('text-dark-outline-variant');
+          waveSvg.classList.add('text-dark-primary');
+        }
+
+        const speed = Number(speedSlider.value) || 1;
+        const vol = (Number(volSlider.value) || 80) / 100;
+        let step = 0;
+
+        if (!reducedMotion) {
+          const pulseStep = () => {
+            step += 1;
+            waveBars.forEach((bar, idx) => {
+              const amp = 0.45 + 0.85 * vol * Math.abs(Math.sin((step * 0.75 * speed) + idx * 0.65));
+              bar.style.transform = `scaleY(${amp.toFixed(2)})`;
+            });
+          };
+          pulseStep();
+          waveInterval = setInterval(pulseStep, Math.max(90, Math.round(140 / speed)));
+        }
+
+        showToast(toastMsg);
+        waveEndTimer = setTimeout(() => {
+          previewBadge.textContent = 'IDLE';
+          previewBadge.className = 'font-mono text-mono-md text-dark-on-surface-variant';
+          resetWaveform();
+        }, 1200);
+      }
+
+      document.getElementById('btn-test-voice').addEventListener('click', () => {
+        runPreview('SPEAKING', `Previewing TTS at ${speedVal.textContent}`);
+      });
+
+      document.getElementById('btn-test-chime').addEventListener('click', () => {
+        runPreview('CHIME', `Playing confirmation chime (${volVal.textContent})`);
+      });
+    })();
+  </script>
+
+
+</body></html>

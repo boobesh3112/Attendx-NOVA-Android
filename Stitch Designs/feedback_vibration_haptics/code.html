@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vibration &amp; Haptic Controller — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    .nova-slider {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .nova-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: currentColor;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .nova-slider:active::-webkit-slider-thumb,
+    .nova-slider:focus-visible::-webkit-slider-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 25%, transparent);
+    }
+    .nova-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 9999px;
+      background: currentColor;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .nova-slider:active::-moz-range-thumb,
+    .nova-slider:focus-visible::-moz-range-thumb {
+      transform: scale(1.18);
+    }
+
+    @keyframes hapticPulseSingle {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    @keyframes hapticPulseDouble {
+      0%   { transform: scale(1); }
+      20%  { transform: scale(1.14); }
+      42%  { transform: scale(0.98); }
+      65%  { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    @keyframes hapticBuzz {
+      0%, 100% { transform: translateX(0) scale(1); }
+      20% { transform: translateX(-2px) scale(1.08); }
+      40% { transform: translateX(2px) scale(1.08); }
+      60% { transform: translateX(-2px) scale(1.08); }
+      80% { transform: translateX(2px) scale(1.08); }
+    }
+    .is-pulse-single { animation: hapticPulseSingle 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .is-pulse-double { animation: hapticPulseDouble 440ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .is-pulse-buzz   { animation: hapticBuzz 360ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nova-slider::-webkit-slider-thumb,
+      .nova-slider::-moz-range-thumb,
+      .motion-safe-ring { transition: none !important; transform: none !important; }
+      .is-pulse-single, .is-pulse-double, .is-pulse-buzz { animation: none !important; }
+      .nova-slider:active::-webkit-slider-thumb,
+      .nova-slider:focus-visible::-webkit-slider-thumb { transform: none !important; }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <!-- Android Status Bar -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Top App Bar -->
+      <section aria-label="Haptics Header" class="flex items-center gap-gutter-sm">
+        <a href="../profile-settings/ProfileSettings.html" aria-label="Back to Profile and Settings" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0 flex-1">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Vibration &amp; Haptics</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Tactile motor strength &amp; patterns</span>
+        </div>
+        <span id="haptic-status-chip" class="px-gutter-sm py-1 rounded-full bg-present/15 border border-present/40 text-present font-label text-label-sm shrink-0">Enabled</span>
+      </section>
+
+      <!-- Master Haptic Switch -->
+      <section aria-label="Master Haptic Control" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-12 h-12 rounded-xl bg-dark-primary-container/30 border border-dark-primary/40 text-dark-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">vibration</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Haptic Feedback</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Use Android VibrationEffect API</span>
+          </div>
+        </div>
+        <button id="toggle-haptic-master" type="button" role="switch" aria-checked="true" aria-label="Enable Haptic Feedback" class="min-h-[48px] min-w-[48px] flex items-center justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-full">
+          <span class="track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end transition-colors">
+            <span class="thumb w-5 h-5 rounded-full bg-dark-on-primary-container shadow"></span>
+          </span>
+        </button>
+      </section>
+
+      <!-- Intensity Slider & Presets -->
+      <section aria-label="Haptic Intensity" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Motor Intensity</h2>
+          <span id="val-haptic-intensity" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">70%</span>
+        </div>
+
+        <div class="min-h-[48px] flex items-center">
+          <input id="slider-haptic-intensity" type="range" min="15" max="100" step="5" value="70" aria-label="Haptic Motor Intensity" class="nova-slider text-brand-violet w-full h-2 rounded-full bg-dark-surface-container-lowest cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+        </div>
+
+        <div role="group" aria-label="Intensity presets" class="grid grid-cols-3 gap-gutter-xs">
+          <button type="button" data-intensity="30" class="preset-btn min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Light</button>
+          <button type="button" data-intensity="70" aria-pressed="true" class="preset-btn min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Medium</button>
+          <button type="button" data-intensity="100" class="preset-btn min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Strong</button>
+        </div>
+      </section>
+
+      <!-- Pattern Style Selector -->
+      <section aria-label="Haptic Pattern Style" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Pattern Style</h2>
+          <span id="pattern-duration" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">15 ms</span>
+        </div>
+
+        <div role="radiogroup" aria-label="Haptic pattern choices" class="flex flex-col gap-gutter-xs">
+          <button type="button" role="radio" aria-checked="true" data-pattern="Single Tap" data-duration="15 ms" class="pattern-opt min-h-[48px] rounded-xl bg-dark-primary-container/25 border border-dark-primary/60 px-gutter-md py-gutter-sm flex items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Single Crisp Tap</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Quick tick on attendance mark</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">15 ms</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-pattern="Double Pulse" data-duration="2 × 25 ms" class="pattern-opt min-h-[48px] rounded-xl bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-md py-gutter-sm flex items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Double Pulse</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Distinct two-beat confirmation</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">2 × 25 ms</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-pattern="Alert Buzz" data-duration="120 ms" class="pattern-opt min-h-[48px] rounded-xl bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-md py-gutter-sm flex items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Alert Buzz</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Longer pulse for warnings &amp; errors</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">120 ms</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Test Haptic Pattern Card -->
+      <section aria-label="Test Haptic Pattern" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-primary/40 p-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div id="haptic-pulse-ring" class="motion-safe-ring w-12 h-12 rounded-full bg-dark-primary-container/30 border border-dark-primary/50 text-dark-primary flex items-center justify-center shrink-0 transition-colors">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">vibration</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span id="test-pattern-label" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Single Tap</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Tap to feel current pulse</span>
+          </div>
+        </div>
+        <button id="btn-test-haptic" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Test</button>
+      </section>
+
+    </div>
+
+    <div id="haptic-toast" role="status" aria-live="polite" hidden class="fixed top-14 left-1/2 -translate-x-1/2 z-40 px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-highest border border-dark-primary/50 shadow-2xl font-label text-label-sm text-dark-on-surface whitespace-nowrap"></div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a>
+      <a href="../mark-attendance/MarkAttendance.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span></a>
+      <a href="../timetable/Timetable.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span></a>
+      <a href="../analytics/Analytics.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span></a>
+      <a href="../profile-settings/ProfileSettings.html" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/80 text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span></a>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      const master = document.getElementById('toggle-haptic-master');
+      const statusChip = document.getElementById('haptic-status-chip');
+      master.addEventListener('click', () => {
+        const next = master.getAttribute('aria-checked') !== 'true';
+        master.setAttribute('aria-checked', next ? 'true' : 'false');
+        const track = master.querySelector('.track');
+        const thumb = master.querySelector('.thumb');
+        if (next) {
+          track.className = 'track w-12 h-7 rounded-full bg-dark-primary-container p-1 flex items-center justify-end transition-colors';
+          thumb.className = 'thumb w-5 h-5 rounded-full bg-dark-on-primary-container shadow';
+          statusChip.textContent = 'Enabled';
+          statusChip.className = 'px-gutter-sm py-1 rounded-full bg-present/15 border border-present/40 text-present font-label text-label-sm shrink-0';
+        } else {
+          track.className = 'track w-12 h-7 rounded-full bg-dark-surface-container-highest border border-dark-outline p-1 flex items-center justify-start transition-colors';
+          thumb.className = 'thumb w-5 h-5 rounded-full bg-dark-on-surface-variant';
+          statusChip.textContent = 'Off';
+          statusChip.className = 'px-gutter-sm py-1 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface-variant font-label text-label-sm shrink-0';
+        }
+      });
+
+      const slider = document.getElementById('slider-haptic-intensity');
+      const valEl = document.getElementById('val-haptic-intensity');
+      const presets = document.querySelectorAll('.preset-btn');
+
+      function syncPresets(v) {
+        presets.forEach(p => {
+          const match = Number(p.getAttribute('data-intensity')) === Number(v);
+          p.setAttribute('aria-pressed', match ? 'true' : 'false');
+          p.className = match
+            ? 'preset-btn min-h-[48px] rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary'
+            : 'preset-btn min-h-[48px] rounded-full bg-dark-surface-container-high border border-dark-outline-variant/40 text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary';
+        });
+      }
+
+      slider.addEventListener('input', () => {
+        valEl.textContent = slider.value + '%';
+        syncPresets(slider.value);
+      });
+
+      presets.forEach(p => {
+        p.addEventListener('click', () => {
+          const v = p.getAttribute('data-intensity');
+          slider.value = v;
+          valEl.textContent = v + '%';
+          syncPresets(v);
+        });
+      });
+
+      const patternOpts = document.querySelectorAll('.pattern-opt');
+      const durEl = document.getElementById('pattern-duration');
+      const testLabel = document.getElementById('test-pattern-label');
+
+      patternOpts.forEach(opt => {
+        opt.addEventListener('click', () => {
+          patternOpts.forEach(o => {
+            const act = o === opt;
+            o.setAttribute('aria-checked', act ? 'true' : 'false');
+            o.className = act
+              ? 'pattern-opt min-h-[48px] rounded-xl bg-dark-primary-container/25 border border-dark-primary/60 px-gutter-md py-gutter-sm flex items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary'
+              : 'pattern-opt min-h-[48px] rounded-xl bg-dark-surface-container-lowest/70 border border-dark-outline-variant/30 px-gutter-md py-gutter-sm flex items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary';
+          });
+          durEl.textContent = opt.getAttribute('data-duration');
+          testLabel.textContent = opt.getAttribute('data-pattern');
+        });
+      });
+
+      let pulseTimer = null;
+      let toastTimer = null;
+      document.getElementById('btn-test-haptic').addEventListener('click', () => {
+        const ring = document.getElementById('haptic-pulse-ring');
+        const pattern = testLabel.textContent;
+        const pulseCls = pattern === 'Double Pulse'
+          ? 'is-pulse-double'
+          : (pattern === 'Alert Buzz' ? 'is-pulse-buzz' : 'is-pulse-single');
+
+        clearTimeout(pulseTimer);
+        clearTimeout(toastTimer);
+        ring.classList.remove('is-pulse-single', 'is-pulse-double', 'is-pulse-buzz', 'bg-dark-primary-container', 'text-dark-on-primary-container');
+        void ring.offsetWidth;
+        ring.classList.add(pulseCls, 'bg-dark-primary-container', 'text-dark-on-primary-container');
+
+        const t = document.getElementById('haptic-toast');
+        t.textContent = `Triggered ${pattern} (${valEl.textContent})`;
+        t.hidden = false;
+
+        pulseTimer = setTimeout(() => {
+          ring.classList.remove(pulseCls, 'bg-dark-primary-container', 'text-dark-on-primary-container');
+        }, 460);
+        toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+      });
+    })();
+  </script>
+
+
+</body></html>

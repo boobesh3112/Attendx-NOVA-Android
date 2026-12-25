@@ -1,0 +1,501 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pattern Lock Setup — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes shieldDraw {
+      from { stroke-dashoffset: var(--dash-len, 64); opacity: 0.35; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes dotTouchExpand {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes checkDraw {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .svg-shield-draw {
+      stroke-dasharray: var(--dash-len, 64);
+      stroke-dashoffset: var(--dash-len, 64);
+      animation: shieldDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--icon-delay, 80ms) forwards;
+    }
+
+    .lock-shackle {
+      transform-box: fill-box;
+      transform-origin: 85% 95%;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lock-unlocked .lock-shackle { transform: translateY(-2px) rotate(-18deg); }
+    .lock-locked .lock-shackle { transform: translateY(0) rotate(0deg); }
+
+    .node-dot-pop { animation: dotTouchExpand 240ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .shake-error { animation: errorShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    .pattern-line-core { transition: color 180ms ease, opacity 180ms ease; }
+    .pattern-line-glow { filter: blur(4px); opacity: 0.38; transition: color 180ms ease, opacity 180ms ease; }
+    .pattern-error-fade { opacity: 0.55; }
+    .pattern-check-draw {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      animation: checkDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-shield-draw,
+      .node-dot-pop,
+      .shake-error,
+      .pattern-check-draw,
+      .lock-shackle,
+      .pattern-line-core,
+      .pattern-line-glow {
+        animation: none !important;
+        transition: none !important;
+      }
+      .svg-shield-draw,
+      .pattern-check-draw { stroke-dashoffset: 0 !important; opacity: 1 !important; }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-x-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute top-1/2 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+    </div>
+
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant shrink-0">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-gutter-lg pt-gutter-xs pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Header -->
+      <section aria-label="Pattern Header" class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <a href="../security-overview/SecurityOverview.html" aria-label="Back to Security" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="w-10 h-10 rounded-full bg-dark-primary-container/25 border border-dark-primary/40 text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path class="svg-shield-draw" style="--dash-len: 64; --icon-delay: 80ms;" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path class="svg-shield-draw" style="--dash-len: 16; --icon-delay: 240ms;" d="m9 12 2 2 4-4"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface truncate">Pattern Lock</h1>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">Connect at least 4 dots</span>
+          </div>
+        </div>
+        <div id="pat-lock-badge" class="lock-unlocked w-10 h-10 rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 text-dark-on-surface-variant flex items-center justify-center shrink-0 transition-colors duration-200" aria-label="Pattern lock status">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path class="lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+        </div>
+      </section>
+
+      <!-- State Preview Bar -->
+      <div role="group" aria-label="Pattern state preview" class="grid grid-cols-3 gap-1 rounded-full bg-dark-surface-container/85 border border-dark-outline-variant/40 p-1">
+        <button data-pat-state="draw" type="button" aria-pressed="true" class="pat-state-btn min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition-colors duration-150">1. Draw</button>
+        <button data-pat-state="confirm" type="button" aria-pressed="false" class="pat-state-btn min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">2. Confirm</button>
+        <button data-pat-state="error" type="button" aria-pressed="false" class="pat-state-btn min-h-[48px] rounded-lg text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150">Error</button>
+      </div>
+
+      <!-- Pattern Grid Card -->
+      <section aria-label="Pattern Grid" class="rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 p-gutter-lg flex flex-col items-center gap-gutter-md">
+        <div class="flex flex-col items-center text-center gap-1">
+          <span id="pat-step" class="px-gutter-sm py-0.5 rounded-full bg-dark-primary-container/30 border border-dark-primary/40 font-label text-label-sm text-dark-primary">Step 1 of 2</span>
+          <h2 id="pat-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Draw your unlock pattern</h2>
+          <p id="pat-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Tap nodes in sequence (4+ dots)</p>
+        </div>
+
+        <div id="pat-error-box" hidden class="w-full rounded-lg bg-dark-error-container border border-dark-error/40 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm text-dark-error">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">error</span>
+          <span id="pat-error-text" data-design-text-token="body-sm" class="font-body text-body-sm">Patterns do not match. Try again.</span>
+        </div>
+
+        <div id="pat-success-box" hidden class="w-full rounded-lg bg-present/15 border border-present/40 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm text-present">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="pattern-check-draw" d="m5 13 4 4L19 7"></path>
+          </svg>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Pattern lock saved and active.</span>
+        </div>
+
+        <!-- 3x3 Interactive Pattern Area -->
+        <div id="pat-grid-wrap" class="relative w-60 h-60 flex items-center justify-center">
+          <svg id="pat-svg" viewBox="0 0 240 240" class="absolute inset-0 w-full h-full pointer-events-none text-dark-primary" aria-hidden="true">
+            <polyline id="pat-line-glow" class="pattern-line-glow" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" points="40,40 120,40 200,120 200,200"></polyline>
+            <polyline id="pat-line" class="pattern-line-core" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="40,40 120,40 200,120 200,200"></polyline>
+          </svg>
+          <div id="pat-nodes" class="relative z-10 grid grid-cols-3 gap-10">
+            <button type="button" data-idx="0" aria-label="Pattern node 1" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-4 h-4 rounded-full bg-dark-primary ring-4 ring-dark-primary/30"></span></button>
+            <button type="button" data-idx="1" aria-label="Pattern node 2" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-4 h-4 rounded-full bg-dark-primary ring-4 ring-dark-primary/30"></span></button>
+            <button type="button" data-idx="2" aria-label="Pattern node 3" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-3.5 h-3.5 rounded-full bg-dark-outline"></span></button>
+            <button type="button" data-idx="3" aria-label="Pattern node 4" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-3.5 h-3.5 rounded-full bg-dark-outline"></span></button>
+            <button type="button" data-idx="4" aria-label="Pattern node 5" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-3.5 h-3.5 rounded-full bg-dark-outline"></span></button>
+            <button type="button" data-idx="5" aria-label="Pattern node 6" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-4 h-4 rounded-full bg-dark-primary ring-4 ring-dark-primary/30"></span></button>
+            <button type="button" data-idx="6" aria-label="Pattern node 7" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-3.5 h-3.5 rounded-full bg-dark-outline"></span></button>
+            <button type="button" data-idx="7" aria-label="Pattern node 8" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-3.5 h-3.5 rounded-full bg-dark-outline"></span></button>
+            <button type="button" data-idx="8" aria-label="Pattern node 9" class="pat-node min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"><span class="w-4 h-4 rounded-full bg-dark-primary ring-4 ring-dark-primary/30"></span></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm w-full pt-gutter-xs">
+          <button id="btn-pat-redraw" type="button" class="min-h-[48px] rounded-lg bg-dark-surface-container-high border border-dark-outline-variant/50 text-dark-on-surface font-label text-label-lg transition-transform duration-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Redraw</button>
+          <button id="btn-pat-confirm" type="button" class="min-h-[48px] rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg transition-transform duration-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Confirm</button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Persistent Floating Bottom Navigation Bar -->
+    <nav aria-label="Main Navigation" class="fixed bottom-gutter-md left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-sm rounded-xl bg-dark-surface-container-high/90 backdrop-blur-xl border border-dark-outline-variant/50 shadow-2xl px-gutter-sm py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a>
+      <a href="../mark-attendance/MarkAttendance.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Mark</span></a>
+      <a href="../timetable/Timetable.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span></a>
+      <a href="../analytics/Analytics.html" class="min-h-[48px] rounded-lg text-dark-on-surface-variant flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span></a>
+      <a href="../profile-settings/ProfileSettings.html" aria-current="page" class="min-h-[48px] rounded-lg bg-dark-primary-container/80 text-dark-on-primary-container flex flex-col items-center justify-center gap-0.5"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span></a>
+    </nav>
+
+  </main>
+
+  <script>
+    (function () {
+      const coords = [
+        [40, 40], [120, 40], [200, 40],
+        [40, 120], [120, 120], [200, 120],
+        [40, 200], [120, 200], [200, 200]
+      ];
+      let seq = [0, 1, 5, 8];
+      let isError = false;
+      let isSaved = false;
+
+      const lockBadge = document.getElementById('pat-lock-badge');
+      const gridWrap = document.getElementById('pat-grid-wrap');
+      const svgEl = document.getElementById('pat-svg');
+      const lineEl = document.getElementById('pat-line');
+      const glowEl = document.getElementById('pat-line-glow');
+      const errorBox = document.getElementById('pat-error-box');
+      const successBox = document.getElementById('pat-success-box');
+
+      function setLockState(locked) {
+        lockBadge.classList.remove('lock-unlocked', 'lock-locked', 'text-dark-on-surface-variant', 'text-present', 'border-present/40', 'bg-present/15');
+        if (locked) {
+          lockBadge.classList.add('lock-locked', 'text-present', 'border-present/40', 'bg-present/15');
+        } else {
+          lockBadge.classList.add('lock-unlocked', 'text-dark-on-surface-variant');
+        }
+      }
+
+      function triggerShake() {
+        gridWrap.classList.remove('shake-error');
+        void gridWrap.offsetWidth;
+        gridWrap.classList.add('shake-error');
+      }
+
+      function renderPattern(popIdx) {
+        const pts = seq.map(i => coords[i].join(',')).join(' ');
+        lineEl.setAttribute('points', pts);
+        glowEl.setAttribute('points', pts);
+        svgEl.classList.remove('text-dark-primary', 'text-dark-error', 'text-present', 'pattern-error-fade');
+        if (isError) {
+          svgEl.classList.add('text-dark-error', 'pattern-error-fade');
+        } else if (isSaved) {
+          svgEl.classList.add('text-present');
+        } else {
+          svgEl.classList.add('text-dark-primary');
+        }
+
+        document.querySelectorAll('.pat-node').forEach((btn, idx) => {
+          const active = seq.includes(idx);
+          const dot = btn.querySelector('span');
+          let cls = 'w-3.5 h-3.5 rounded-full bg-dark-outline';
+          if (active) {
+            if (isError) {
+              cls = 'w-4 h-4 rounded-full bg-dark-error ring-4 ring-dark-error/30';
+            } else if (isSaved) {
+              cls = 'w-4 h-4 rounded-full bg-present ring-4 ring-present/30';
+            } else {
+              cls = 'w-4 h-4 rounded-full bg-dark-primary ring-4 ring-dark-primary/30';
+            }
+          }
+          if (popIdx === idx) cls += ' node-dot-pop';
+          dot.className = cls;
+        });
+      }
+
+      document.querySelectorAll('.pat-state-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const st = b.getAttribute('data-pat-state');
+          isError = st === 'error';
+          isSaved = false;
+          setLockState(false);
+          errorBox.hidden = !isError;
+          successBox.hidden = true;
+          if (st === 'draw') {
+            document.getElementById('pat-step').textContent = 'Step 1 of 2';
+            document.getElementById('pat-title').textContent = 'Draw your unlock pattern';
+            seq = [0, 1, 5, 8];
+          } else if (st === 'confirm') {
+            document.getElementById('pat-step').textContent = 'Step 2 of 2';
+            document.getElementById('pat-title').textContent = 'Draw pattern again to confirm';
+            seq = [0, 1, 5, 8];
+          } else {
+            document.getElementById('pat-step').textContent = 'Step 2 of 2';
+            document.getElementById('pat-title').textContent = 'Pattern mismatch';
+            document.getElementById('pat-error-text').textContent = 'Patterns do not match. Try again.';
+            seq = [0, 4, 8];
+            triggerShake();
+          }
+          document.querySelectorAll('.pat-state-btn').forEach(x => {
+            const act = x === b;
+            x.setAttribute('aria-pressed', act ? 'true' : 'false');
+            x.className = act
+              ? 'pat-state-btn min-h-[48px] rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition-colors duration-150'
+              : 'pat-state-btn min-h-[48px] rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-150';
+          });
+          renderPattern();
+        });
+      });
+
+      document.querySelectorAll('.pat-node').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-idx'));
+          if (!seq.includes(idx)) seq.push(idx);
+          isError = false;
+          isSaved = false;
+          setLockState(false);
+          errorBox.hidden = true;
+          successBox.hidden = true;
+          renderPattern(idx);
+        });
+      });
+
+      document.getElementById('btn-pat-redraw').addEventListener('click', () => {
+        seq = [];
+        isError = false;
+        isSaved = false;
+        setLockState(false);
+        errorBox.hidden = true;
+        successBox.hidden = true;
+        document.getElementById('pat-title').textContent = 'Draw your unlock pattern';
+        renderPattern();
+      });
+
+      document.getElementById('btn-pat-confirm').addEventListener('click', () => {
+        if (seq.length < 4) {
+          isError = true;
+          isSaved = false;
+          setLockState(false);
+          document.getElementById('pat-error-text').textContent = 'Connect at least 4 dots.';
+          errorBox.hidden = false;
+          successBox.hidden = true;
+          renderPattern();
+          triggerShake();
+        } else {
+          isError = false;
+          isSaved = true;
+          errorBox.hidden = true;
+          successBox.hidden = false;
+          document.getElementById('pat-step').textContent = 'Step 2 of 2';
+          document.getElementById('pat-title').textContent = 'Pattern saved';
+          setLockState(true);
+          renderPattern();
+        }
+      });
+
+      renderPattern();
+    })();
+  </script>
+
+
+</body></html>

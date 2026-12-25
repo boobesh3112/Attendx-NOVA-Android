@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sign Up &amp; Class Setup — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-purple': '#8B5CF6',
+        'accent-blue': '#3B82F6',
+        'accent-green': '#22C55E',
+        'accent-orange': '#F97316',
+        'accent-pink': '#EC4899',
+        'accent-teal': '#14B8A6',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'info': '#38BDF8',
+        'on-info': '#082F49',
+        'holiday': '#F43F5E',
+        'on-holiday': '#1E1E1E',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#6A4FA0',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EADDFF',
+        'light-on-secondary-container': '#3B1E6F',
+        'light-tertiary': '#0D9488',
+        'light-on-tertiary': '#1D1D1D',
+        'light-tertiary-container': '#CCFBF1',
+        'light-on-tertiary-container': '#115E59',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F2FC',
+        'light-on-background': '#1D1A24',
+        'light-surface': '#FEF7FF',
+        'light-surface-dim': '#DFD7E6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F3EBFA',
+        'light-surface-container-high': '#EDE5F4',
+        'light-surface-container-highest': '#E8DFEE',
+        'light-on-surface': '#1D1A24',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#332F39',
+        'light-inverse-on-surface': '#F6EEFC',
+        'light-inverse-primary': '#D2BBFF',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#25005A',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#F7EDFF',
+        'dark-secondary': '#D2BBFF',
+        'dark-on-secondary': '#3B1E6F',
+        'dark-secondary-container': '#3B1E6F',
+        'dark-on-secondary-container': '#EADDFF',
+        'dark-tertiary': '#2DD4BF',
+        'dark-on-tertiary': '#042F2E',
+        'dark-tertiary-container': '#115E59',
+        'dark-on-tertiary-container': '#CCFBF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B0612',
+        'dark-on-background': '#F5F0FF',
+        'dark-surface': '#12091E',
+        'dark-surface-dim': '#09050F',
+        'dark-surface-bright': '#2A1845',
+        'dark-surface-container-lowest': '#09050F',
+        'dark-surface-container-low': '#180D29',
+        'dark-surface-container': '#211236',
+        'dark-surface-container-high': '#2C1947',
+        'dark-surface-container-highest': '#382257',
+        'dark-on-surface': '#F5F0FF',
+        'dark-surface-variant': '#33204D',
+        'dark-on-surface-variant': '#CBC0DE',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A3569',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#5A00C6',
+        'dark-inverse-primary': '#630ED4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .atmosphere-bg {
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.38), transparent 48%),
+        radial-gradient(circle at 85% 35%, rgba(168, 85, 247, 0.24), transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(99, 14, 212, 0.26), transparent 55%);
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-accent-purple/30">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto relative atmosphere-bg flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android Edge-to-Edge Status Bar Inset -->
+    <div class="px-gutter-lg pt-gutter-md pb-gutter-xs flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1:49</span>
+      <div class="flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+        <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">39%</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_3_bar</span>
+      </div>
+    </div>
+
+    <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md flex-1">
+
+      <!-- Main Frosted Signup & Class Setup Card (matching Screenshot 1) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container/85 dark:bg-dark-surface-container/80 backdrop-blur-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-xl shadow-2xl shadow-accent-purple/20 flex flex-col gap-gutter-lg my-auto">
+        <header class="text-center flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Create Account</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Join ClassRep Attendance Manager</p>
+        </header>
+
+        <!-- Sign In / Sign Up Segmented Toggle -->
+        <div class="grid grid-cols-2 gap-gutter-sm p-1 rounded-md bg-light-surface-container-low/90 dark:bg-dark-surface-container-lowest/70 border border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+          <a href="../login/Login.html" class="min-h-[40px] rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg flex items-center justify-center transition duration-state-change">
+            <span data-design-text-token="label-lg">Sign In</span>
+          </a>
+          <a href="Signup.html" aria-current="page" class="min-h-[40px] rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg flex items-center justify-center shadow-md shadow-accent-purple/25">
+            <span data-design-text-token="label-lg">Sign Up</span>
+          </a>
+        </div>
+
+        <!-- Coherent Multi-Step Progress Header -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span id="step-label" class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Step 1 of 3 • Account Details</span>
+            <span id="step-pct" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">33%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-variant/60 dark:bg-dark-surface-variant/60 overflow-hidden">
+            <div id="step-bar" class="h-full w-1/3 rounded-full bg-accent-purple transition-all duration-surface-enter"></div>
+          </div>
+        </div>
+
+        <!-- Inline Validation Banner -->
+        <div id="signup-error" hidden role="alert" class="rounded-md p-gutter-md border border-holiday/40 bg-light-error-container/80 dark:bg-dark-error-container/80 text-light-on-error-container dark:text-dark-on-error-container flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+          <span id="signup-error-text" class="font-body text-body-sm" data-design-text-token="body-sm"></span>
+        </div>
+
+        <!-- STEP 1: Account Details (exact fields from Screenshot 1) -->
+        <section id="step-1" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Full Name</span>
+            <input id="su-name" type="text" placeholder="Enter your full name" class="w-full min-h-[48px] px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Email Address</span>
+            <input id="su-email" type="email" placeholder="your@email.com" class="w-full min-h-[48px] px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Password</span>
+            <div class="relative flex items-center">
+              <input id="su-pwd" type="password" placeholder="Create a strong password" class="w-full min-h-[48px] pl-gutter-lg pr-12 py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+              <button type="button" aria-label="Toggle password visibility" onclick="toggleField(&#39;su-pwd&#39;, this)" class="absolute right-1 w-10 h-10 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Confirm Password</span>
+            <div class="relative flex items-center">
+              <input id="su-confirm" type="password" placeholder="Confirm your password" class="w-full min-h-[48px] pl-gutter-lg pr-12 py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+              <button type="button" aria-label="Toggle confirm password visibility" onclick="toggleField(&#39;su-confirm&#39;, this)" class="absolute right-1 w-10 h-10 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+        </section>
+
+        <!-- STEP 2: Class Setup (matching Dashboard class metadata) -->
+        <section id="step-2" hidden class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Department &amp; Degree</span>
+            <input id="su-dept" type="text" value="Artificial Intelligence and Data Science - B.Tech" class="w-full min-h-[48px] px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+          </label>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Semester</span>
+              <input type="text" value="Sem 3 • 2nd Year" class="w-full min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Section</span>
+              <input type="text" value="Section A" class="w-full min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Class Code</span>
+              <input type="text" value="AIDS 102" class="w-full min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-mono text-mono-md focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Class Size</span>
+              <input type="number" value="60" class="w-full min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-mono text-mono-md tabular-nums focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+            </label>
+          </div>
+        </section>
+
+        <!-- STEP 3: Quick Unlock & Preferences -->
+        <section id="step-3" hidden class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Quick-Unlock 4-Digit PIN (Optional)</span>
+            <input type="password" inputmode="numeric" maxlength="4" placeholder="e.g. 2026" class="w-full min-h-[48px] px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest/85 border border-light-outline-variant dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-mono text-mono-md tracking-widest focus:border-accent-purple focus:ring-2 focus:ring-accent-purple/30 focus:outline-none">
+          </label>
+
+          <div class="rounded-md bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 border border-light-outline-variant/40 dark:border-dark-outline-variant/40 p-gutter-md flex flex-col gap-gutter-md">
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+              <div>
+                <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Enable Biometric Unlock</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Use Fingerprint or Face Unlock</p>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded-sm text-accent-purple focus:ring-accent-purple bg-light-surface-variant dark:bg-dark-surface-variant border-light-outline-variant dark:border-dark-outline-variant">
+            </label>
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer pt-gutter-xs border-t border-light-outline-variant/30 dark:border-dark-outline-variant/30">
+              <div>
+                <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Sync Academic Holidays</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Auto-suspend roll call on holidays</p>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded-sm text-accent-purple focus:ring-accent-purple bg-light-surface-variant dark:bg-dark-surface-variant border-light-outline-variant dark:border-dark-outline-variant">
+            </label>
+          </div>
+        </section>
+
+        <!-- Back / Next / Create Account Footer Actions -->
+        <footer class="flex items-center gap-gutter-sm pt-gutter-xs">
+          <button id="back-btn" hidden type="button" onclick="prevStep()" class="min-h-[48px] px-gutter-lg rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-variant dark:hover:bg-dark-surface-variant transition duration-state-change">
+            <span data-design-text-token="label-lg">Back</span>
+          </button>
+
+          <button id="next-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="nextStep()" class="flex-1 min-h-[48px] px-gutter-xl py-gutter-md rounded-full bg-light-primary dark:bg-dark-inverse-surface text-light-on-primary dark:text-dark-inverse-on-surface font-label text-label-lg shadow-xl shadow-accent-purple/25 hover:opacity-95 active:scale-[0.98] transition duration-state-change flex items-center justify-center gap-gutter-sm">
+            <span id="next-label" data-design-text-token="label-lg">Next: Class Setup</span>
+            <span id="next-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+          <a id="finish-link" hidden href="../dashboard/Dashboard.html" class="flex-1 min-h-[48px] px-gutter-xl py-gutter-md rounded-full bg-light-primary dark:bg-dark-inverse-surface text-light-on-primary dark:text-dark-inverse-on-surface font-label text-label-lg shadow-xl shadow-accent-purple/25 flex items-center justify-center gap-gutter-sm">
+            <span data-design-text-token="label-lg">Open Dashboard</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </footer>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    let currentStep = 1;
+
+    function toggleField(id, btn) {
+      const input = document.getElementById(id);
+      const icon = btn.querySelector('span');
+      const isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      icon.textContent = isPwd ? 'visibility_off' : 'visibility';
+    }
+
+    function showSignupError(msg) {
+      const box = document.getElementById('signup-error');
+      document.getElementById('signup-error-text').textContent = msg;
+      box.hidden = false;
+    }
+
+    function updateStepUI() {
+      document.getElementById('signup-error').hidden = true;
+      document.getElementById('step-1').hidden = currentStep !== 1;
+      document.getElementById('step-2').hidden = currentStep !== 2;
+      document.getElementById('step-3').hidden = currentStep !== 3;
+      document.getElementById('back-btn').hidden = currentStep === 1;
+
+      const label = document.getElementById('step-label');
+      const pct = document.getElementById('step-pct');
+      const bar = document.getElementById('step-bar');
+      const nextLabel = document.getElementById('next-label');
+      const nextIcon = document.getElementById('next-icon');
+
+      if (currentStep === 1) {
+        label.textContent = 'Step 1 of 3 • Account Details';
+        pct.textContent = '33%';
+        bar.style.width = '33%';
+        nextLabel.textContent = 'Next: Class Setup';
+        nextIcon.textContent = 'arrow_forward';
+      } else if (currentStep === 2) {
+        label.textContent = 'Step 2 of 3 • Class Setup';
+        pct.textContent = '66%';
+        bar.style.width = '66%';
+        nextLabel.textContent = 'Next: Quick Unlock';
+        nextIcon.textContent = 'arrow_forward';
+      } else {
+        label.textContent = 'Step 3 of 3 • Quick Unlock';
+        pct.textContent = '100%';
+        bar.style.width = '100%';
+        nextLabel.textContent = 'Create Account';
+        nextIcon.textContent = 'check';
+      }
+    }
+
+    function nextStep() {
+      if (currentStep === 1) {
+        const name = document.getElementById('su-name').value.trim();
+        const email = document.getElementById('su-email').value.trim();
+        const pwd = document.getElementById('su-pwd').value;
+        const conf = document.getElementById('su-confirm').value;
+        if (name && email && pwd && pwd !== conf) {
+          showSignupError('Passwords do not match. Please re-enter.');
+          return;
+        }
+        currentStep = 2;
+        updateStepUI();
+      } else if (currentStep === 2) {
+        currentStep = 3;
+        updateStepUI();
+      } else {
+        document.getElementById('next-btn').hidden = true;
+        document.getElementById('finish-link').hidden = false;
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateStepUI();
+      }
+    }
+  </script>
+
+
+</body></html>

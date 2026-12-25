@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification Center — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes scrimFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translate3d(0, 24px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes bellSwing {
+      0% { transform: rotate(0deg); }
+      28% { transform: rotate(-14deg); }
+      62% { transform: rotate(10deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes checkStrokeDraw {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .notif-scrim {
+      animation: scrimFade 180ms ease-out both;
+    }
+
+    .notif-sheet {
+      animation: sheetSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .notif-item {
+      transition: background-color 220ms ease, border-color 220ms ease, opacity 200ms ease;
+      animation: cardReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .notif-item:nth-child(1) { animation-delay: 80ms; }
+    .notif-item:nth-child(2) { animation-delay: 125ms; }
+    .notif-item:nth-child(3) { animation-delay: 170ms; }
+    .notif-item:nth-child(n+4) { animation-delay: 215ms; }
+
+    .bell-icon {
+      transform-origin: 50% 15%;
+    }
+
+    .bell-swing-once {
+      animation: bellSwing 420ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+
+    .badge-scale-once {
+      animation: badgePop 240ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+
+    .read-check-path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 0;
+    }
+
+    .read-check-animate .read-check-path {
+      animation: checkStrokeDraw 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    button {
+      transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .notif-scrim,
+      .notif-sheet,
+      .notif-item,
+      .bell-swing-once,
+      .badge-scale-once,
+      .read-check-animate .read-check-path {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+      .notif-item,
+      button {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dimmed Dashboard Context Behind Overlay -->
+    <div aria-hidden="true" class="pointer-events-none select-none opacity-35 px-gutter-lg pt-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between text-dark-on-surface-variant">
+        <span class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[16px]">wifi</span>
+          <span class="material-symbols-outlined text-[16px]">battery_full</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-headline text-headline-lg text-dark-on-surface">Dashboard</span>
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-success/15 font-label text-label-sm text-present">Online</span>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container/80 border border-dark-outline-variant/40 p-gutter-lg">
+        <span class="font-headline text-headline-md text-dark-on-surface block">Good Evening</span>
+        <span class="font-body text-body-sm text-dark-on-surface-variant">Boobesh N · AIDS 102</span>
+      </div>
+    </div>
+
+    <!-- Scrim -->
+    <div aria-hidden="true" class="notif-scrim fixed inset-0 bg-dark-surface-container-lowest/65 backdrop-blur-sm z-10"></div>
+
+    <!-- Bottom Sheet Overlay: Notification Center -->
+    <section role="dialog" aria-modal="true" aria-labelledby="notif-title" class="notif-sheet relative z-20 mt-auto w-full max-w-md mx-auto rounded-t-xl bg-dark-surface-container/95 backdrop-blur-xl border-t border-x border-dark-outline-variant/50 shadow-2xl flex flex-col">
+
+      <!-- Sheet Drag Handle -->
+      <div class="pt-gutter-sm flex justify-center">
+        <div aria-hidden="true" class="w-10 h-1 rounded-full bg-dark-outline-variant/60"></div>
+      </div>
+
+      <!-- Header with Bell, Unread Count & Close -->
+      <div class="px-gutter-xl pt-gutter-md pb-gutter-sm border-b border-dark-outline-variant/30 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-9 h-9 rounded-full bg-dark-primary-container/30 border border-dark-primary/40 flex items-center justify-center shrink-0">
+            <svg id="notif-bell" class="bell-icon bell-swing-once w-5 h-5 text-dark-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <h1 id="notif-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface truncate">Notifications</h1>
+          <span id="unread-badge" data-design-text-token="label-sm" class="badge-scale-once px-gutter-sm py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm shrink-0">2 Unread</span>
+        </div>
+        <button id="close-sheet" type="button" aria-label="Close notifications" class="min-h-[48px] min-w-[48px] rounded-lg bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 text-dark-on-surface inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Controls: Mark All Read, Clear All, New Alert & Empty Toggle -->
+      <div class="px-gutter-xl py-gutter-xs flex flex-wrap items-center justify-between gap-gutter-xs border-b border-dark-outline-variant/20">
+        <div class="flex items-center gap-gutter-xs">
+          <button id="mark-all-read" type="button" class="min-h-[48px] px-gutter-sm rounded-lg text-dark-primary font-label text-label-sm inline-flex items-center gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">done_all</span>
+            <span>Mark all read</span>
+          </button>
+          <button id="simulate-new" type="button" class="min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm inline-flex items-center gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">notification_add</span>
+            <span>New</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <button id="toggle-empty" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-sm rounded-lg text-dark-on-surface-variant font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Empty</button>
+          <button id="clear-all" type="button" class="min-h-[48px] px-gutter-sm rounded-lg text-dark-error font-label text-label-sm inline-flex items-center gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_sweep</span>
+            <span>Clear All</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Populated Notification Cards -->
+      <div id="notif-list" class="px-gutter-xl py-gutter-md flex flex-col gap-gutter-sm">
+        <article data-unread="true" class="notif-item rounded-lg bg-dark-primary-container/20 border border-dark-primary/40 p-gutter-md flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-leave shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="unread-dot w-2 h-2 rounded-full bg-dark-primary shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Low Attendance Alert</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">3 students dropped below 75% threshold this week.</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">10m ago</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Mark Low Attendance Alert as read" class="mark-one-btn min-h-[48px] min-w-[48px] rounded-lg border border-dark-primary/40 bg-dark-surface-container-lowest/75 text-dark-primary inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="read-check-path" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </button>
+        </article>
+
+        <article data-unread="true" class="notif-item rounded-lg bg-dark-primary-container/20 border border-dark-primary/40 p-gutter-md flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-dark-secondary shrink-0 mt-0.5" aria-hidden="true">cake</span>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="unread-dot w-2 h-2 rounded-full bg-dark-primary shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Class Birthdays</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">Karthick S and Priya M celebrate their birthday today.</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">1h ago</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Mark Class Birthdays as read" class="mark-one-btn min-h-[48px] min-w-[48px] rounded-lg border border-dark-primary/40 bg-dark-surface-container-lowest/75 text-dark-primary inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="read-check-path" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </button>
+        </article>
+
+        <article data-unread="false" class="notif-item rounded-lg bg-dark-surface-container-lowest/75 border border-dark-outline-variant/40 p-gutter-md flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-present shrink-0 mt-0.5" aria-hidden="true">cloud_done</span>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Cloud Sync Complete</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">Hour 2 attendance backed up to AttendX Nova.</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">2h ago</span>
+            </div>
+          </div>
+          <button type="button" disabled aria-label="Cloud Sync Complete read" class="mark-one-btn min-h-[48px] min-w-[48px] rounded-lg border border-present/35 bg-present/10 text-present inline-flex items-center justify-center shrink-0 opacity-80">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="read-check-path" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- Empty State -->
+      <div id="notif-empty" hidden class="px-gutter-xl py-section flex flex-col items-center text-center gap-gutter-sm">
+        <div class="w-14 h-14 rounded-full bg-dark-surface-container-lowest/80 border border-dark-outline-variant/40 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px] text-dark-primary" aria-hidden="true">notifications_off</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">All caught up!</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">No new notifications right now. Alerts and sync updates will appear here.</p>
+        <button id="restore-notifs" type="button" class="min-h-[48px] px-gutter-lg rounded-lg bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">Restore Sample Alerts</button>
+      </div>
+
+      <!-- Android Gesture Pill -->
+      <div class="pb-gutter-sm pt-gutter-xs flex justify-center">
+        <div aria-hidden="true" class="w-28 h-1 rounded-full bg-dark-on-surface/30"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const list = document.getElementById('notif-list');
+      const empty = document.getElementById('notif-empty');
+      const badge = document.getElementById('unread-badge');
+      const bell = document.getElementById('notif-bell');
+      const markAll = document.getElementById('mark-all-read');
+      const simulateNew = document.getElementById('simulate-new');
+      const clearAll = document.getElementById('clear-all');
+      const toggleEmpty = document.getElementById('toggle-empty');
+      const restore = document.getElementById('restore-notifs');
+
+      function triggerOnce(el, cls) {
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function updateUnreadCount(animateBadge) {
+        if (list.hidden) {
+          badge.textContent = '0 Unread';
+          if (animateBadge) triggerOnce(badge, 'badge-scale-once');
+          return;
+        }
+        const count = list.querySelectorAll('.notif-item[data-unread="true"]').length;
+        badge.textContent = count + ' Unread';
+        if (animateBadge) triggerOnce(badge, 'badge-scale-once');
+      }
+
+      function markCardRead(card) {
+        if (!card || card.getAttribute('data-unread') !== 'true') return;
+        card.setAttribute('data-unread', 'false');
+        card.classList.remove('bg-dark-primary-container/20', 'border-dark-primary/40');
+        card.classList.add('bg-dark-surface-container-lowest/75', 'border-dark-outline-variant/40');
+
+        const dot = card.querySelector('.unread-dot');
+        if (dot) dot.hidden = true;
+
+        const btn = card.querySelector('.mark-one-btn');
+        if (btn) {
+          btn.disabled = true;
+          btn.className = 'mark-one-btn read-check-animate min-h-[48px] min-w-[48px] rounded-full border border-present/35 bg-present/10 text-present inline-flex items-center justify-center shrink-0 opacity-80';
+          triggerOnce(btn, 'read-check-animate');
+        }
+      }
+
+      function bindCardButtons() {
+        list.querySelectorAll('.notif-item').forEach((card) => {
+          const btn = card.querySelector('.mark-one-btn');
+          if (!btn || btn.dataset.bound === 'true') return;
+          btn.dataset.bound = 'true';
+          btn.addEventListener('click', () => {
+            markCardRead(card);
+            updateUnreadCount(true);
+          });
+        });
+      }
+
+      function showEmpty(isEmpty) {
+        list.hidden = isEmpty;
+        empty.hidden = !isEmpty;
+        toggleEmpty.setAttribute('aria-pressed', isEmpty ? 'true' : 'false');
+        updateUnreadCount(true);
+      }
+
+      markAll.addEventListener('click', () => {
+        list.querySelectorAll('.notif-item[data-unread="true"]').forEach((card) => {
+          markCardRead(card);
+        });
+        updateUnreadCount(true);
+      });
+
+      simulateNew.addEventListener('click', () => {
+        if (list.hidden) {
+          list.hidden = false;
+          empty.hidden = true;
+          toggleEmpty.setAttribute('aria-pressed', 'false');
+        }
+        const card = document.createElement('article');
+        card.setAttribute('data-unread', 'true');
+        card.className = 'notif-item rounded-lg bg-dark-primary-container/20 border border-dark-primary/40 p-gutter-md flex items-start justify-between gap-gutter-sm';
+        card.innerHTML =
+          '<div class="flex items-start gap-gutter-sm min-w-0">' +
+            '<span class="material-symbols-outlined text-[20px] text-dark-primary shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>' +
+            '<div class="flex flex-col gap-gutter-xs min-w-0">' +
+              '<div class="flex items-center gap-gutter-xs">' +
+                '<span class="unread-dot w-2 h-2 rounded-full bg-dark-primary shrink-0" aria-hidden="true"></span>' +
+                '<span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Period 4 Reminder</span>' +
+              '</div>' +
+              '<p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Design &amp; Analysis of Algorithm starts in 10 minutes.</p>' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Just now</span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" aria-label="Mark Period 4 Reminder as read" class="mark-one-btn min-h-[48px] min-w-[48px] rounded-lg border border-dark-primary/40 bg-dark-surface-container-lowest/75 text-dark-primary inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">' +
+            '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<path class="read-check-path" d="M5 13l4 4L19 7" />' +
+            '</svg>' +
+          '</button>';
+        list.prepend(card);
+        bindCardButtons();
+        triggerOnce(bell, 'bell-swing-once');
+        updateUnreadCount(true);
+      });
+
+      clearAll.addEventListener('click', () => showEmpty(true));
+      toggleEmpty.addEventListener('click', () => showEmpty(list.hidden === false));
+      restore.addEventListener('click', () => {
+        showEmpty(false);
+        triggerOnce(bell, 'bell-swing-once');
+      });
+
+      bindCardButtons();
+    })();
+  </script>
+
+
+
+</body></html>

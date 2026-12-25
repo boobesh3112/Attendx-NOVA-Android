@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot Password — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes floatParticle {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
+      50% { transform: translate3d(8px, -14px, 0) scale(1.2); opacity: 0.75; }
+    }
+
+    @keyframes sheetEnter {
+      0% { transform: translateY(22px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes strokeDrawOnce {
+      0% { stroke-dashoffset: 64; opacity: 0.25; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    @keyframes checkDraw {
+      0% { stroke-dashoffset: 28; opacity: 0.3; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    @keyframes ringSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+
+    .particle-1 { animation: floatParticle 7s ease-in-out infinite; }
+    .particle-2 { animation: floatParticle 9s ease-in-out 1.4s infinite; }
+    .sheet-enter { animation: sheetEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .shake-error { animation: errorShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+    .lock-draw-1 { stroke-dasharray: 64; stroke-dashoffset: 64; animation: strokeDrawOnce 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards; }
+    .lock-draw-2 { stroke-dasharray: 64; stroke-dashoffset: 64; animation: strokeDrawOnce 420ms cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards; }
+    .lock-draw-3 { stroke-dasharray: 64; stroke-dashoffset: 64; animation: strokeDrawOnce 420ms cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards; }
+
+    .recovery-check-draw {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      animation: checkDraw 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ring-spin {
+      animation: ringSpin 850ms linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .particle-1, .particle-2, .sheet-enter, .shake-error,
+      .lock-draw-1, .lock-draw-2, .lock-draw-3, .recovery-check-draw, .ring-spin {
+        animation: none !important;
+      }
+      .lock-draw-1, .lock-draw-2, .lock-draw-3, .recovery-check-draw {
+        stroke-dashoffset: 0 !important;
+        opacity: 1 !important;
+      }
+    }
+
+    html[data-motion-mode="off"] .particle-1,
+    html[data-motion-mode="off"] .particle-2,
+    html[data-motion-mode="off"] .sheet-enter,
+    html[data-motion-mode="off"] .shake-error,
+    html[data-motion-mode="off"] .lock-draw-1,
+    html[data-motion-mode="off"] .lock-draw-2,
+    html[data-motion-mode="off"] .lock-draw-3,
+    html[data-motion-mode="off"] .recovery-check-draw,
+    html[data-motion-mode="off"] .ring-spin {
+      animation: none !important;
+    }
+    html[data-motion-mode="off"] .lock-draw-1,
+    html[data-motion-mode="off"] .lock-draw-2,
+    html[data-motion-mode="off"] .lock-draw-3,
+    html[data-motion-mode="off"] .recovery-check-draw {
+      stroke-dashoffset: 0 !important;
+      opacity: 1 !important;
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows & Subtle Particles -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute bottom-1/3 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+      <span class="particle-1 absolute top-20 left-8 w-1.5 h-1.5 rounded-full bg-dark-primary/60"></span>
+      <span class="particle-2 absolute top-36 right-10 w-2 h-2 rounded-full bg-brand-magenta/50"></span>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Dimmed Background Context (Sign In Header & Nova AI Behind Sheet) -->
+    <div aria-hidden="true" class="relative z-10 px-gutter-xl pt-gutter-sm pb-gutter-md flex flex-col items-center gap-gutter-xs opacity-50">
+      <div class="w-14 h-14 rounded-full bg-dark-surface-container/80 border border-dark-primary/40 flex items-center justify-center">
+        <svg viewBox="0 0 80 80" class="w-12 h-12">
+          <line x1="40" y1="8" x2="40" y2="16" stroke="#D2BBFF" stroke-width="2.5" stroke-linecap="round"></line>
+          <circle cx="40" cy="7" r="3.5" fill="#8B5CF6"></circle>
+          <rect x="16" y="16" width="48" height="42" rx="16" fill="#23193D" stroke="#A476FF" stroke-width="2"></rect>
+          <rect x="22" y="25" width="36" height="20" rx="8" fill="#11072A"></rect>
+          <circle cx="33" cy="35" r="3.5" fill="#D2BBFF"></circle>
+          <circle cx="47" cy="35" r="3.5" fill="#D2BBFF"></circle>
+          <path d="M34 50 Q40 54 46 50" fill="none" stroke="#D2BBFF" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">AttendX Nova • Account Recovery</span>
+    </div>
+
+    <!-- Android Bottom Sheet: Forgot Password -->
+    <section aria-label="Forgot Password Sheet" class="relative z-20 flex-1 flex flex-col justify-end">
+      <div id="recovery-sheet" class="sheet-enter w-full rounded-t-xl bg-dark-surface-container/90 backdrop-blur-xl border-t border-x border-dark-outline-variant/40 px-gutter-xl pt-gutter-md pb-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
+
+        <!-- Sheet Drag Handle & Top Close -->
+        <div class="flex items-center justify-between">
+          <div class="w-10" aria-hidden="true"></div>
+          <div aria-hidden="true" class="w-10 h-1 rounded-full bg-dark-outline-variant/70"></div>
+          <button id="sheet-close" type="button" aria-label="Close password recovery" class="w-[48px] h-[48px] -mr-gutter-sm rounded-lg inline-flex items-center justify-center text-dark-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Clear Title & Short Explanation with Lock-and-Key SVG -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-DEFAULT bg-dark-primary-container/25 border border-dark-primary/40 flex items-center justify-center shrink-0">
+              <svg id="recovery-lock-svg" viewBox="0 0 28 28" class="w-5 h-5 text-dark-primary" fill="none" aria-hidden="true">
+                <!-- Lock shackle & body -->
+                <path class="lock-draw-1" d="M7.5 12V9.2a4 4 0 0 1 8 0V12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                <rect class="lock-draw-2" x="5.5" y="12" width="12" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"></rect>
+                <!-- Small key beside lock -->
+                <path class="lock-draw-3" d="M21.5 15.5a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6Zm0 0v6.5m0-2.5h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Forgot Password</h1>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Enter the email address linked to your ClassRep account to start recovery.</p>
+        </div>
+
+        <!-- Failure / Success Banners -->
+        <div id="banner-failure" hidden role="alert" class="p-gutter-md rounded-DEFAULT bg-dark-error-container/40 border border-absent/50 flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-dark-error shrink-0" aria-hidden="true">error</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-error">Could not process recovery for that email. Please check the address and try again.</p>
+        </div>
+
+        <div id="banner-success" hidden role="status" class="p-gutter-md rounded-DEFAULT bg-success/20 border border-success/50 flex items-start gap-gutter-sm">
+          <svg viewBox="0 0 20 20" class="w-5 h-5 text-success shrink-0 mt-0.5" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.35"></circle>
+            <path id="recovery-check-path" d="M6.2 10.3L8.8 12.9L14.2 7.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="recovery-check-draw"></path>
+          </svg>
+          <p id="success-text" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Recovery initiated. Follow the next recovery step provided by your account setup.</p>
+        </div>
+
+        <!-- Recovery Form -->
+        <form id="recovery-form" novalidate class="flex flex-col gap-gutter-md">
+          <!-- Account Email Field (matches Sign In) -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="recovery-email" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Email Address</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">mail</span>
+              <input id="recovery-email" type="email" autocomplete="email" placeholder="your@email.com" class="w-full min-h-[48px] pl-11 pr-gutter-lg rounded-DEFAULT bg-dark-surface-container-lowest/90 border border-dark-outline-variant/50 text-body-md text-dark-on-surface placeholder:text-dark-outline transition-colors duration-state-change focus:outline-none focus:border-dark-primary/80 focus:ring-2 focus:ring-dark-primary/20">
+            </div>
+            <p id="email-validation" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-error">Please enter a valid email address.</p>
+          </div>
+
+          <!-- Extensible Slot for Source-Defined Recovery Step -->
+          <div id="recovery-step-slot" class="p-gutter-md rounded-DEFAULT bg-dark-surface-container-lowest/50 border border-dashed border-dark-outline-variant/50 flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">lock_reset</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Next recovery step from your app configuration will appear here.</p>
+          </div>
+
+          <!-- Primary Action + Cancel/Back -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+            <button id="recovery-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-[48px] px-gutter-xl py-gutter-md rounded-lg bg-light-surface-container-lowest text-light-on-surface shadow-lg transition-transform duration-state-change active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary inline-flex items-center justify-center gap-gutter-sm">
+              <svg id="recovery-spinner" hidden viewBox="0 0 20 20" class="w-4 h-4 text-light-on-surface ring-spin shrink-0" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="2" stroke-opacity="0.22"></circle>
+                <path d="M10 2.5a7.5 7.5 0 0 1 7.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+              <span id="recovery-label" data-design-text-token="label-lg" class="text-label-lg font-label">Continue</span>
+            </button>
+
+            <button id="recovery-cancel" type="button" class="w-full min-h-[48px] px-gutter-lg rounded-lg bg-dark-surface-container-lowest/60 border border-dark-outline-variant/30 text-dark-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-lg">Back to Sign In</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Interactive State Previewer + Gesture Inset -->
+        <footer class="pt-gutter-sm flex flex-col items-center gap-gutter-sm border-t border-dark-outline-variant/20">
+          <div aria-label="Preview recovery states" class="flex flex-wrap items-center justify-center gap-gutter-xs">
+            <button type="button" data-preview="default" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-on-surface-variant">Default</button>
+            <button type="button" data-preview="validation" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-error">Validation</button>
+            <button type="button" data-preview="loading" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-primary">Loading</button>
+            <button type="button" data-preview="success" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-present">Success</button>
+            <button type="button" data-preview="failure" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-error">Failure</button>
+            <button type="button" id="toggle-reduced-motion" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container-lowest/95 border border-dark-outline-variant/40 font-label text-label-sm text-dark-on-surface-variant">Reduced</button>
+          </div>
+          <div aria-hidden="true" class="w-28 h-1 rounded-full bg-dark-on-surface/30"></div>
+        </footer>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      var sheet = document.getElementById('recovery-sheet');
+      var form = document.getElementById('recovery-form');
+      var emailInput = document.getElementById('recovery-email');
+      var emailErr = document.getElementById('email-validation');
+      var bFailure = document.getElementById('banner-failure');
+      var bSuccess = document.getElementById('banner-success');
+      var checkPath = document.getElementById('recovery-check-path');
+      var submitBtn = document.getElementById('recovery-submit');
+      var spinner = document.getElementById('recovery-spinner');
+      var submitLabel = document.getElementById('recovery-label');
+      var reducedBtn = document.getElementById('toggle-reduced-motion');
+
+      function setState(mode) {
+        emailErr.setAttribute('hidden', '');
+        bFailure.setAttribute('hidden', '');
+        bSuccess.setAttribute('hidden', '');
+        spinner.setAttribute('hidden', '');
+        submitBtn.removeAttribute('disabled');
+        submitBtn.classList.remove('opacity-70');
+        submitLabel.textContent = 'Continue';
+        emailInput.classList.remove('border-absent');
+        sheet.classList.remove('shake-error');
+
+        if (mode === 'validation') {
+          emailErr.removeAttribute('hidden');
+          emailInput.classList.add('border-absent');
+        } else if (mode === 'loading') {
+          spinner.removeAttribute('hidden');
+          submitBtn.setAttribute('disabled', '');
+          submitBtn.classList.add('opacity-70');
+          submitLabel.textContent = 'Submitting...';
+        } else if (mode === 'success') {
+          bSuccess.removeAttribute('hidden');
+          checkPath.classList.remove('recovery-check-draw');
+          void checkPath.offsetWidth;
+          checkPath.classList.add('recovery-check-draw');
+        } else if (mode === 'failure') {
+          bFailure.removeAttribute('hidden');
+          void sheet.offsetWidth;
+          sheet.classList.add('shake-error');
+        }
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = emailInput.value.trim();
+        if (!val || val.indexOf('@') === -1 || val.indexOf('.') === -1) {
+          setState('validation');
+          return;
+        }
+        setState('loading');
+        setTimeout(function () {
+          setState('success');
+        }, 550);
+      });
+
+      document.querySelectorAll('[data-preview]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setState(btn.getAttribute('data-preview'));
+        });
+      });
+
+      reducedBtn.addEventListener('click', function () {
+        var root = document.documentElement;
+        var isOff = root.getAttribute('data-motion-mode') === 'off';
+        if (isOff) {
+          root.removeAttribute('data-motion-mode');
+          reducedBtn.textContent = 'Reduced';
+          reducedBtn.classList.remove('border-dark-primary/60', 'text-dark-primary');
+        } else {
+          root.setAttribute('data-motion-mode', 'off');
+          reducedBtn.textContent = 'Reduced: On';
+          reducedBtn.classList.add('border-dark-primary/60', 'text-dark-primary');
+        }
+      });
+    })();
+  </script>
+
+
+
+</body></html>

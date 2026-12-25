@@ -1,0 +1,803 @@
+<!DOCTYPE html><html lang="en" class="dark" data-motion-mode="balanced"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — AttendX Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8B5CF6',
+        'brand-magenta': '#EC4899',
+        'present': '#22C55E',
+        'absent': '#EF4444',
+        'on-duty': '#3B82F6',
+        'leave': '#F59E0B',
+        'other': '#64748B',
+        'success': '#10B981',
+        'warning': '#F97316',
+        'amoled-background': '#000000',
+        'amoled-surface': '#0A0814',
+        'amoled-surface-high': '#141026',
+        'amoled-outline': '#2D2250',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#B4136D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD56A7',
+        'light-on-secondary-container': '#600037',
+        'light-tertiary': '#004BA4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0062D2',
+        'light-on-tertiary-container': '#DCE5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF7FF',
+        'light-on-background': '#1F1538',
+        'light-surface': '#FDF7FF',
+        'light-surface-dim': '#E1D3FF',
+        'light-surface-bright': '#FDF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FF',
+        'light-surface-container': '#F3EAFF',
+        'light-surface-container-high': '#EEE4FF',
+        'light-surface-container-highest': '#E9DDFF',
+        'light-on-surface': '#1F1538',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#342A4F',
+        'light-inverse-on-surface': '#F6EEFF',
+        'light-inverse-primary': '#D2BBFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#FFB0CD',
+        'dark-on-secondary': '#640039',
+        'dark-secondary-container': '#AA0266',
+        'dark-on-secondary-container': '#FFBAD3',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E6A',
+        'dark-tertiary-container': '#0062D2',
+        'dark-on-tertiary-container': '#DCE5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#170D30',
+        'dark-on-background': '#E9DDFF',
+        'dark-surface': '#170D30',
+        'dark-surface-dim': '#170D30',
+        'dark-surface-bright': '#3D3358',
+        'dark-surface-container-lowest': '#11072A',
+        'dark-surface-container-low': '#1F1538',
+        'dark-surface-container': '#23193D',
+        'dark-surface-container-high': '#2E2448',
+        'dark-surface-container-highest': '#392F53',
+        'dark-on-surface': '#E9DDFF',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E9DDFF',
+        'dark-inverse-on-surface': '#342A4F',
+        'dark-inverse-primary': '#732EE4',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'sheet-slide': '300ms',
+        'error-shake': '320ms',
+        'shimmer': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'sheet-slide': '0ms',
+        'error-shake': '0ms',
+        'shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'sheet-slide': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'error-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes floatParticle {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
+      50% { transform: translate3d(8px, -14px, 0) scale(1.2); opacity: 0.75; }
+    }
+
+    @keyframes botFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes botBlink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      94% { transform: scaleY(0.12); }
+    }
+
+    @keyframes cardEntry {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fieldReveal {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes ringRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+
+    .particle-1 { animation: floatParticle 7s ease-in-out infinite; }
+    .particle-2 { animation: floatParticle 9s ease-in-out 1.4s infinite; }
+    .bot-float { animation: botFloat 3.6s ease-in-out infinite; }
+    .card-entry { animation: cardEntry 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .shake-error { animation: errorShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+    .field-stagger {
+      animation: fieldReveal 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .stagger-1 { animation-delay: 50ms; }
+    .stagger-2 { animation-delay: 100ms; }
+    .stagger-3 { animation-delay: 150ms; }
+    .stagger-4 { animation-delay: 200ms; }
+    .stagger-5 { animation-delay: 250ms; }
+
+    .bot-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: botBlink 5.5s ease-in-out infinite;
+    }
+
+    #bot-eyes {
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+
+    #nova-bot[data-state="attentive"] #bot-eyes {
+      transform: translateY(1.5px) scale(1.06);
+    }
+
+    #bot-hands {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+
+    #nova-bot[data-state="hiding"] #bot-hands {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #nova-bot[data-state="hiding"] #bot-eyes {
+      opacity: 0.15;
+    }
+
+    .tab-active-gradient {
+      background-image: linear-gradient(135deg, rgba(109, 40, 217, 0.96), rgba(124, 58, 237, 0.88));
+      box-shadow: 0 2px 10px -2px rgba(124, 58, 237, 0.45);
+    }
+
+    .input-glow-svg {
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .input-glow-line {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      transition: stroke-dashoffset 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .input-shell:focus-within .input-glow-svg,
+    .input-shell[data-focused="true"] .input-glow-svg {
+      opacity: 1;
+    }
+
+    .input-shell:focus-within .input-glow-line,
+    .input-shell[data-focused="true"] .input-glow-line {
+      stroke-dashoffset: 0;
+    }
+
+    .input-shell[data-focused="true"] input {
+      border-color: #D2BBFF;
+      box-shadow: 0 0 0 2px rgba(210, 187, 255, 0.25);
+    }
+
+    .val-icon-path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .val-badge[data-valid="true"] .val-check-path,
+    .val-badge[data-valid="false"] .val-err-path {
+      stroke-dashoffset: 0;
+    }
+
+    .str-fill {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+
+    .str-fill[data-active="true"] {
+      transform: scaleX(1);
+    }
+
+    .eye-slash {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .eye-toggle[data-visible="true"] .eye-slash {
+      stroke-dashoffset: 0;
+    }
+
+    .eye-pupil {
+      transition: transform 180ms ease, opacity 180ms ease;
+      transform-origin: center;
+    }
+
+    .eye-toggle[data-visible="true"] .eye-pupil {
+      opacity: 0.45;
+      transform: scale(0.82);
+    }
+
+    .login-ring {
+      animation: ringRotate 1s linear infinite;
+    }
+
+    html[data-motion-mode="off"] .particle-1,
+    html[data-motion-mode="off"] .particle-2,
+    html[data-motion-mode="off"] .bot-float,
+    html[data-motion-mode="off"] .bot-eye,
+    html[data-motion-mode="off"] .card-entry,
+    html[data-motion-mode="off"] .field-stagger,
+    html[data-motion-mode="off"] .shake-error,
+    html[data-motion-mode="off"] .login-ring {
+      animation: none !important;
+    }
+
+    html[data-motion-mode="off"] #bot-eyes,
+    html[data-motion-mode="off"] #bot-hands,
+    html[data-motion-mode="off"] .input-glow-svg,
+    html[data-motion-mode="off"] .input-glow-line,
+    html[data-motion-mode="off"] .val-icon-path,
+    html[data-motion-mode="off"] .str-fill,
+    html[data-motion-mode="off"] .eye-slash,
+    html[data-motion-mode="off"] .eye-pupil {
+      transition: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .particle-1, .particle-2, .bot-float, .bot-eye, .card-entry, .field-stagger, .shake-error, .login-ring {
+        animation: none !important;
+      }
+      #bot-eyes, #bot-hands, .input-glow-svg, .input-glow-line, .val-icon-path, .str-fill, .eye-slash, .eye-pupil {
+        transition: none !important;
+      }
+    }
+  
+    button:not([role="switch"]):not(.pat-node):not(.nav-tab):not(.dock-item),
+    a[role="button"] {
+      corner-shape: squircle;
+    }
+    nav button {
+      corner-shape: round;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-background font-body antialiased">
+
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-gradient-to-b from-dark-surface-container-lowest via-dark-background to-dark-surface-container-high flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Deep Purple Atmospheric Glows & Subtle Floating Particles -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+      <div class="absolute bottom-1/3 -right-24 w-72 h-72 rounded-full bg-brand-magenta/15 blur-3xl"></div>
+      <span class="particle-1 absolute top-20 left-8 w-1.5 h-1.5 rounded-full bg-dark-primary/60"></span>
+      <span class="particle-2 absolute top-36 right-10 w-2 h-2 rounded-full bg-brand-magenta/50"></span>
+      <span class="particle-1 absolute bottom-32 left-12 w-1 h-1 rounded-full bg-on-duty/60"></span>
+      <span class="particle-2 absolute bottom-20 right-14 w-1.5 h-1.5 rounded-full bg-dark-primary/50"></span>
+    </div>
+
+    <!-- Android Status Bar Inset -->
+    <header class="relative z-10 w-full px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-dark-on-surface-variant">
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">9:41</span>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+      </div>
+    </header>
+
+    <!-- Friendly AI Assistant Character Stage -->
+    <section aria-label="Nova AI Assistant" class="relative z-10 px-gutter-xl pt-gutter-xs pb-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+      <div id="nova-bot" data-state="idle" class="bot-float relative w-16 h-16 rounded-full bg-dark-surface-container/80 border border-dark-primary/40 shadow-lg flex items-center justify-center">
+        <svg viewBox="0 0 80 80" class="w-14 h-14" aria-hidden="true">
+          <line x1="40" y1="8" x2="40" y2="16" stroke="#D2BBFF" stroke-width="2.5" stroke-linecap="round"></line>
+          <circle id="bot-antenna" cx="40" cy="7" r="3.5" fill="#8B5CF6"></circle>
+          <rect x="16" y="16" width="48" height="42" rx="16" fill="#23193D" stroke="#A476FF" stroke-width="2"></rect>
+          <rect x="22" y="25" width="36" height="20" rx="8" fill="#11072A"></rect>
+          <g id="bot-eyes">
+            <circle class="bot-eye" cx="33" cy="35" r="3.5" fill="#D2BBFF"></circle>
+            <circle class="bot-eye" cx="47" cy="35" r="3.5" fill="#D2BBFF"></circle>
+          </g>
+          <g id="bot-hands">
+            <rect x="22" y="27" width="16" height="14" rx="6" fill="#7C3AED" stroke="#D2BBFF" stroke-width="1.5"></rect>
+            <rect x="42" y="27" width="16" height="14" rx="6" fill="#7C3AED" stroke="#D2BBFF" stroke-width="1.5"></rect>
+          </g>
+          <path d="M34 50 Q40 54 46 50" fill="none" stroke="#D2BBFF" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <span id="bot-status-label" data-design-text-token="label-sm" class="px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container/70 border border-dark-outline-variant/40 font-label text-label-sm text-dark-primary">Nova AI • Ready</span>
+    </section>
+
+    <!-- Rounded Dark-Glass Create Account Card -->
+    <section aria-label="Create Account Form" class="relative z-10 flex-1 flex items-center justify-center px-gutter-lg py-gutter-xs">
+      <div id="signup-card" class="card-entry w-full max-w-sm p-gutter-xl rounded-xl bg-dark-surface-container/80 backdrop-blur-xl border border-dark-outline-variant/40 shadow-2xl flex flex-col gap-gutter-md">
+
+        <!-- Heading & Subtitle -->
+        <div class="flex flex-col gap-gutter-xs text-center">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Create Account</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Join ClassRep Attendance Manager</p>
+        </div>
+
+        <!-- Sign In / Sign Up Segmented Controls -->
+        <div role="tablist" aria-label="Authentication mode" class="p-gutter-xs rounded-DEFAULT bg-dark-surface-container-lowest/80 border border-dark-outline-variant/30 grid grid-cols-2 gap-gutter-xs">
+          <button id="tab-signin" role="tab" type="button" aria-selected="false" class="min-h-[48px] rounded-sm text-dark-on-surface-variant font-label text-label-lg transition-all duration-state-change">
+            <span data-design-text-token="label-lg">Sign In</span>
+          </button>
+          <button id="tab-signup" role="tab" type="button" aria-selected="true" class="min-h-[48px] rounded-sm tab-active-gradient text-dark-on-primary-container font-label text-label-lg transition-all duration-state-change">
+            <span data-design-text-token="label-lg">Sign Up</span>
+          </button>
+        </div>
+
+        <!-- Feedback Banners -->
+        <div id="signup-success" hidden role="status" class="p-gutter-md rounded-DEFAULT bg-success/20 border border-success/50 flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-success shrink-0" aria-hidden="true">check_circle</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Account created! Setting up your class...</p>
+        </div>
+
+        <form id="signup-form" novalidate class="flex flex-col gap-gutter-sm">
+          <!-- Full Name -->
+          <div class="field-stagger stagger-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="fullname-input" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Full Name</label>
+              <span id="name-badge" class="val-badge inline-flex items-center justify-center w-4 h-4" aria-hidden="true">
+                <svg viewBox="0 0 16 16" class="w-4 h-4">
+                  <path class="val-icon-path val-check-path" d="M3.5 8.5 L6.5 11.5 L12.5 4.5" fill="none" stroke="#22C55E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path class="val-icon-path val-err-path" d="M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5" fill="none" stroke="#FFB4AB" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="name-shell" class="input-shell relative flex items-center">
+              <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">person</span>
+              <input id="fullname-input" type="text" autocomplete="name" placeholder="Boobesh J" class="w-full min-h-[48px] pl-11 pr-gutter-lg rounded-DEFAULT bg-dark-surface-container-lowest/90 border border-dark-outline-variant/50 text-body-md text-dark-on-surface placeholder:text-dark-outline transition-all duration-200 focus:outline-none focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25">
+              <svg class="input-glow-svg pointer-events-none absolute bottom-0 left-3 right-3 h-1 w-[calc(100%-24px)]" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+                <line class="input-glow-line" x1="0" y1="2" x2="100" y2="2" stroke="#D2BBFF" stroke-width="1.5" stroke-linecap="round"></line>
+              </svg>
+            </div>
+            <p id="name-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-error">Enter your full name.</p>
+          </div>
+
+          <!-- Email Address -->
+          <div class="field-stagger stagger-2 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="email-input" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Email Address</label>
+              <span id="email-badge" class="val-badge inline-flex items-center justify-center w-4 h-4" aria-hidden="true">
+                <svg viewBox="0 0 16 16" class="w-4 h-4">
+                  <path class="val-icon-path val-check-path" d="M3.5 8.5 L6.5 11.5 L12.5 4.5" fill="none" stroke="#22C55E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path class="val-icon-path val-err-path" d="M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5" fill="none" stroke="#FFB4AB" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="email-shell" class="input-shell relative flex items-center">
+              <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">mail</span>
+              <input id="email-input" type="email" autocomplete="email" placeholder="rep@college.edu.in" class="w-full min-h-[48px] pl-11 pr-gutter-lg rounded-DEFAULT bg-dark-surface-container-lowest/90 border border-dark-outline-variant/50 text-body-md text-dark-on-surface placeholder:text-dark-outline transition-all duration-200 focus:outline-none focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25">
+              <svg class="input-glow-svg pointer-events-none absolute bottom-0 left-3 right-3 h-1 w-[calc(100%-24px)]" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+                <line class="input-glow-line" x1="0" y1="2" x2="100" y2="2" stroke="#D2BBFF" stroke-width="1.5" stroke-linecap="round"></line>
+              </svg>
+            </div>
+            <p id="email-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-error">Enter a valid college email address.</p>
+          </div>
+
+          <!-- Password + Strength Meter -->
+          <div class="field-stagger stagger-3 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="password-input" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Password</label>
+              <span id="password-badge" class="val-badge inline-flex items-center justify-center w-4 h-4" aria-hidden="true">
+                <svg viewBox="0 0 16 16" class="w-4 h-4">
+                  <path class="val-icon-path val-check-path" d="M3.5 8.5 L6.5 11.5 L12.5 4.5" fill="none" stroke="#22C55E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path class="val-icon-path val-err-path" d="M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5" fill="none" stroke="#FFB4AB" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="password-shell" class="input-shell relative flex items-center">
+              <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="password-input" type="password" autocomplete="new-password" placeholder="Create a password" class="w-full min-h-[48px] pl-11 pr-12 rounded-DEFAULT bg-dark-surface-container-lowest/90 border border-dark-outline-variant/50 text-body-md text-dark-on-surface placeholder:text-dark-outline transition-all duration-200 focus:outline-none focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25">
+              <button id="toggle-password" type="button" aria-label="Show password" data-visible="false" class="eye-toggle absolute right-0 w-[48px] h-[48px] rounded-lg inline-flex items-center justify-center text-dark-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <circle class="eye-pupil" cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+                  <line class="eye-slash" x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></line>
+                </svg>
+              </button>
+              <svg class="input-glow-svg pointer-events-none absolute bottom-0 left-3 right-3 h-1 w-[calc(100%-24px)]" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+                <line class="input-glow-line" x1="0" y1="2" x2="100" y2="2" stroke="#D2BBFF" stroke-width="1.5" stroke-linecap="round"></line>
+              </svg>
+            </div>
+            <!-- Password Strength Bar -->
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+              <div class="flex-1 grid grid-cols-4 gap-gutter-xs">
+                <span class="h-1 rounded-full bg-dark-surface-container-highest overflow-hidden"><span id="str-1" class="str-fill block w-full h-full rounded-full"></span></span>
+                <span class="h-1 rounded-full bg-dark-surface-container-highest overflow-hidden"><span id="str-2" class="str-fill block w-full h-full rounded-full"></span></span>
+                <span class="h-1 rounded-full bg-dark-surface-container-highest overflow-hidden"><span id="str-3" class="str-fill block w-full h-full rounded-full"></span></span>
+                <span class="h-1 rounded-full bg-dark-surface-container-highest overflow-hidden"><span id="str-4" class="str-fill block w-full h-full rounded-full"></span></span>
+              </div>
+              <span id="str-label" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Min 8 chars</span>
+            </div>
+            <p id="password-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-error">Password must be at least 8 characters.</p>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="field-stagger stagger-4 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="confirm-input" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Confirm Password</label>
+              <span id="confirm-badge" class="val-badge inline-flex items-center justify-center w-4 h-4" aria-hidden="true">
+                <svg viewBox="0 0 16 16" class="w-4 h-4">
+                  <path class="val-icon-path val-check-path" d="M3.5 8.5 L6.5 11.5 L12.5 4.5" fill="none" stroke="#22C55E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path class="val-icon-path val-err-path" d="M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5" fill="none" stroke="#FFB4AB" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="confirm-shell" class="input-shell relative flex items-center">
+              <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">verified_user</span>
+              <input id="confirm-input" type="password" autocomplete="new-password" placeholder="Re-enter password" class="w-full min-h-[48px] pl-11 pr-12 rounded-DEFAULT bg-dark-surface-container-lowest/90 border border-dark-outline-variant/50 text-body-md text-dark-on-surface placeholder:text-dark-outline transition-all duration-200 focus:outline-none focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25">
+              <button id="toggle-confirm" type="button" aria-label="Show confirm password" data-visible="false" class="eye-toggle absolute right-0 w-[48px] h-[48px] rounded-lg inline-flex items-center justify-center text-dark-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <circle class="eye-pupil" cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+                  <line class="eye-slash" x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></line>
+                </svg>
+              </button>
+              <svg class="input-glow-svg pointer-events-none absolute bottom-0 left-3 right-3 h-1 w-[calc(100%-24px)]" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+                <line class="input-glow-line" x1="0" y1="2" x2="100" y2="2" stroke="#D2BBFF" stroke-width="1.5" stroke-linecap="round"></line>
+              </svg>
+            </div>
+            <p id="confirm-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-dark-error">Passwords do not match.</p>
+          </div>
+
+          <!-- Large White "Create Account" Button with Purple Text -->
+          <button id="signup-submit" data-component-id="button-auth-surface" data-component-type="button" data-component-variant="primary" type="submit" class="field-stagger stagger-5 mt-gutter-xs w-full min-h-[48px] px-gutter-xl py-gutter-md rounded-lg bg-light-surface-container-lowest text-light-primary shadow-lg transition-transform duration-state-change ease-state-change active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-surface-container inline-flex items-center justify-center gap-gutter-sm">
+            <svg id="signup-spinner" hidden viewBox="0 0 20 20" class="w-4 h-4 login-ring shrink-0" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="2.2"></circle>
+              <path d="M10 2.5 A7.5 7.5 0 0 1 17.5 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+            <span id="signup-label" data-design-text-token="label-lg" class="text-label-lg font-label font-semibold">Create Account</span>
+          </button>
+        </form>
+
+      </div>
+    </section>
+
+    <!-- Compact Interactive State Switcher + Gesture Inset -->
+    <footer class="relative z-10 w-full px-gutter-lg pb-gutter-md pt-gutter-xs flex flex-col items-center gap-gutter-sm">
+      <div aria-label="Preview create account states" class="flex flex-wrap items-center justify-center gap-gutter-xs">
+        <button type="button" data-preview="empty" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container/70 border border-dark-outline-variant/40 font-label text-label-sm text-dark-on-surface-variant">Empty</button>
+        <button type="button" data-preview="focused" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container/70 border border-dark-outline-variant/40 font-label text-label-sm text-dark-on-surface-variant">Focused</button>
+        <button type="button" data-preview="invalid" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container/70 border border-dark-outline-variant/40 font-label text-label-sm text-dark-error">Invalid</button>
+        <button type="button" data-preview="valid" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container/70 border border-dark-outline-variant/40 font-label text-label-sm text-success">Valid</button>
+        <button type="button" data-preview="submitting" class="px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container/70 border border-dark-outline-variant/40 font-label text-label-sm text-dark-primary">Submitting</button>
+      </div>
+      <div aria-hidden="true" class="w-28 h-1 rounded-full bg-dark-on-surface/30"></div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      var novaBot = document.getElementById('nova-bot');
+      var botAntenna = document.getElementById('bot-antenna');
+      var botLabel = document.getElementById('bot-status-label');
+      var nameInput = document.getElementById('fullname-input');
+      var emailInput = document.getElementById('email-input');
+      var pwInput = document.getElementById('password-input');
+      var confirmInput = document.getElementById('confirm-input');
+      var nameShell = document.getElementById('name-shell');
+      var emailShell = document.getElementById('email-shell');
+      var pwShell = document.getElementById('password-shell');
+      var cfShell = document.getElementById('confirm-shell');
+      var nameBadge = document.getElementById('name-badge');
+      var emailBadge = document.getElementById('email-badge');
+      var pwBadge = document.getElementById('password-badge');
+      var cfBadge = document.getElementById('confirm-badge');
+      var togglePw = document.getElementById('toggle-password');
+      var toggleCf = document.getElementById('toggle-confirm');
+      var tabSignin = document.getElementById('tab-signin');
+      var tabSignup = document.getElementById('tab-signup');
+      var form = document.getElementById('signup-form');
+      var card = document.getElementById('signup-card');
+      var nameErr = document.getElementById('name-error');
+      var emailErr = document.getElementById('email-error');
+      var pwErr = document.getElementById('password-error');
+      var cfErr = document.getElementById('confirm-error');
+      var successBanner = document.getElementById('signup-success');
+      var submitBtn = document.getElementById('signup-submit');
+      var submitLabel = document.getElementById('signup-label');
+      var submitSpinner = document.getElementById('signup-spinner');
+      var bars = [
+        document.getElementById('str-1'),
+        document.getElementById('str-2'),
+        document.getElementById('str-3'),
+        document.getElementById('str-4')
+      ];
+      var strLabel = document.getElementById('str-label');
+
+      function setBotState(state) {
+        novaBot.setAttribute('data-state', state);
+        if (state === 'hiding') {
+          botAntenna.setAttribute('fill', '#EC4899');
+          botLabel.textContent = 'Nova AI • Privacy Shield';
+        } else if (state === 'attentive') {
+          botAntenna.setAttribute('fill', '#22C55E');
+          botLabel.textContent = 'Nova AI • Listening';
+        } else {
+          botAntenna.setAttribute('fill', '#8B5CF6');
+          botLabel.textContent = 'Nova AI • Ready';
+        }
+      }
+
+      function setBadge(badge, state) {
+        if (state === null) {
+          badge.removeAttribute('data-valid');
+        } else {
+          badge.setAttribute('data-valid', state ? 'true' : 'false');
+        }
+      }
+
+      function clearFocus() {
+        [nameShell, emailShell, pwShell, cfShell].forEach(function (el) { el.removeAttribute('data-focused'); });
+      }
+
+      function updateStrength(val) {
+        var score = 0;
+        if (val.length >= 4) score++;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        var colors = ['bg-absent', 'bg-leave', 'bg-on-duty', 'bg-present'];
+        var labels = ['Weak', 'Fair', 'Good', 'Strong'];
+        bars.forEach(function (b, idx) {
+          var active = idx < score;
+          b.className = 'str-fill block w-full h-full rounded-full ' + (active ? colors[score - 1] : 'bg-transparent');
+          b.setAttribute('data-active', active ? 'true' : 'false');
+        });
+        strLabel.textContent = score > 0 ? labels[score - 1] : 'Min 8 chars';
+      }
+
+      function clearAll() {
+        clearFocus();
+        [nameErr, emailErr, pwErr, cfErr, successBanner, submitSpinner].forEach(function (el) { el.setAttribute('hidden', ''); });
+        [nameBadge, emailBadge, pwBadge, cfBadge].forEach(function (b) { setBadge(b, null); });
+        submitLabel.textContent = 'Create Account';
+        submitBtn.removeAttribute('disabled');
+        card.classList.remove('shake-error');
+      }
+
+      function setActiveTab(isSignup) {
+        tabSignup.setAttribute('aria-selected', isSignup ? 'true' : 'false');
+        tabSignin.setAttribute('aria-selected', isSignup ? 'false' : 'true');
+        if (isSignup) {
+          tabSignup.classList.add('tab-active-gradient', 'text-dark-on-primary-container');
+          tabSignup.classList.remove('text-dark-on-surface-variant');
+          tabSignin.classList.remove('tab-active-gradient', 'text-dark-on-primary-container');
+          tabSignin.classList.add('text-dark-on-surface-variant');
+        } else {
+          tabSignin.classList.add('tab-active-gradient', 'text-dark-on-primary-container');
+          tabSignin.classList.remove('text-dark-on-surface-variant');
+          tabSignup.classList.remove('tab-active-gradient', 'text-dark-on-primary-container');
+          tabSignup.classList.add('text-dark-on-surface-variant');
+        }
+      }
+
+      tabSignin.addEventListener('click', function () { setActiveTab(false); });
+      tabSignup.addEventListener('click', function () { setActiveTab(true); });
+
+      [nameInput, emailInput].forEach(function (el) {
+        el.addEventListener('focus', function () { clearFocus(); setBotState('attentive'); });
+        el.addEventListener('blur', function () { setBotState('idle'); });
+      });
+
+      [pwInput, confirmInput].forEach(function (el) {
+        el.addEventListener('focus', function () { clearFocus(); setBotState('hiding'); });
+        el.addEventListener('input', function () { setBotState('hiding'); });
+        el.addEventListener('blur', function () { setBotState('idle'); });
+      });
+
+      nameInput.addEventListener('input', function () {
+        setBadge(nameBadge, nameInput.value.trim().length > 0 ? true : null);
+      });
+      emailInput.addEventListener('input', function () {
+        var v = emailInput.value.trim();
+        setBadge(emailBadge, v.length === 0 ? null : v.indexOf('@') > 0 && v.indexOf('.') > v.indexOf('@'));
+      });
+      pwInput.addEventListener('input', function () {
+        var val = pwInput.value || '';
+        updateStrength(val);
+        setBadge(pwBadge, val.length === 0 ? null : val.length >= 8);
+      });
+      confirmInput.addEventListener('input', function () {
+        var val = confirmInput.value || '';
+        setBadge(cfBadge, val.length === 0 ? null : val === pwInput.value && val.length >= 8);
+      });
+
+      function bindToggle(btn, input, label) {
+        btn.addEventListener('click', function () {
+          var isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.setAttribute('data-visible', isHidden ? 'true' : 'false');
+          btn.setAttribute('aria-label', isHidden ? 'Hide ' + label : 'Show ' + label);
+        });
+      }
+      bindToggle(togglePw, pwInput, 'password');
+      bindToggle(toggleCf, confirmInput, 'confirm password');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearAll();
+        var valid = true;
+        var nOk = nameInput.value.trim().length > 0;
+        var eOk = emailInput.value && emailInput.value.indexOf('@') !== -1;
+        var pOk = pwInput.value && pwInput.value.length >= 8;
+        var cOk = confirmInput.value === pwInput.value && !!confirmInput.value;
+        setBadge(nameBadge, nOk);
+        setBadge(emailBadge, eOk);
+        setBadge(pwBadge, pOk);
+        setBadge(cfBadge, cOk);
+        if (!nOk) { nameErr.removeAttribute('hidden'); valid = false; }
+        if (!eOk) { emailErr.removeAttribute('hidden'); valid = false; }
+        if (!pOk) { pwErr.removeAttribute('hidden'); valid = false; }
+        if (!cOk) { cfErr.removeAttribute('hidden'); valid = false; }
+        if (!valid) {
+          card.classList.add('shake-error');
+          return;
+        }
+        submitSpinner.removeAttribute('hidden');
+        submitLabel.textContent = 'Creating...';
+        submitBtn.setAttribute('disabled', 'true');
+        successBanner.removeAttribute('hidden');
+      });
+
+      document.querySelectorAll('[data-preview]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-preview');
+          clearAll();
+          if (mode === 'empty') {
+            nameInput.value = '';
+            emailInput.value = '';
+            pwInput.value = '';
+            confirmInput.value = '';
+            updateStrength('');
+            setBotState('idle');
+          } else if (mode === 'focused') {
+            emailShell.setAttribute('data-focused', 'true');
+            setBotState('attentive');
+          } else if (mode === 'invalid') {
+            nameInput.value = '';
+            emailInput.value = 'invalid-email';
+            pwInput.value = '1234';
+            confirmInput.value = '123';
+            updateStrength('1234');
+            [nameBadge, emailBadge, pwBadge, cfBadge].forEach(function (b) { setBadge(b, false); });
+            [nameErr, emailErr, pwErr, cfErr].forEach(function (el) { el.removeAttribute('hidden'); });
+            card.classList.add('shake-error');
+            setBotState('idle');
+          } else if (mode === 'valid') {
+            nameInput.value = 'Boobesh J';
+            emailInput.value = 'rep@college.edu.in';
+            pwInput.value = 'Nova@2026!';
+            confirmInput.value = 'Nova@2026!';
+            updateStrength('Nova@2026!');
+            [nameBadge, emailBadge, pwBadge, cfBadge].forEach(function (b) { setBadge(b, true); });
+            setBotState('attentive');
+          } else if (mode === 'submitting') {
+            nameInput.value = 'Boobesh J';
+            emailInput.value = 'rep@college.edu.in';
+            pwInput.value = 'Nova@2026!';
+            confirmInput.value = 'Nova@2026!';
+            updateStrength('Nova@2026!');
+            [nameBadge, emailBadge, pwBadge, cfBadge].forEach(function (b) { setBadge(b, true); });
+            submitSpinner.removeAttribute('hidden');
+            submitLabel.textContent = 'Creating...';
+            submitBtn.setAttribute('disabled', 'true');
+            successBanner.removeAttribute('hidden');
+            setBotState('attentive');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>
