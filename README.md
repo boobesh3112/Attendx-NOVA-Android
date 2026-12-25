@@ -43,3 +43,23 @@ Native Kotlin + Jetpack Compose + Material 3 attendance manager for college clas
 - **Release Signing (Blocked in AI Studio):** `app/build.gradle.kts` keeps `release` wired to `debugConfig` because AI Studio build rules prohibit modifying `signingConfigs` / `signingConfig` assignments. Outside AI Studio, update `debug` to use Android's default debug key (removing the `${rootDir}/debug.keystore` requirement for clean checkouts) and leave `release` unsigned or wired to external environment-variable credentials before publishing any APK/AAB.
 - **Faculty Distribution Metric (Pending Owner Confirmation):** `Stitch Designs/analytics_reports/screen.png` labels the card `"Sessions logged"`, while the previous Android code counted `"Weekly slots"` from timetable periods and the original web source is absent. The pie chart currently measures **assigned non-break timetable periods** (explicitly labeled on-screen) until you confirm whether it should switch to logged attendance sessions.
 - **Verification Scope:** Compilation, `assembleDebug`, and **59/59** automated JVM/Robolectric tests pass locally (`AttendXCoreTest`: 9, `AttendXRepositoryPersistenceTest`: 4, `BackupCodecAndExportTest`: 7, `DashboardMetricsTest`: 7, `MarkAttendanceFeaturesTest`: 6, `NavigationScheduleReportsTest`: 5, `NetworkAndChatTest`: 4, `ProfileExpansionTest`: 4, `SettingsAreaTest`: 8, `StudentCodeEncoderTest`: 5). Physical camera QR/barcode scanning, Profile hub & 8 subpage visual parity against reference screenshots in Dark/Light/AMOLED + large-text, keyboard/FAB layout, `POST_NOTIFICATIONS` runtime dialog, TTS/chime/vibration/accelerometer feel, `OpenDocument` restore picker, More/dock transitions, Mark Attendance swipe-vs-scroll feel, WhatsApp/email/share-sheet/GitHub intents, Photo Picker/EXIF device interaction, `ConnectivityManager` live network transitions, emulator screenshots, visual PDF inspection, and on-device TalkBack verification are **NOT RUN** in this container and require Android Studio / an emulator / a physical device.
+
+## Saving Numbered Debug APKs (`apk/version N.apk`)
+Run the standalone Gradle task **only when you explicitly want a new archived debug APK**:
+
+- **Command line (Linux/macOS):** `./gradlew saveDebugApk`
+- **Android Studio:** Open the **Gradle** tool window and run **AttendX Nova → Tasks → build → saveDebugApk** (works on Windows, macOS, and Linux; note `gradlew.bat` is not currently checked into the repo root).
+
+How it works:
+- Runs `:app:assembleDebug` first; if the build fails, nothing is copied and no success message is printed.
+- Delegates to the zero-dependency cross-platform helper `gradle/scripts/ApkVersionSaver.java`, which verifies `app/build/outputs/apk/debug/output-metadata.json` belongs to the `debug` variant (refusing non-debug variants or unsafe paths) and checks the APK is non-empty.
+- Creates `apk/` only after validating the built APK, scans for the highest entry matching the exact pattern `version N.apk` (positive integer `N` with no leading zeros), and copies to `version (N + 1).apk` (starting at `version 1.apk` when none match). Existing APKs and unrelated/malformed files are never overwritten or deleted.
+- Never runs during Gradle sync, incremental builds, tests, or normal `./gradlew :app:assembleDebug`.
+- **Concurrency safety:** Serializes concurrent runs with both an in-process `ReentrantLock` and an OS `FileLock` at `.gradle/save-debug-apk.lock`, stages into a temporary `.tmp` file inside `apk/`, verifies byte size, and publishes with non-overwriting semantics (`Files.createLink`, falling back to exclusive `Files.copy` without `REPLACE_EXISTING`).
+- **Git tracking:** `.gitignore` already ignores `*.apk` (and `.gradle/`), so `apk/version N.apk` files (~20 MB binaries) are kept out of Git history automatically. Nothing is committed or uploaded automatically, and `.gitignore` was left unchanged — let me know if you want `apk/` added explicitly to `.gitignore` or tracked differently.
+- **Signing note:** In this AI Studio environment, `app/build.gradle.kts` signs `debug` (and currently `release`) using `${rootDir}/debug.keystore` because AI Studio rules prohibit modifying `signingConfigs`/`signingConfig`. Outside AI Studio, keep `debug` on Android's standard debug signing key and never ship a `release` build signed with a debug key.
+- **Test the numbering helper:**
+  ```sh
+  TMP_CLASSES=$(mktemp -d) && trap "rm -rf $TMP_CLASSES" EXIT && javac -d "$TMP_CLASSES" gradle/scripts/ApkVersionSaver.java gradle/scripts/ApkVersionSaverTest.java && java -cp "$TMP_CLASSES" ApkVersionSaverTest gradle/scripts/ApkVersionSaver.java
+  ```
+
