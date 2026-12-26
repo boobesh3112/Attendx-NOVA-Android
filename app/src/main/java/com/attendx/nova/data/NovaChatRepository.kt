@@ -11,6 +11,7 @@ import kotlinx.coroutines.withTimeout
 data class NovaChatUiState(
     val messages: List<NovaChatMessage> = emptyList(),
     val isTyping: Boolean = false,
+    val streamingText: String = "",
     val isOffline: Boolean = false,
     val backendConfigured: Boolean = false,
     val backendStatusLabel: String = "Backend Not Configured",
@@ -21,12 +22,12 @@ data class NovaChatUiState(
 
 /**
  * Manages Nova chat state, explicit privacy consent, offline checks, timeouts, cancellation,
- * and idempotent retry without duplicating user messages.
+ * live streaming text, and idempotent retry without duplicating user messages.
  */
 class NovaChatRepository(
     private val service: NovaChatService,
     private val isOnlineProvider: () -> Boolean,
-    private val timeoutMs: Long = 15_000L,
+    private val timeoutMs: Long = 60_000L,
     private val clockMs: () -> Long = { System.currentTimeMillis() }
 ) {
     private val _state = MutableStateFlow(
@@ -52,11 +53,20 @@ class NovaChatRepository(
 
     fun clearConversation() {
         _state.update {
-            it.copy(messages = emptyList(), isTyping = false, bannerError = null, pendingRetryMessageId = null)
+            it.copy(
+                messages = emptyList(),
+                isTyping = false,
+                streamingText = "",
+                bannerError = null,
+                pendingRetryMessageId = null
+            )
         }
     }
 
-    suspend fun sendUserMessage(rawText: String): NovaChatResult {
+    suspend fun sendUserMessage(
+        rawText: String,
+        companionId: String = CompanionStyle.ALEX.id
+    ): NovaChatResult {
         val text = rawText.trim()
         if (text.isEmpty()) {
             return NovaChatResult.InvalidResponse("Enter a message before sending.")
@@ -80,11 +90,14 @@ class NovaChatRepository(
                 pendingRetryMessageId = null
             )
         }
-        return dispatchForExistingMessage(userMsg.id, text)
+        return dispatchForExistingMessage(userMsg.id, text, companionId)
     }
 
     /** Retries a failed user message in-place without creating a duplicate message bubble. */
-    suspend fun retryMessage(messageId: String): NovaChatResult {
+    suspend fun retryMessage(
+        messageId: String,
+        companionId: String = CompanionStyle.ALEX.id
+    ): NovaChatResult {
         val existing = _state.value.messages.firstOrNull { it.id == messageId && it.role == ChatRole.USER }
             ?: return NovaChatResult.Error("Message not found for retry.")
         _state.update { st ->
@@ -96,10 +109,14 @@ class NovaChatRepository(
                 pendingRetryMessageId = null
             )
         }
-        return dispatchForExistingMessage(existing.id, existing.text)
+        return dispatchForExistingMessage(existing.id, existing.text, companionId)
     }
 
-    private suspend fun dispatchForExistingMessage(messageId: String, text: String): NovaChatResult {
+    private suspend fun dispatchForExistingMessage(
+        messageId: String,
+        text: String,
+        companionId: String
+    ): NovaChatResult {
         val online = isOnlineProvider()
         _state.update { it.copy(isOffline = !online) }
         if (!online) {
@@ -122,23 +139,29 @@ class NovaChatRepository(
             requestId = messageId,
             message = text,
             history = priorHistory,
-            userConsentedExternalProcessing = _state.value.privacyAccepted
+            userConsentedExternalProcessing = _state.value.privacyAccepted,
+            companionId = companionId
         )
 
-        _state.update { it.copy(isTyping = true) }
+        _state.update { it.copy(isTyping = true, streamingText = "") }
         val result: NovaChatResult = try {
             withTimeout(timeoutMs) {
-                service.sendMessage(request)
+                service.sendMessageStreaming(request) { partial ->
+                    if (partial.isNotEmpty()) {
+                        _state.update { it.copy(streamingText = partial) }
+                    }
+                }
             }
         } catch (_: TimeoutCancellationException) {
             NovaChatResult.Timeout()
-        } catch (_: CancellationException) {
-            NovaChatResult.Cancelled
+        } catch (e: CancellationException) {
+            _state.update { it.copy(isTyping = false, streamingText = "") }
+            throw e
         } catch (e: Exception) {
-            NovaChatResult.Error(e.message ?: "Unexpected error communicating with Nova backend.")
+            NovaChatResult.Error(e.message ?: "Unexpected error communicating with Nova AI.")
         }
 
-        _state.update { it.copy(isTyping = false) }
+        _state.update { it.copy(isTyping = false, streamingText = "") }
 
         return when (result) {
             is NovaChatResult.Success -> {

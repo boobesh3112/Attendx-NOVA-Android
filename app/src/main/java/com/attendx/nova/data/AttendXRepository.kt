@@ -6,6 +6,8 @@ import com.attendx.nova.model.ActivityEntry
 import com.attendx.nova.model.AppPreferences
 import com.attendx.nova.model.AttendanceSession
 import com.attendx.nova.model.AttendanceStatus
+import com.attendx.nova.model.AuthMode
+import com.attendx.nova.model.AuthSession
 import com.attendx.nova.model.BackupHistoryEntry
 import com.attendx.nova.model.ClassProfile
 import com.attendx.nova.model.Faculty
@@ -34,7 +36,8 @@ data class PersistedData(
 class AttendXRepository(
     context: Context,
     private val prefs: SharedPreferences = context.applicationContext.getSharedPreferences("attendx_nova_v2", Context.MODE_PRIVATE),
-    private val legacyPrefs: SharedPreferences = context.applicationContext.getSharedPreferences("attendx_native", Context.MODE_PRIVATE)
+    private val legacyPrefs: SharedPreferences = context.applicationContext.getSharedPreferences("attendx_native", Context.MODE_PRIVATE),
+    private val authPrefs: SharedPreferences = context.applicationContext.getSharedPreferences(AUTH_PREFS_NAME, Context.MODE_PRIVATE)
 ) {
 
     fun loadAll(): PersistedData {
@@ -194,6 +197,8 @@ class AttendXRepository(
             .put("lowAttendanceThreshold", p.lowAttendanceThreshold)
             .put("onboardingCompleted", p.onboardingCompleted)
             .put("termsAccepted", p.termsAccepted)
+            .put("privacyAccepted", p.privacyAccepted)
+            .put("onboardingStepIndex", p.onboardingStepIndex.coerceIn(0, 6))
             .put("lastBackupAtMs", p.lastBackupAtMs)
             .put("dynamicThemeEnabled", p.dynamicThemeEnabled)
             .put("animatedIconsEnabled", p.animatedIconsEnabled)
@@ -230,6 +235,8 @@ class AttendXRepository(
                 lowAttendanceThreshold = o.optInt("lowAttendanceThreshold", 75),
                 onboardingCompleted = o.optBoolean("onboardingCompleted", false),
                 termsAccepted = o.optBoolean("termsAccepted", false),
+                privacyAccepted = o.optBoolean("privacyAccepted", false),
+                onboardingStepIndex = o.optInt("onboardingStepIndex", 0).coerceIn(0, 6),
                 lastBackupAtMs = o.optLong("lastBackupAtMs", 0L),
                 dynamicThemeEnabled = o.optBoolean("dynamicThemeEnabled", false),
                 animatedIconsEnabled = o.optBoolean("animatedIconsEnabled", true),
@@ -712,5 +719,88 @@ class AttendXRepository(
         val cacheRoot = context.applicationContext.cacheDir
         val exportCacheDir = File(cacheRoot, "exports")
         return StorageCalculator.clearExportCacheSafely(exportCacheDir, cacheRoot)
+    }
+
+    // --- Private Auth Session & Migration State (attendx_auth_private.xml, excluded from backups) ---
+
+    fun loadAuthSession(): AuthSession {
+        val isAuth = authPrefs.getBoolean("is_authenticated", false)
+        if (!isAuth) return AuthSession()
+        val modeName = authPrefs.getString("auth_mode", AuthMode.NONE.name)
+        val mode = AuthMode.entries.firstOrNull { it.name == modeName } ?: AuthMode.NONE
+        if (mode == AuthMode.NONE) return AuthSession()
+        return AuthSession(
+            isAuthenticated = true,
+            mode = mode,
+            userId = authPrefs.getString("user_id", "").orEmpty(),
+            displayName = authPrefs.getString("display_name", "").orEmpty(),
+            email = authPrefs.getString("email", "").orEmpty(),
+            phoneNumber = authPrefs.getString("phone_number", "").orEmpty(),
+            photoUrl = authPrefs.getString("photo_url", "").orEmpty(),
+            rememberedDevice = authPrefs.getBoolean("remembered_device", false),
+            signedInAtMs = authPrefs.getLong("signed_in_at_ms", 0L)
+        )
+    }
+
+    fun saveAuthSession(session: AuthSession) {
+        authPrefs.edit()
+            .putBoolean("is_authenticated", session.isAuthenticated)
+            .putString("auth_mode", session.mode.name)
+            .putString("user_id", session.userId)
+            .putString("display_name", session.displayName)
+            .putString("email", session.email)
+            .putString("phone_number", session.phoneNumber)
+            .putString("photo_url", session.photoUrl)
+            .putBoolean("remembered_device", session.rememberedDevice)
+            .putLong("signed_in_at_ms", session.signedInAtMs)
+            .commit()
+    }
+
+    fun clearAuthSession() {
+        authPrefs.edit()
+            .putBoolean("is_authenticated", false)
+            .putString("auth_mode", AuthMode.NONE.name)
+            .remove("user_id")
+            .remove("display_name")
+            .remove("email")
+            .remove("photo_url")
+            .remove("remembered_device")
+            .remove("signed_in_at_ms")
+            .commit()
+    }
+
+    fun loadRememberedEmail(): String = authPrefs.getString("remembered_email", "").orEmpty()
+
+    fun saveRememberedEmail(email: String) {
+        authPrefs.edit().putString("remembered_email", email.trim()).apply()
+    }
+
+    fun isMigrationConfirmed(): Boolean = authPrefs.getBoolean("migration_confirmed", false)
+
+    fun setMigrationConfirmed(confirmed: Boolean) {
+        authPrefs.edit().putBoolean("migration_confirmed", confirmed).commit()
+    }
+
+    /** Appends a non-sensitive login/unlock event (zero PINs, patterns, passwords, or salts). */
+    fun appendLoginHistory(entry: LoginHistoryEntry): List<LoginHistoryEntry> {
+        val current = readLoginHistory()
+        val updated = (listOf(entry) + current).take(40)
+        val arr = JSONArray()
+        updated.forEach { e ->
+            arr.put(
+                JSONObject()
+                    .put("id", e.id)
+                    .put("method", e.method)
+                    .put("status", e.status)
+                    .put("detail", e.detail)
+                    .put("timestampMs", e.timestampMs)
+            )
+        }
+        prefs.edit().putString("login_history", arr.toString()).apply()
+        return updated
+    }
+
+    companion object {
+        const val AUTH_PREFS_NAME = "attendx_auth_private"
     }
 }

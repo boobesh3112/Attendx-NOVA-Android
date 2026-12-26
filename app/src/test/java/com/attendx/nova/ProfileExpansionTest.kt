@@ -38,6 +38,18 @@ class ProfileExpansionTest {
     }
 
     @Test
+    fun inputFilters_stripInvalidEmailAndPhoneCharactersAndCapLength() {
+        assertEquals("rep.name@college.edu", ProfileValidation.filterEmailInput(" rep.name@@college.edu! "))
+        assertEquals("user+1@test.co", ProfileValidation.filterEmailInput("user+1@test.co#$"))
+        assertEquals("+91 98765 43210", ProfileValidation.filterPhoneInput("+91 abc98765+ 43210#"))
+        // Capped at 15 digits max
+        assertEquals("123456789012345", ProfileValidation.filterPhoneInput("1234567890123456789"))
+        assertNotNull(ProfileValidation.validateFullName(""))
+        assertNotNull(ProfileValidation.validateFullName("A"))
+        assertNull(ProfileValidation.validateFullName("Asha"))
+    }
+
+    @Test
     fun academicYear_supportsVariableDurationsAndManualOverride() {
         assertEquals(2027, ProfileValidation.suggestEndYear(2025, 2))
         assertEquals(2028, ProfileValidation.suggestEndYear(2025, 3))

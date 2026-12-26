@@ -89,7 +89,7 @@ fun SettingsAiCompanionScreen(
                         Text(active.tagline, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
                         Spacer(Modifier.height(2.dp))
                         StatusPill(
-                            text = if (backendConfigured) "Backend Connected" else "Backend Not Configured",
+                            text = if (backendConfigured) "Gemini AI Ready" else "AI Unavailable",
                             color = if (backendConfigured) Color(active.accentHex) else StatusLeave,
                             icon = if (backendConfigured) Icons.Rounded.AutoAwesome else Icons.Rounded.CloudOff
                         )
@@ -126,13 +126,13 @@ fun SettingsAiCompanionScreen(
             }
         }
 
-        // Honest backend / static asset notice
+        // Firebase AI Logic & privacy notice
         item {
             SettingsInfoBanner(
-                icon = Icons.Rounded.CloudOff,
-                tint = StatusLeave,
-                text = "Gemini API keys remain strictly on an approved backend proxy — never inside this Android app. " +
-                    "Static vector emblems are shown as a fallback for Live2D character rigs. Selecting \"None\" hides the floating assistant button without affecting attendance features."
+                icon = Icons.Rounded.AutoAwesome,
+                tint = if (backendConfigured) Color(active.accentHex) else StatusLeave,
+                text = "Nova Assistant runs on Gemini via Firebase AI Logic with App Check protection—no Gemini API key is stored in the app. " +
+                    "Student rosters and attendance logs are never sent automatically. Selecting \"None\" hides the floating assistant button without affecting attendance features."
             )
         }
     }

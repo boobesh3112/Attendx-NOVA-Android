@@ -9,37 +9,63 @@ import androidx.lifecycle.AndroidViewModel
 import com.attendx.nova.data.AttendXDefaults
 import com.attendx.nova.data.AttendXRepository
 import com.attendx.nova.data.AttendanceAnalytics
+import com.attendx.nova.data.AuthProfilePrefillHelper
+import com.attendx.nova.data.AuthService
+import com.attendx.nova.data.BackupReminderFrequency
+import com.attendx.nova.data.BiometricHardwareStatus
+import com.attendx.nova.data.CompanionStyle
+import com.attendx.nova.data.EntryFlowRouter
 import com.attendx.nova.data.FacultyLinkSync
+import com.attendx.nova.data.FirebaseConfigChecker
+import com.attendx.nova.data.FirebaseGoogleAuthService
+import com.attendx.nova.data.FirebaseNovaChatService
+import com.attendx.nova.data.FirebasePhoneAndMfaService
+import com.attendx.nova.data.LocalSecurityManager
+import com.attendx.nova.data.MfaActionResult
 import com.attendx.nova.data.NetworkMonitor
 import com.attendx.nova.data.NetworkStatusState
 import com.attendx.nova.data.NovaChatRepository
 import com.attendx.nova.data.NovaChatUiState
+import com.attendx.nova.data.SmsCodeDispatchEvent
 import com.attendx.nova.data.PeriodPalette
 import com.attendx.nova.data.PersistedData
 import com.attendx.nova.data.ReportExporter
-import com.attendx.nova.data.UnavailableNovaChatService
-import com.attendx.nova.data.BackupReminderFrequency
-import com.attendx.nova.data.CompanionStyle
 import com.attendx.nova.data.StorageBreakdown
 import com.attendx.nova.model.ActivityEntry
 import com.attendx.nova.model.AppDestination
+import com.attendx.nova.model.AppEntryStage
 import com.attendx.nova.model.AppPreferences
 import com.attendx.nova.model.AttendanceSession
 import com.attendx.nova.model.AttendanceStatus
+import com.attendx.nova.model.AuthMode
+import com.attendx.nova.model.AuthProviderConfigStatus
+import com.attendx.nova.model.AuthResult
+import com.attendx.nova.model.AuthSession
+import com.attendx.nova.model.AuthTab
 import com.attendx.nova.model.BackupHistoryEntry
 import com.attendx.nova.model.ClassProfile
 import com.attendx.nova.model.ExportFormat
 import com.attendx.nova.model.ExportScope
 import com.attendx.nova.model.Faculty
 import com.attendx.nova.model.Holiday
+import com.attendx.nova.model.LocalDataSummary
 import com.attendx.nova.model.LoginHistoryEntry
+import com.attendx.nova.model.MfaEnrollUiState
+import com.attendx.nova.model.MfaFactorInfo
+import com.attendx.nova.model.PasswordResetResult
+import com.attendx.nova.model.PendingMfaChallengeState
 import com.attendx.nova.model.Period
+import com.attendx.nova.model.PhoneAuthUiState
 import com.attendx.nova.model.SecondaryRoute
+import com.attendx.nova.model.SecuritySetupState
 import com.attendx.nova.model.Student
 import com.attendx.nova.ui.theme.AccentOption
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.ThemeMode
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,8 +75,15 @@ import java.time.LocalDate
 import java.util.UUID
 
 data class AttendXUiState(
-    val showSplash: Boolean = true,
-    val showOnboarding: Boolean = false,
+    val entryStage: AppEntryStage = AppEntryStage.INTRO,
+    val authInitialTab: AuthTab = AuthTab.SIGN_IN,
+    val authSession: AuthSession = AuthSession(),
+    val authConfigStatus: AuthProviderConfigStatus = AuthProviderConfigStatus(false, false, emptyList()),
+    val rememberedEmail: String = "",
+    val migrationConfirmed: Boolean = false,
+    val securityState: SecuritySetupState = SecuritySetupState(),
+    val biometricStatus: BiometricHardwareStatus = BiometricHardwareStatus.UNKNOWN,
+    val sessionUnlockedInMemory: Boolean = false,
     val currentTab: AppDestination = AppDestination.HOME,
     val secondaryRoute: SecondaryRoute = SecondaryRoute.NONE,
     val profile: ClassProfile = ClassProfile(),
@@ -74,6 +107,27 @@ data class AttendXUiState(
     val isSampleLoaded: Boolean = false,
     val avatarVersion: Int = 0
 ) {
+    val showSplash: Boolean get() = entryStage == AppEntryStage.INTRO
+    val showOnboarding: Boolean get() = entryStage == AppEntryStage.ONBOARDING
+
+    val localDataSummary: LocalDataSummary
+        get() = LocalDataSummary(
+            studentsCount = students.size,
+            sessionsCount = sessions.size,
+            periodsCount = periods.size,
+            facultyCount = faculty.size,
+            hasExistingData = students.isNotEmpty() || sessions.isNotEmpty() || faculty.isNotEmpty()
+        )
+
+    val resolvedOnboardingStep: Int
+        get() = EntryFlowRouter.resolveOnboardingStartStep(
+            savedStepIndex = preferences.onboardingStepIndex,
+            onboardingCompleted = preferences.onboardingCompleted,
+            termsAccepted = preferences.termsAccepted && preferences.privacyAccepted,
+            security = securityState,
+            biometricReadyOnDevice = biometricStatus == BiometricHardwareStatus.READY
+        )
+
     val themeMode: ThemeMode
         get() = ThemeMode.entries.firstOrNull { it.name == preferences.themeModeName } ?: ThemeMode.DARK
     val accentOption: AccentOption
@@ -95,9 +149,20 @@ data class AttendXUiState(
 class AttendXViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = AttendXRepository(application)
+    private val securityManager = LocalSecurityManager(application)
     private val networkMonitor = NetworkMonitor(application)
+    private val phoneMfaService = FirebasePhoneAndMfaService(
+        appContext = application,
+        isOnlineProvider = { networkMonitor.state.value.isOnline }
+    )
+    private val firebaseGoogleAuthService = FirebaseGoogleAuthService(
+        appContext = application,
+        isOnlineProvider = { networkMonitor.state.value.isOnline },
+        onMfaChallenge = { resolver -> phoneMfaService.captureMfaResolver(resolver) }
+    )
+    private var authService: AuthService = firebaseGoogleAuthService
     private val novaChatRepo = NovaChatRepository(
-        service = UnavailableNovaChatService(),
+        service = FirebaseNovaChatService(),
         isOnlineProvider = { networkMonitor.state.value.isOnline }
     )
     private val _state = MutableStateFlow(AttendXUiState())
@@ -105,13 +170,46 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
     val networkStatus: StateFlow<NetworkStatusState> = networkMonitor.state
     val novaChatState: StateFlow<NovaChatUiState> = novaChatRepo.state
 
+    private val _phoneAuthState = MutableStateFlow(PhoneAuthUiState())
+    val phoneAuthState: StateFlow<PhoneAuthUiState> = _phoneAuthState.asStateFlow()
+
+    private val _mfaChallengeState = MutableStateFlow<PendingMfaChallengeState?>(null)
+    val mfaChallengeState: StateFlow<PendingMfaChallengeState?> = _mfaChallengeState.asStateFlow()
+
+    private val _mfaEnrollState = MutableStateFlow(MfaEnrollUiState())
+    val mfaEnrollState: StateFlow<MfaEnrollUiState> = _mfaEnrollState.asStateFlow()
+
+    private val _enrolledMfaFactors = MutableStateFlow<List<MfaFactorInfo>>(emptyList())
+    val enrolledMfaFactors: StateFlow<List<MfaFactorInfo>> = _enrolledMfaFactors.asStateFlow()
+
+    private val _firebaseUserSignedIn = MutableStateFlow(false)
+    val firebaseUserSignedIn: StateFlow<Boolean> = _firebaseUserSignedIn.asStateFlow()
+
+    private var phoneCountdownJob: Job? = null
+    private var mfaChallengeCountdownJob: Job? = null
+    private var mfaEnrollCountdownJob: Job? = null
+
+    @Volatile
+    private var authChangedSinceInit = false
+
     init {
         val loaded = repo.loadAll()
+        val session = repo.loadAuthSession()
+        val remembered = repo.loadRememberedEmail().ifBlank { session.email }
+        val migrationConfirmed = repo.isMigrationConfirmed()
+        val security = securityManager.loadState()
+        val authConfig = authService.configStatus()
         val today = LocalDate.now()
         val todaySession = loaded.sessions.firstOrNull { it.dateIso == today.toString() && it.periodId == "daily" }
         _state.value = AttendXUiState(
-            showSplash = true,
-            showOnboarding = !loaded.preferences.onboardingCompleted && loaded.students.isEmpty(),
+            entryStage = AppEntryStage.INTRO,
+            authSession = session,
+            authConfigStatus = authConfig,
+            rememberedEmail = remembered,
+            migrationConfirmed = migrationConfirmed,
+            securityState = security,
+            biometricStatus = BiometricHardwareStatus.UNKNOWN,
+            sessionUnlockedInMemory = false,
             profile = loaded.profile,
             preferences = loaded.preferences,
             students = loaded.students,
@@ -122,17 +220,56 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             activities = loaded.activities,
             backupHistory = loaded.backupHistory,
             loginHistory = loaded.loginHistory,
-            storageBreakdown = repo.measureStorage(application),
+            storageBreakdown = StorageBreakdown(),
             selectedDate = today,
             selectedPeriodId = "daily",
             draftEntries = todaySession?.entries ?: emptyMap(),
             hasUnsavedDraft = false
         )
+        // Defer expensive Binder IPC, Firebase initialization, and filesystem scans off the main thread
+        // so MainActivity's first SurfaceSyncGroup frame commits quickly.
+        viewModelScope.launch(Dispatchers.IO) {
+            val bioStatus = LocalSecurityManager.checkStrongBiometric(application)
+            val storage = repo.measureStorage(application)
+            val restoredGoogleSession = if (!authChangedSinceInit && authService === firebaseGoogleAuthService) {
+                firebaseGoogleAuthService.currentFirebaseSession(rememberedDevice = true)
+            } else {
+                null
+            }
+            val signedInFirebase = phoneMfaService.isFirebaseUserSignedIn()
+            val factors = if (signedInFirebase) phoneMfaService.getEnrolledSmsFactors() else emptyList()
+            if (restoredGoogleSession != null && !authChangedSinceInit) {
+                repo.saveAuthSession(restoredGoogleSession)
+                val email = restoredGoogleSession.email.trim()
+                if (email.isNotBlank()) repo.saveRememberedEmail(email)
+            }
+            _firebaseUserSignedIn.value = signedInFirebase
+            _enrolledMfaFactors.value = factors
+            _state.update { current ->
+                val applyGoogle = restoredGoogleSession != null && !authChangedSinceInit
+                current.copy(
+                    biometricStatus = bioStatus,
+                    storageBreakdown = storage,
+                    authSession = if (applyGoogle) restoredGoogleSession!! else current.authSession,
+                    rememberedEmail = if (applyGoogle && current.rememberedEmail.isBlank()) {
+                        restoredGoogleSession!!.email
+                    } else {
+                        current.rememberedEmail
+                    }
+                )
+            }
+        }
         viewModelScope.launch {
             networkMonitor.state.collect { net ->
                 novaChatRepo.updateConnectivity(net.isOnline)
             }
         }
+    }
+
+    internal fun overrideAuthServiceForTesting(service: AuthService) {
+        authChangedSinceInit = true
+        authService = service
+        _state.update { it.copy(authConfigStatus = service.configStatus()) }
     }
 
     fun startNetworkMonitor() {
@@ -158,14 +295,16 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun sendNovaMessage(text: String) {
+        val companionId = _state.value.preferences.aiCompanionId
         viewModelScope.launch {
-            novaChatRepo.sendUserMessage(text)
+            novaChatRepo.sendUserMessage(text, companionId = companionId)
         }
     }
 
     fun retryNovaMessage(messageId: String) {
+        val companionId = _state.value.preferences.aiCompanionId
         viewModelScope.launch {
-            novaChatRepo.retryMessage(messageId)
+            novaChatRepo.retryMessage(messageId, companionId = companionId)
         }
     }
 
@@ -173,47 +312,702 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         novaChatRepo.clearConversation()
     }
 
-    fun dismissSplash() {
-        _state.update { it.copy(showSplash = false) }
+    // --- Entry Flow, Authentication & Local Security ---
+
+    fun refreshBiometricStatus() {
+        val bio = LocalSecurityManager.checkStrongBiometric(getApplication())
+        _state.update { it.copy(biometricStatus = bio) }
+    }
+
+    fun onIntroFinished() {
+        val s = _state.value
+        val bio = LocalSecurityManager.checkStrongBiometric(getApplication())
+        val next = EntryFlowRouter.stageAfterIntro(
+            session = s.authSession,
+            onboardingCompleted = s.preferences.onboardingCompleted,
+            hasExistingLocalData = s.localDataSummary.hasExistingData,
+            migrationConfirmed = s.migrationConfirmed,
+            security = s.securityState,
+            biometricReadyOnDevice = bio == BiometricHardwareStatus.READY,
+            sessionUnlockedInMemory = s.sessionUnlockedInMemory
+        )
+        _state.update { it.copy(entryStage = next, biometricStatus = bio) }
+    }
+
+    fun dismissSplash() = onIntroFinished()
+
+    fun onWelcomeGetStarted() {
+        _state.update { it.copy(entryStage = AppEntryStage.AUTH, authInitialTab = AuthTab.SIGN_IN) }
+    }
+
+    fun onAuthBack() {
+        _state.update { it.copy(entryStage = AppEntryStage.WELCOME) }
+    }
+
+    fun returnToAuthFromOnboarding(tab: AuthTab = AuthTab.SIGN_IN) {
+        _state.update { it.copy(entryStage = AppEntryStage.AUTH, authInitialTab = tab) }
+    }
+
+    suspend fun signInWithEmail(email: String, password: String, rememberDevice: Boolean): AuthResult {
+        val result = authService.signInWithEmail(email, password, rememberDevice)
+        if (result is AuthResult.Success) {
+            if (rememberDevice) repo.saveRememberedEmail(email) else repo.saveRememberedEmail("")
+            applyAuthenticatedSession(result.session, rememberedEmail = if (rememberDevice) email.trim() else "")
+        }
+        return result
+    }
+
+    suspend fun signUpWithEmail(fullName: String, email: String, password: String): AuthResult {
+        val result = authService.signUpWithEmail(fullName, email, password)
+        if (result is AuthResult.Success) {
+            repo.saveRememberedEmail(email)
+            applyAuthenticatedSession(result.session, rememberedEmail = email.trim())
+        }
+        return result
+    }
+
+    suspend fun authenticateWithGoogle(activityContext: Context, isSignUp: Boolean): AuthResult {
+        val svc = authService
+        val result = if (svc is FirebaseGoogleAuthService) {
+            svc.signInWithGoogleInteractive(activityContext, isSignUp)
+        } else {
+            svc.signInWithGoogle(isSignUp)
+        }
+        when (result) {
+            is AuthResult.Success -> {
+                val email = result.session.email.trim()
+                if (email.isNotBlank()) repo.saveRememberedEmail(email)
+                applyAuthenticatedSession(result.session, rememberedEmail = email)
+            }
+            is AuthResult.MfaRequired -> {
+                _mfaChallengeState.value = PendingMfaChallengeState(
+                    factors = result.factors,
+                    selectedFactorIndex = 0,
+                    infoMessage = result.message
+                )
+            }
+            else -> Unit
+        }
+        return result
+    }
+
+    suspend fun attemptSilentGoogleSignIn(activityContext: Context): AuthResult {
+        if (_state.value.authSession.isAuthenticated) return AuthResult.Cancelled
+        val svc = authService
+        if (svc !is FirebaseGoogleAuthService) return AuthResult.Cancelled
+        val result = svc.attemptAutoSignIn(activityContext)
+        when (result) {
+            is AuthResult.Success -> {
+                val email = result.session.email.trim()
+                if (email.isNotBlank()) repo.saveRememberedEmail(email)
+                applyAuthenticatedSession(result.session, rememberedEmail = email)
+            }
+            is AuthResult.MfaRequired -> {
+                _mfaChallengeState.value = PendingMfaChallengeState(
+                    factors = result.factors,
+                    selectedFactorIndex = 0,
+                    infoMessage = result.message
+                )
+            }
+            else -> Unit
+        }
+        return result
+    }
+
+    // --- Firebase Phone Authentication ---
+
+    fun resetPhoneAuthState() {
+        phoneCountdownJob?.cancel()
+        _phoneAuthState.value = PhoneAuthUiState()
+    }
+
+    fun startPhoneVerification(activityContext: Context, e164Phone: String, isResend: Boolean = false) {
+        _phoneAuthState.update {
+            it.copy(
+                phoneNumber = e164Phone.trim(),
+                isBusy = true,
+                errorMessage = null,
+                infoMessage = if (isResend) "Resending SMS code…" else "Sending SMS verification code…"
+            )
+        }
+        phoneMfaService.sendPhoneVerificationCode(
+            context = activityContext,
+            e164Phone = e164Phone,
+            isResend = isResend,
+            onEvent = { event ->
+                when (event) {
+                    is SmsCodeDispatchEvent.CodeSent -> {
+                        _phoneAuthState.update {
+                            it.copy(
+                                verificationId = event.verificationId,
+                                codeSent = true,
+                                isBusy = false,
+                                errorMessage = null,
+                                infoMessage = "SMS code sent. Enter the 6-digit code below."
+                            )
+                        }
+                        phoneCountdownJob?.cancel()
+                        phoneCountdownJob = viewModelScope.launch {
+                            for (sec in 60 downTo 0) {
+                                _phoneAuthState.update { it.copy(resendSecondsLeft = sec) }
+                                if (sec > 0) delay(1_000L)
+                            }
+                        }
+                    }
+                    is SmsCodeDispatchEvent.Failed -> {
+                        _phoneAuthState.update {
+                            it.copy(
+                                isBusy = false,
+                                errorMessage = event.message,
+                                infoMessage = null
+                            )
+                        }
+                    }
+                    is SmsCodeDispatchEvent.AutoVerified -> Unit
+                }
+            },
+            onAutoVerifiedCredential = { credential ->
+                viewModelScope.launch {
+                    val result = phoneMfaService.signInWithPhoneCredential(credential)
+                    handlePhoneOrMfaAuthResult(result)
+                }
+            }
+        )
+    }
+
+    suspend fun verifyPhoneSmsCode(smsCode: String): AuthResult {
+        val current = _phoneAuthState.value
+        _phoneAuthState.update { it.copy(isBusy = true, errorMessage = null) }
+        val result = phoneMfaService.verifyPhoneSmsCode(current.verificationId, smsCode)
+        handlePhoneOrMfaAuthResult(result)
+        return result
+    }
+
+    private fun handlePhoneOrMfaAuthResult(result: AuthResult) {
+        when (result) {
+            is AuthResult.Success -> {
+                phoneCountdownJob?.cancel()
+                _phoneAuthState.value = PhoneAuthUiState()
+                _mfaChallengeState.value = null
+                val email = result.session.email.trim()
+                if (email.isNotBlank()) repo.saveRememberedEmail(email)
+                applyAuthenticatedSession(result.session, rememberedEmail = _state.value.rememberedEmail)
+            }
+            is AuthResult.MfaRequired -> {
+                phoneCountdownJob?.cancel()
+                _phoneAuthState.value = PhoneAuthUiState()
+                _mfaChallengeState.value = PendingMfaChallengeState(
+                    factors = result.factors,
+                    selectedFactorIndex = 0,
+                    infoMessage = result.message
+                )
+            }
+            is AuthResult.Offline -> {
+                _phoneAuthState.update { it.copy(isBusy = false, errorMessage = result.message) }
+                _mfaChallengeState.update { cur -> cur?.copy(isBusy = false, errorMessage = result.message) }
+            }
+            is AuthResult.NotConfigured -> {
+                _phoneAuthState.update { it.copy(isBusy = false, errorMessage = result.message) }
+                _mfaChallengeState.update { cur -> cur?.copy(isBusy = false, errorMessage = result.message) }
+            }
+            is AuthResult.AccountConflict -> {
+                _phoneAuthState.update { it.copy(isBusy = false, errorMessage = result.message) }
+                _mfaChallengeState.update { cur -> cur?.copy(isBusy = false, errorMessage = result.message) }
+            }
+            is AuthResult.Error -> {
+                _phoneAuthState.update { it.copy(isBusy = false, errorMessage = result.message) }
+                _mfaChallengeState.update { cur -> cur?.copy(isBusy = false, errorMessage = result.message) }
+            }
+            AuthResult.Cancelled -> {
+                _phoneAuthState.update { it.copy(isBusy = false) }
+                _mfaChallengeState.update { cur -> cur?.copy(isBusy = false) }
+            }
+        }
+    }
+
+    // --- SMS Multi-Factor Authentication (Sign-In Challenge & Enrollment) ---
+
+    fun selectMfaChallengeFactor(index: Int) {
+        _mfaChallengeState.update { cur ->
+            cur?.copy(
+                selectedFactorIndex = index.coerceIn(0, (cur.factors.size - 1).coerceAtLeast(0)),
+                errorMessage = null
+            )
+        }
+    }
+
+    fun sendMfaChallengeCode(activityContext: Context, isResend: Boolean = false) {
+        val current = _mfaChallengeState.value ?: return
+        _mfaChallengeState.update {
+            it?.copy(
+                isBusy = true,
+                errorMessage = null,
+                infoMessage = if (isResend) "Resending 2FA SMS code…" else "Sending 2FA SMS code…"
+            )
+        }
+        phoneMfaService.sendMfaChallengeCode(
+            context = activityContext,
+            factorIndex = current.selectedFactorIndex,
+            isResend = isResend
+        ) { event ->
+            when (event) {
+                is SmsCodeDispatchEvent.CodeSent -> {
+                    _mfaChallengeState.update {
+                        it?.copy(
+                            verificationId = event.verificationId,
+                            codeSent = true,
+                            isBusy = false,
+                            errorMessage = null,
+                            infoMessage = "Enter the 6-digit SMS code to finish signing in."
+                        )
+                    }
+                    mfaChallengeCountdownJob?.cancel()
+                    mfaChallengeCountdownJob = viewModelScope.launch {
+                        for (sec in 60 downTo 0) {
+                            _mfaChallengeState.update { cur -> cur?.copy(resendSecondsLeft = sec) }
+                            if (sec > 0) delay(1_000L)
+                        }
+                    }
+                }
+                is SmsCodeDispatchEvent.Failed -> {
+                    _mfaChallengeState.update {
+                        it?.copy(isBusy = false, errorMessage = event.message, infoMessage = null)
+                    }
+                }
+                is SmsCodeDispatchEvent.AutoVerified -> Unit
+            }
+        }
+    }
+
+    suspend fun verifyMfaChallengeCode(smsCode: String): AuthResult {
+        val current = _mfaChallengeState.value
+            ?: return AuthResult.Error("Two-factor session expired. Please sign in again.")
+        _mfaChallengeState.update { it?.copy(isBusy = true, errorMessage = null) }
+        val result = phoneMfaService.resolveMfaChallenge(current.verificationId, smsCode)
+        handlePhoneOrMfaAuthResult(result)
+        return result
+    }
+
+    fun cancelMfaChallenge() {
+        mfaChallengeCountdownJob?.cancel()
+        phoneMfaService.clearPendingMfaChallenge()
+        _mfaChallengeState.value = null
+    }
+
+    fun refreshMfaFactors() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val signedIn = phoneMfaService.isFirebaseUserSignedIn()
+            val factors = if (signedIn) phoneMfaService.getEnrolledSmsFactors() else emptyList()
+            _firebaseUserSignedIn.value = signedIn
+            _enrolledMfaFactors.value = factors
+        }
+    }
+
+    fun resetMfaEnrollState() {
+        mfaEnrollCountdownJob?.cancel()
+        _mfaEnrollState.value = MfaEnrollUiState()
+    }
+
+    fun startMfaEnrollmentSms(activityContext: Context, e164Phone: String, isResend: Boolean = false) {
+        _mfaEnrollState.update {
+            it.copy(
+                phoneNumber = e164Phone.trim(),
+                isBusy = true,
+                errorMessage = null,
+                infoMessage = if (isResend) "Resending SMS code…" else "Sending verification code…"
+            )
+        }
+        viewModelScope.launch {
+            phoneMfaService.sendMfaEnrollmentCode(
+                context = activityContext,
+                e164Phone = e164Phone,
+                isResend = isResend
+            ) { event ->
+                when (event) {
+                    is SmsCodeDispatchEvent.CodeSent -> {
+                        _mfaEnrollState.update {
+                            it.copy(
+                                verificationId = event.verificationId,
+                                codeSent = true,
+                                isBusy = false,
+                                errorMessage = null,
+                                infoMessage = "Enter the 6-digit SMS code to enable 2FA."
+                            )
+                        }
+                        mfaEnrollCountdownJob?.cancel()
+                        mfaEnrollCountdownJob = viewModelScope.launch {
+                            for (sec in 60 downTo 0) {
+                                _mfaEnrollState.update { cur -> cur.copy(resendSecondsLeft = sec) }
+                                if (sec > 0) delay(1_000L)
+                            }
+                        }
+                    }
+                    is SmsCodeDispatchEvent.Failed -> {
+                        _mfaEnrollState.update {
+                            it.copy(isBusy = false, errorMessage = event.message, infoMessage = null)
+                        }
+                    }
+                    is SmsCodeDispatchEvent.AutoVerified -> Unit
+                }
+            }
+        }
+    }
+
+    fun completeMfaEnrollment(smsCode: String, displayName: String = "Primary Phone") {
+        val current = _mfaEnrollState.value
+        _mfaEnrollState.update { it.copy(isBusy = true, errorMessage = null) }
+        viewModelScope.launch {
+            when (val res = phoneMfaService.completeMfaEnrollment(current.verificationId, smsCode, displayName)) {
+                is MfaActionResult.Success -> {
+                    mfaEnrollCountdownJob?.cancel()
+                    _enrolledMfaFactors.value = res.factors
+                    _mfaEnrollState.value = MfaEnrollUiState()
+                    val history = repo.appendLoginHistory(
+                        LoginHistoryEntry(method = "SMS MFA", status = "Enrolled", detail = res.factors.lastOrNull()?.phoneNumberMasked.orEmpty())
+                    )
+                    _state.update { it.copy(loginHistory = history, snackbarMessage = res.message) }
+                }
+                is MfaActionResult.RecentLoginRequired -> {
+                    _mfaEnrollState.update { it.copy(isBusy = false, errorMessage = res.message) }
+                }
+                is MfaActionResult.Error -> {
+                    _mfaEnrollState.update { it.copy(isBusy = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun unenrollMfaFactor(factorUid: String) {
+        viewModelScope.launch {
+            when (val res = phoneMfaService.unenrollMfaFactor(factorUid)) {
+                is MfaActionResult.Success -> {
+                    _enrolledMfaFactors.value = res.factors
+                    val history = repo.appendLoginHistory(
+                        LoginHistoryEntry(method = "SMS MFA", status = "Removed")
+                    )
+                    _state.update { it.copy(loginHistory = history, snackbarMessage = res.message) }
+                }
+                is MfaActionResult.RecentLoginRequired -> {
+                    _state.update { it.copy(snackbarMessage = res.message) }
+                }
+                is MfaActionResult.Error -> {
+                    _state.update { it.copy(snackbarMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    suspend fun sendPasswordReset(email: String): PasswordResetResult {
+        return authService.sendPasswordReset(email)
+    }
+
+    fun continueLocalOnly(displayName: String, email: String, rememberEmail: Boolean) {
+        val cleanedName = displayName.trim().ifBlank { "Class Representative" }
+        val cleanedEmail = email.trim()
+        val session = AuthSession(
+            isAuthenticated = true,
+            mode = AuthMode.LOCAL_ONLY,
+            userId = "local_${UUID.randomUUID().toString().take(8)}",
+            displayName = cleanedName,
+            email = cleanedEmail,
+            rememberedDevice = rememberEmail,
+            signedInAtMs = System.currentTimeMillis()
+        )
+        val savedEmail = if (rememberEmail) cleanedEmail else ""
+        repo.saveRememberedEmail(savedEmail)
+        applyAuthenticatedSession(session, rememberedEmail = savedEmail)
+    }
+
+    private fun applyAuthenticatedSession(session: AuthSession, rememberedEmail: String) {
+        authChangedSinceInit = true
+        repo.saveAuthSession(session)
+        val s = _state.value
+        val mergedProfile = AuthProfilePrefillHelper.mergeIntoProfile(s.profile, session)
+        if (mergedProfile != s.profile) {
+            repo.saveProfile(mergedProfile)
+        }
+        val history = repo.appendLoginHistory(
+            LoginHistoryEntry(
+                method = session.mode.label,
+                status = "Signed In",
+                detail = session.email.ifBlank { session.displayName }
+            )
+        )
+        val bio = LocalSecurityManager.checkStrongBiometric(getApplication())
+        val next = EntryFlowRouter.stageAfterAuth(
+            onboardingCompleted = s.preferences.onboardingCompleted,
+            hasExistingLocalData = s.localDataSummary.hasExistingData,
+            migrationConfirmed = s.migrationConfirmed,
+            security = s.securityState,
+            biometricReadyOnDevice = bio == BiometricHardwareStatus.READY,
+            sessionUnlockedInMemory = true
+        )
+        _firebaseUserSignedIn.value = phoneMfaService.isFirebaseUserSignedIn()
+        _enrolledMfaFactors.value = if (_firebaseUserSignedIn.value) {
+            phoneMfaService.getEnrolledSmsFactors()
+        } else {
+            emptyList()
+        }
+        _state.update {
+            it.copy(
+                authSession = session,
+                rememberedEmail = rememberedEmail,
+                profile = mergedProfile,
+                loginHistory = history,
+                biometricStatus = bio,
+                sessionUnlockedInMemory = true,
+                entryStage = next
+            )
+        }
+    }
+
+    fun confirmLocalMigration() {
+        repo.setMigrationConfirmed(true)
+        val s = _state.value
+        val bio = LocalSecurityManager.checkStrongBiometric(getApplication())
+        val next = EntryFlowRouter.stageAfterAuth(
+            onboardingCompleted = s.preferences.onboardingCompleted,
+            hasExistingLocalData = s.localDataSummary.hasExistingData,
+            migrationConfirmed = true,
+            security = s.securityState,
+            biometricReadyOnDevice = bio == BiometricHardwareStatus.READY,
+            sessionUnlockedInMemory = s.sessionUnlockedInMemory
+        )
+        _state.update { it.copy(migrationConfirmed = true, biometricStatus = bio, entryStage = next) }
+        recordActivity("Confirmed local workspace", "${s.students.size} students • ${s.sessions.size} sessions preserved")
+    }
+
+    fun updateOnboardingStep(step: Int) {
+        val clamped = step.coerceIn(0, 6)
+        val updated = _state.value.preferences.copy(onboardingStepIndex = clamped)
+        repo.savePreferences(updated)
+        _state.update { it.copy(preferences = updated) }
+    }
+
+    fun saveOnboardingConsent(termsAccepted: Boolean, privacyAccepted: Boolean) {
+        val updated = _state.value.preferences.copy(
+            termsAccepted = termsAccepted,
+            privacyAccepted = privacyAccepted
+        )
+        repo.savePreferences(updated)
+        _state.update { it.copy(preferences = updated) }
+    }
+
+    fun saveOnboardingDraftProfile(profile: ClassProfile) {
+        repo.saveProfile(profile)
+        _state.update { it.copy(profile = profile) }
+    }
+
+    fun saveOnboardingDraftPreferences(prefs: AppPreferences) {
+        val current = _state.value.preferences
+        val merged = prefs.copy(
+            onboardingStepIndex = current.onboardingStepIndex,
+            termsAccepted = current.termsAccepted,
+            privacyAccepted = current.privacyAccepted,
+            onboardingCompleted = current.onboardingCompleted
+        )
+        repo.savePreferences(merged)
+        _state.update { it.copy(preferences = merged) }
+    }
+
+    fun setupPin(pin: String, confirm: String): String? {
+        val err = securityManager.setPin(pin, confirm)
+        if (err == null) {
+            val updated = securityManager.loadState()
+            val history = repo.appendLoginHistory(
+                LoginHistoryEntry(method = "App PIN", status = "Updated", detail = "Salted PBKDF2 verifier saved")
+            )
+            _state.update {
+                it.copy(
+                    securityState = updated,
+                    loginHistory = history,
+                    sessionUnlockedInMemory = true,
+                    snackbarMessage = "App PIN saved securely"
+                )
+            }
+        }
+        return err
+    }
+
+    fun setPattern(nodes: List<Int>): String? {
+        val err = securityManager.setPattern(nodes)
+        if (err == null) {
+            val updated = securityManager.loadState()
+            _state.update { it.copy(securityState = updated, snackbarMessage = "Lock pattern saved") }
+        }
+        return err
+    }
+
+    fun clearPattern() {
+        val updated = securityManager.clearPattern()
+        _state.update { it.copy(securityState = updated, snackbarMessage = "Lock pattern removed") }
+    }
+
+    fun setBiometricEnabled(enabled: Boolean) {
+        val updated = securityManager.setBiometricEnabled(enabled)
+        val history = repo.appendLoginHistory(
+            LoginHistoryEntry(
+                method = "Biometrics",
+                status = if (enabled) "Enabled" else "Disabled",
+                detail = "BIOMETRIC_STRONG"
+            )
+        )
+        _state.update {
+            it.copy(
+                securityState = updated,
+                loginHistory = history,
+                snackbarMessage = if (enabled) "Biometric unlock enabled" else "Biometric unlock disabled"
+            )
+        }
+    }
+
+    fun acknowledgeBiometricFallback(acknowledged: Boolean) {
+        val updated = securityManager.acknowledgeBiometricFallback(acknowledged)
+        _state.update { it.copy(securityState = updated) }
+    }
+
+    fun verifyUnlockPin(pin: String): Boolean {
+        val (ok, updated) = securityManager.verifyPin(pin)
+        if (ok) {
+            val history = repo.appendLoginHistory(
+                LoginHistoryEntry(method = "PIN Unlock", status = "Unlocked")
+            )
+            val s = _state.value
+            val next = if (!s.preferences.onboardingCompleted) AppEntryStage.ONBOARDING else AppEntryStage.DASHBOARD
+            _state.update {
+                it.copy(
+                    securityState = updated,
+                    loginHistory = history,
+                    sessionUnlockedInMemory = true,
+                    entryStage = next
+                )
+            }
+        } else {
+            val detail = if (updated.isLockedOut()) "Lockout active (${updated.lockoutRemainingSeconds()}s)" else "Incorrect attempt"
+            val history = repo.appendLoginHistory(
+                LoginHistoryEntry(method = "PIN Unlock", status = "Failed", detail = detail)
+            )
+            _state.update { it.copy(securityState = updated, loginHistory = history) }
+        }
+        return ok
+    }
+
+    fun verifyUnlockPattern(nodes: List<Int>): Boolean {
+        val (ok, updated) = securityManager.verifyPattern(nodes)
+        if (ok) {
+            val history = repo.appendLoginHistory(
+                LoginHistoryEntry(method = "Pattern Unlock", status = "Unlocked")
+            )
+            val s = _state.value
+            val next = if (!s.preferences.onboardingCompleted) AppEntryStage.ONBOARDING else AppEntryStage.DASHBOARD
+            _state.update {
+                it.copy(
+                    securityState = updated,
+                    loginHistory = history,
+                    sessionUnlockedInMemory = true,
+                    entryStage = next
+                )
+            }
+        } else {
+            val history = repo.appendLoginHistory(
+                LoginHistoryEntry(method = "Pattern Unlock", status = "Failed")
+            )
+            _state.update { it.copy(securityState = updated, loginHistory = history) }
+        }
+        return ok
+    }
+
+    fun markBiometricUnlocked() {
+        val history = repo.appendLoginHistory(
+            LoginHistoryEntry(method = "Biometric Unlock", status = "Unlocked")
+        )
+        val s = _state.value
+        val next = if (!s.preferences.onboardingCompleted) AppEntryStage.ONBOARDING else AppEntryStage.DASHBOARD
+        _state.update {
+            it.copy(
+                loginHistory = history,
+                sessionUnlockedInMemory = true,
+                entryStage = next
+            )
+        }
+    }
+
+    fun signOutKeepLocalData() {
+        authChangedSinceInit = true
+        val svc = authService
+        val appContext = getApplication<Application>()
+        viewModelScope.launch {
+            runCatching {
+                if (svc is FirebaseGoogleAuthService) {
+                    svc.signOutWithCredentialManager(appContext)
+                } else {
+                    svc.signOut()
+                }
+            }
+        }
+        phoneCountdownJob?.cancel()
+        mfaChallengeCountdownJob?.cancel()
+        mfaEnrollCountdownJob?.cancel()
+        phoneMfaService.clearTransientTokens()
+        _phoneAuthState.value = PhoneAuthUiState()
+        _mfaChallengeState.value = null
+        _mfaEnrollState.value = MfaEnrollUiState()
+        _enrolledMfaFactors.value = emptyList()
+        _firebaseUserSignedIn.value = false
+        repo.clearAuthSession()
+        val history = repo.appendLoginHistory(
+            LoginHistoryEntry(method = "Sign Out", status = "Signed Out", detail = "Local data preserved")
+        )
+        _state.update {
+            it.copy(
+                authSession = AuthSession(),
+                sessionUnlockedInMemory = false,
+                entryStage = AppEntryStage.AUTH,
+                authInitialTab = AuthTab.SIGN_IN,
+                secondaryRoute = SecondaryRoute.NONE,
+                currentTab = AppDestination.HOME,
+                loginHistory = history,
+                snackbarMessage = "Signed out. Local records remain saved on this device."
+            )
+        }
     }
 
     fun completeOnboarding(
         profile: ClassProfile,
         preferences: AppPreferences,
-        useDefaultTimetable: Boolean,
-        loadSample: Boolean
+        useDefaultTimetable: Boolean
     ) {
-        if (loadSample) {
-            val prefsToSave = preferences.copy(onboardingCompleted = true, termsAccepted = true)
-            repo.savePreferences(prefsToSave)
-            _state.update { it.copy(preferences = prefsToSave) }
-            loadSampleClass()
-        } else {
-            repo.saveProfile(profile)
-            val newPrefs = preferences.copy(onboardingCompleted = true, termsAccepted = true)
-            repo.savePreferences(newPrefs)
-            val newPeriods = if (useDefaultTimetable && _state.value.periods.isEmpty()) {
-                AttendXDefaults.defaultEightPeriodTimetable().also { repo.savePeriods(it) }
-            } else {
-                _state.value.periods
-            }
-            _state.update {
-                it.copy(
-                    showOnboarding = false,
-                    profile = profile,
-                    preferences = newPrefs,
-                    periods = newPeriods,
-                    snackbarMessage = "Workspace ready for ${profile.classLabel}"
-                )
-            }
-            recordActivity("Completed setup", "${profile.classLabel}${if (useDefaultTimetable) " • 8-period template" else ""}")
+        val s = _state.value
+        val bioReady = s.biometricStatus == BiometricHardwareStatus.READY
+        if (!preferences.termsAccepted || !preferences.privacyAccepted) {
+            _state.update { it.copy(snackbarMessage = "Please accept Terms & Privacy Policy before finishing.") }
+            return
         }
-    }
-
-    fun skipOnboarding() {
-        val newPrefs = _state.value.preferences.copy(onboardingCompleted = true)
+        if (!s.securityState.isMandatoryRequirementSatisfied(bioReady)) {
+            _state.update { it.copy(snackbarMessage = "Complete required PIN and biometric setup first.") }
+            return
+        }
+        repo.saveProfile(profile)
+        val newPrefs = preferences.copy(onboardingCompleted = true, onboardingStepIndex = 6)
         repo.savePreferences(newPrefs)
-        _state.update { it.copy(showOnboarding = false, preferences = newPrefs) }
+        repo.setMigrationConfirmed(true)
+        val newPeriods = if (useDefaultTimetable && s.periods.isEmpty()) {
+            AttendXDefaults.defaultEightPeriodTimetable().also { repo.savePeriods(it) }
+        } else {
+            s.periods
+        }
+        _state.update {
+            it.copy(
+                entryStage = AppEntryStage.DASHBOARD,
+                migrationConfirmed = true,
+                sessionUnlockedInMemory = true,
+                profile = profile,
+                preferences = newPrefs,
+                periods = newPeriods,
+                snackbarMessage = "Workspace ready for ${profile.classLabel}"
+            )
+        }
+        recordActivity("Completed setup", "${profile.classLabel}${if (useDefaultTimetable && s.periods.isEmpty()) " • 8-period template" else ""}")
     }
 
     fun loadSampleClass() {
@@ -229,7 +1023,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         val todayEntries = sample.sessions.firstOrNull { it.dateIso == today.toString() }?.entries ?: emptyMap()
         _state.update {
             it.copy(
-                showOnboarding = false,
+                entryStage = AppEntryStage.DASHBOARD,
                 profile = sample.profile,
                 preferences = newPrefs,
                 students = sample.students,

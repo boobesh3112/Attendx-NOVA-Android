@@ -3,7 +3,9 @@ package com.attendx.nova
 import com.attendx.nova.data.BackendReachability
 import com.attendx.nova.data.ChatMessageStatus
 import com.attendx.nova.data.ChatRole
+import com.attendx.nova.data.CompanionStyle
 import com.attendx.nova.data.DeviceConnectivity
+import com.attendx.nova.data.FirebaseNovaChatService
 import com.attendx.nova.data.NetworkStatusMapper
 import com.attendx.nova.data.NovaChatRepository
 import com.attendx.nova.data.NovaChatRequest
@@ -17,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -25,12 +28,27 @@ import org.junit.Test
 private class FakeNovaChatService(
     override val isBackendConfigured: Boolean = true,
     override val statusLabel: String = "Test Fake Backend",
-    private val handler: suspend (NovaChatRequest) -> NovaChatResult
+    private val handler: suspend (NovaChatRequest, (String) -> Unit) -> NovaChatResult
 ) : NovaChatService {
     var capturedRequests = mutableListOf<NovaChatRequest>()
+
+    constructor(
+        isBackendConfigured: Boolean = true,
+        statusLabel: String = "Test Fake Backend",
+        simpleHandler: suspend (NovaChatRequest) -> NovaChatResult
+    ) : this(isBackendConfigured, statusLabel, { req, _ -> simpleHandler(req) })
+
     override suspend fun sendMessage(request: NovaChatRequest): NovaChatResult {
         capturedRequests.add(request)
-        return handler(request)
+        return handler(request) {}
+    }
+
+    override suspend fun sendMessageStreaming(
+        request: NovaChatRequest,
+        onPartialText: (String) -> Unit
+    ): NovaChatResult {
+        capturedRequests.add(request)
+        return handler(request, onPartialText)
     }
 }
 
@@ -140,6 +158,59 @@ class NetworkAndChatTest {
             isOnlineProvider = { true }
         )
         cancelRepo.setPrivacyAccepted(true)
-        assertTrue(cancelRepo.sendUserMessage("Cancel test") is NovaChatResult.Cancelled)
+        try {
+            cancelRepo.sendUserMessage("Cancel test")
+            fail("Expected CancellationException to be rethrown for cooperative cancellation")
+        } catch (_: CancellationException) {
+            assertFalse(cancelRepo.state.value.isTyping)
+            assertEquals("", cancelRepo.state.value.streamingText)
+        }
+    }
+
+    @Test
+    fun novaChat_streamsPartialTextAndClearsStreamingBufferOnCompletion() = runBlocking {
+        val observedStreaming = mutableListOf<String>()
+        lateinit var repo: NovaChatRepository
+        repo = NovaChatRepository(
+            service = FakeNovaChatService(
+                handler = { req, onPartial ->
+                    assertEquals(CompanionStyle.ARIA.id, req.companionId)
+                    onPartial("Attend ")
+                    observedStreaming.add(repo.state.value.streamingText)
+                    onPartial("Attend 4 more classes.")
+                    observedStreaming.add(repo.state.value.streamingText)
+                    NovaChatResult.Success("Attend 4 more classes.")
+                }
+            ),
+            isOnlineProvider = { true }
+        )
+        repo.setPrivacyAccepted(true)
+
+        val result = repo.sendUserMessage("How many classes to reach 75%?", companionId = CompanionStyle.ARIA.id)
+        assertTrue(result is NovaChatResult.Success)
+        assertEquals(listOf("Attend ", "Attend 4 more classes."), observedStreaming)
+        assertFalse(repo.state.value.isTyping)
+        assertEquals("", repo.state.value.streamingText)
+        assertEquals(2, repo.state.value.messages.size)
+        assertEquals("Attend 4 more classes.", repo.state.value.messages.last().text)
+    }
+
+    @Test
+    fun firebaseNovaChatService_formatsPersonaPromptAndRejectsNonTransientGenericErrors() {
+        val styledReq = NovaChatRequest(
+            requestId = "r1",
+            message = "Draft a notice",
+            userConsentedExternalProcessing = true,
+            companionId = CompanionStyle.CYPHER.id
+        )
+        val styledPrompt = FirebaseNovaChatService.formatPromptWithPersona(styledReq)
+        assertTrue(styledPrompt.startsWith("[Style: ${CompanionStyle.CYPHER.displayName}"))
+        assertTrue(styledPrompt.endsWith("Draft a notice"))
+
+        val unstyledReq = styledReq.copy(companionId = CompanionStyle.NONE.id)
+        assertEquals("Draft a notice", FirebaseNovaChatService.formatPromptWithPersona(unstyledReq))
+
+        assertFalse(FirebaseNovaChatService.isTransientAiFailure(IllegalStateException("App Check 403")))
+        assertFalse(FirebaseNovaChatService.isTransientAiFailure(IllegalArgumentException("Bad request 400")))
     }
 }

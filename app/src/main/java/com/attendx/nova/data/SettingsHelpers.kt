@@ -21,6 +21,7 @@ enum class CompanionStyle(
     val tagline: String,
     val accentHex: Long,
     val secondaryHex: Long,
+    val emoji: String,
     val isEnabled: Boolean = true
 ) {
     ALEX(
@@ -29,7 +30,8 @@ enum class CompanionStyle(
         roleLabel = "Balanced Copilot",
         tagline = "Calm, crisp attendance & timetable helper",
         accentHex = 0xFF8B5CF6,
-        secondaryHex = 0xFFEC4899
+        secondaryHex = 0xFFEC4899,
+        emoji = "🤖"
     ),
     ARIA(
         id = "ARIA",
@@ -37,7 +39,8 @@ enum class CompanionStyle(
         roleLabel = "Warm Mentor",
         tagline = "Friendly academic reminders & summaries",
         accentHex = 0xFFEC4899,
-        secondaryHex = 0xFFA78BFA
+        secondaryHex = 0xFFA78BFA,
+        emoji = "✨"
     ),
     CYPHER(
         id = "CYPHER",
@@ -45,7 +48,8 @@ enum class CompanionStyle(
         roleLabel = "Data Analyst",
         tagline = "Direct metrics, thresholds & trends focus",
         accentHex = 0xFF38BDF8,
-        secondaryHex = 0xFF6366F1
+        secondaryHex = 0xFF6366F1,
+        emoji = "📊"
     ),
     DOT(
         id = "DOT",
@@ -53,7 +57,8 @@ enum class CompanionStyle(
         roleLabel = "Minimal Pulse",
         tagline = "Compact status dot & low-distraction look",
         accentHex = 0xFF14B8A6,
-        secondaryHex = 0xFF8B5CF6
+        secondaryHex = 0xFF8B5CF6,
+        emoji = "💠"
     ),
     NONE(
         id = "NONE",
@@ -62,6 +67,7 @@ enum class CompanionStyle(
         tagline = "Hide floating assistant button across app",
         accentHex = 0xFF64748B,
         secondaryHex = 0xFF475569,
+        emoji = "🚫",
         isEnabled = false
     );
 

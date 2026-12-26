@@ -83,6 +83,7 @@ fun SettingsScreen(
     onUpdateProfile: (ClassProfile, Boolean) -> Unit,
     onOpenSecondary: (SecondaryRoute) -> Unit,
     onGoHome: () -> Unit,
+    onSignOutKeepData: () -> Unit,
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
@@ -218,11 +219,11 @@ fun SettingsScreen(
         item {
             SettingsHubRowCard(
                 title = "Security",
-                subtitle = "Password • PIN • Biometrics",
+                subtitle = "PIN • Pattern • Biometrics",
                 icon = Icons.Rounded.Lock,
-                accent = StatusLeave,
-                statusText = "Local",
-                statusColor = StatusLeave,
+                accent = if (state.securityState.pinConfigured) StatusPresent else StatusLeave,
+                statusText = if (state.securityState.pinConfigured) "Protected" else "Setup",
+                statusColor = if (state.securityState.pinConfigured) StatusPresent else StatusLeave,
                 testTag = "settings_card_security",
                 onClick = { onOpenSecondary(SecondaryRoute.SETTINGS_SECURITY) }
             )
@@ -325,7 +326,7 @@ fun SettingsScreen(
                 }
             }
             Text(
-                text = "Local-only workspace • Cloud account sign-in is not configured",
+                text = "Active session: ${state.authSession.mode.label} • Local records stay preserved on sign-out",
                 style = MaterialTheme.typography.labelSmall,
                 color = ext.textSecondary,
                 modifier = Modifier
@@ -351,25 +352,26 @@ fun SettingsScreen(
     if (showLogoutInfo) {
         AlertDialog(
             onDismissRequest = { showLogoutInfo = false },
-            title = { Text("Account Sign-Out Unavailable") },
+            title = { Text("Sign Out of Current Session?") },
             text = {
                 Text(
-                    "AttendX Nova is currently running in local-only mode without an active cloud account or sign-in session. " +
-                        "There is nothing to sign out of, and all your attendance records stay safely stored on this device.\n\n" +
-                        "To clear semester attendance data safely, use Settings → Data & Backup → End Semester."
+                    "Session mode: ${state.authSession.mode.label}\n\n" +
+                        "Signing out returns you to the Sign In screen. All your students, faculty, schedules, " +
+                        "holidays, and attendance records will remain safely preserved on this device."
                 )
             },
             confirmButton = {
                 Button(
-                    onClick = { showLogoutInfo = false; onGoHome() },
-                    colors = ButtonDefaults.buttonColors(containerColor = ext.accentContainer, contentColor = Color.White)
+                    onClick = { showLogoutInfo = false; onSignOutKeepData() },
+                    colors = ButtonDefaults.buttonColors(containerColor = StatusAbsent, contentColor = Color.White),
+                    modifier = Modifier.testTag("settings_confirm_logout_button")
                 ) {
-                    Text("Keep Data & Go Home")
+                    Text("Sign Out & Keep Data")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutInfo = false }) {
-                    Text("Close")
+                    Text("Cancel")
                 }
             }
         )

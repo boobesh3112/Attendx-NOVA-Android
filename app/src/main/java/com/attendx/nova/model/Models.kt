@@ -198,6 +198,8 @@ data class AppPreferences(
     val lowAttendanceThreshold: Int = 75,
     val onboardingCompleted: Boolean = false,
     val termsAccepted: Boolean = false,
+    val privacyAccepted: Boolean = false,
+    val onboardingStepIndex: Int = 0,
     val lastBackupAtMs: Long = 0L,
     val dynamicThemeEnabled: Boolean = false,
     val animatedIconsEnabled: Boolean = true,

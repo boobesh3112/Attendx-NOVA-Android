@@ -173,8 +173,8 @@ fun NovaChatSheet(
     var inputText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
-    LaunchedEffect(state.messages.size, state.isTyping) {
-        val count = state.messages.size + if (state.isTyping) 1 else 0
+    LaunchedEffect(state.messages.size, state.isTyping, state.streamingText.length) {
+        val count = state.messages.size + if (state.isTyping || state.streamingText.isNotEmpty()) 1 else 0
         if (count > 0) {
             runCatching { listState.animateScrollToItem(count - 1) }
         }
@@ -239,8 +239,8 @@ fun NovaChatSheet(
                         Text(
                             text = when {
                                 state.isOffline -> "Offline • No connection"
-                                state.backendConfigured -> companion.roleLabel
-                                else -> "Backend not configured"
+                                state.backendConfigured -> "Gemini AI • ${companion.roleLabel}"
+                                else -> "AI not configured"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = ext.textSecondary,
@@ -295,16 +295,20 @@ fun NovaChatSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    if (state.isOffline) Icons.Rounded.CloudOff else Icons.Rounded.ErrorOutline,
+                    when {
+                        state.isOffline -> Icons.Rounded.CloudOff
+                        state.backendConfigured -> Icons.Rounded.AutoAwesome
+                        else -> Icons.Rounded.ErrorOutline
+                    },
                     contentDescription = null,
                     tint = statusStripColor,
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = when {
-                        state.isOffline -> "Offline. Local attendance tools still work; chat requires a network connection and backend."
-                        !state.backendConfigured -> "Backend not configured: no Gemini API key is embedded in this app. Connect a secure HTTPS proxy to enable live AI replies."
-                        else -> "Connected to Nova HTTPS proxy."
+                        state.isOffline -> "Offline. Local attendance tools still work; Nova AI needs an internet connection."
+                        !state.backendConfigured -> "AI service is not configured in this build."
+                        else -> "Powered by Gemini via Firebase AI Logic (protected by App Check—no API key needed)."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = ext.textPrimary
@@ -336,7 +340,7 @@ fun NovaChatSheet(
                         Text("External AI Privacy Notice", style = MaterialTheme.typography.labelMedium, color = ext.textPrimary)
                     }
                     Text(
-                        "Student names, rosters & attendance logs are never sent automatically. Only text you type here is sent once a backend is connected.",
+                        "Student names, rosters & attendance logs are never sent automatically. Only messages you type here are sent to Gemini.",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                         color = ext.textSecondary
                     )
@@ -371,9 +375,9 @@ fun NovaChatSheet(
                         ) {
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = ext.accent, modifier = Modifier.size(26.dp))
                         }
-                        Text("Nova Assistant Ready", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
+                        Text("Ask Nova Anything", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
                         Text(
-                            "This interface supports empty, typing, offline, error, retry, and reply states. Live Gemini responses stay disabled until a server-side proxy is configured.",
+                            "Acknowledge the privacy notice above, then ask about attendance recovery math, timetable ideas, class announcements, or study planning.",
                             style = MaterialTheme.typography.bodySmall,
                             color = ext.textSecondary
                         )
@@ -390,7 +394,19 @@ fun NovaChatSheet(
                                 onRetry = { onRetryMessage(msg.id) }
                             )
                         }
-                        if (state.isTyping) {
+                        if (state.streamingText.isNotEmpty()) {
+                            item(key = "streaming_assistant_bubble") {
+                                ChatMessageBubble(
+                                    message = NovaChatMessage(
+                                        id = "streaming",
+                                        role = ChatRole.ASSISTANT,
+                                        text = state.streamingText,
+                                        status = ChatMessageStatus.SENDING
+                                    ),
+                                    onRetry = {}
+                                )
+                            }
+                        } else if (state.isTyping) {
                             item(key = "typing_indicator") {
                                 TypingIndicatorBubble(animate = animMode != AnimationMode.OFF)
                             }

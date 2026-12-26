@@ -3,11 +3,11 @@ package com.attendx.nova
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.provider.Settings
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -42,26 +42,35 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.attendx.nova.data.BackNavigationResult
+import com.attendx.nova.data.BiometricHardwareStatus
+import com.attendx.nova.data.BiometricPromptOutcome
 import com.attendx.nova.data.CompanionStyle
 import com.attendx.nova.data.LifecycleShakeEffect
+import com.attendx.nova.data.LocalSecurityManager
 import com.attendx.nova.data.NavigationHelper
 import com.attendx.nova.data.ShakeAction
+import com.attendx.nova.data.configureAppCheck
 import com.attendx.nova.model.AppDestination
+import com.attendx.nova.model.AppEntryStage
 import com.attendx.nova.model.SecondaryRoute
+import com.attendx.nova.ui.components.AppLockScreen
 import com.attendx.nova.ui.components.AttendXBackground
 import com.attendx.nova.ui.components.AttendXBottomDock
 import com.attendx.nova.ui.components.NovaChatFab
 import com.attendx.nova.ui.components.NovaChatSheet
 import com.attendx.nova.ui.screens.AttendanceCalendarScreen
+import com.attendx.nova.ui.screens.AuthScreen
+import com.attendx.nova.ui.screens.ClassRepWelcomeScreen
 import com.attendx.nova.ui.screens.EditProfileSheet
 import com.attendx.nova.ui.screens.ExportCenterScreen
 import com.attendx.nova.ui.screens.FacultyScreen
 import com.attendx.nova.ui.screens.HolidayCalendarScreen
 import com.attendx.nova.ui.screens.HomeDashboardScreen
-import com.attendx.nova.ui.screens.LaunchIntroScreen
+import com.attendx.nova.ui.screens.LocalMigrationScreen
 import com.attendx.nova.ui.screens.MarkAttendanceScreen
 import com.attendx.nova.ui.screens.MoreHubScreen
 import com.attendx.nova.ui.screens.OnboardingWizardScreen
+import com.attendx.nova.ui.screens.StepIntoAttendXIntroScreen
 import com.attendx.nova.ui.screens.PrivacyPolicyScreen
 import com.attendx.nova.ui.screens.ReportsAnalyticsScreen
 import com.attendx.nova.ui.screens.SettingsAboutScreen
@@ -81,9 +90,10 @@ import com.attendx.nova.ui.theme.AttendXNovaTheme
 import com.attendx.nova.ui.theme.ThemeMode
 import com.attendx.nova.viewmodel.AttendXViewModel
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configureAppCheck(this, intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
@@ -99,6 +109,11 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     val novaChatState by viewModel.novaChatState.collectAsStateWithLifecycle()
+    val phoneAuthState by viewModel.phoneAuthState.collectAsStateWithLifecycle()
+    val mfaChallengeState by viewModel.mfaChallengeState.collectAsStateWithLifecycle()
+    val mfaEnrollState by viewModel.mfaEnrollState.collectAsStateWithLifecycle()
+    val enrolledMfaFactors by viewModel.enrolledMfaFactors.collectAsStateWithLifecycle()
+    val firebaseUserSignedIn by viewModel.firebaseUserSignedIn.collectAsStateWithLifecycle()
     var showNovaChat by remember { mutableStateOf(false) }
     var showMarkEditProfile by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -128,8 +143,53 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
         ShakeAction.fromId(state.preferences.shakeAction)
     }
 
+    val context = LocalContext.current
+    val activity = context as? FragmentActivity
+    val systemAnimScale = remember(context) {
+        try {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            )
+        } catch (_: Exception) {
+            1f
+        }
+    }
+    val effectiveMode = if (systemAnimScale <= 0f) AnimationMode.OFF else state.animationMode
+
+    fun openBiometricSettings() {
+        runCatching { context.startActivity(LocalSecurityManager.biometricEnrollmentIntent()) }
+    }
+
+    fun triggerBiometricEnrollVerify() {
+        val act = activity ?: return
+        LocalSecurityManager.launchBiometricPrompt(
+            activity = act,
+            title = "Enable Biometric Unlock",
+            subtitle = "Confirm your biometric to unlock AttendX Nova"
+        ) { outcome ->
+            if (outcome is BiometricPromptOutcome.Succeeded) {
+                viewModel.setBiometricEnabled(true)
+            }
+        }
+    }
+
+    fun triggerBiometricUnlock() {
+        val act = activity ?: return
+        LocalSecurityManager.launchBiometricPrompt(
+            activity = act,
+            title = "Unlock AttendX Nova",
+            subtitle = "Authenticate to access attendance records"
+        ) { outcome ->
+            if (outcome is BiometricPromptOutcome.Succeeded) {
+                viewModel.markBiometricUnlocked()
+            }
+        }
+    }
+
     LifecycleShakeEffect(
-        enabled = !state.showSplash && !state.showOnboarding &&
+        enabled = state.entryStage == AppEntryStage.DASHBOARD &&
             state.preferences.shakeGestureEnabled && activeShakeAction != ShakeAction.NONE,
         sensitivity = state.preferences.shakeSensitivity,
         baselineOffsetG = state.preferences.shakeBaselineOffset,
@@ -146,25 +206,91 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
     AttendXNovaTheme(
         themeMode = state.themeMode,
         accentOption = state.accentOption,
-        animationMode = state.animationMode,
+        animationMode = effectiveMode,
         animatedIconsEnabled = state.preferences.animatedIconsEnabled,
         dynamicThemeEnabled = state.preferences.dynamicThemeEnabled
     ) {
-        when {
-            state.showSplash -> {
-                LaunchIntroScreen(onFinished = viewModel::dismissSplash)
+        when (state.entryStage) {
+            AppEntryStage.INTRO -> {
+                StepIntoAttendXIntroScreen(onFinished = viewModel::onIntroFinished)
             }
 
-            state.showOnboarding -> {
-                OnboardingWizardScreen(
-                    initialProfile = state.profile,
-                    initialPreferences = state.preferences,
-                    onComplete = viewModel::completeOnboarding,
-                    onSkip = viewModel::skipOnboarding
+            AppEntryStage.WELCOME -> {
+                ClassRepWelcomeScreen(onGetStarted = viewModel::onWelcomeGetStarted)
+            }
+
+            AppEntryStage.AUTH -> {
+                BackHandler(onBack = viewModel::onAuthBack)
+                AuthScreen(
+                    initialTab = state.authInitialTab,
+                    rememberedEmail = state.rememberedEmail,
+                    configStatus = state.authConfigStatus,
+                    isOnline = networkStatus.isOnline,
+                    onBack = viewModel::onAuthBack,
+                    onSignInEmail = viewModel::signInWithEmail,
+                    onSignUpEmail = viewModel::signUpWithEmail,
+                    onGoogleAuth = viewModel::authenticateWithGoogle,
+                    onAttemptSilentSignIn = viewModel::attemptSilentGoogleSignIn,
+                    onSendPasswordReset = viewModel::sendPasswordReset,
+                    phoneAuthState = phoneAuthState,
+                    mfaChallengeState = mfaChallengeState,
+                    onStartPhoneVerification = viewModel::startPhoneVerification,
+                    onVerifyPhoneCode = viewModel::verifyPhoneSmsCode,
+                    onResetPhoneAuth = viewModel::resetPhoneAuthState,
+                    onSelectMfaFactor = viewModel::selectMfaChallengeFactor,
+                    onSendMfaCode = viewModel::sendMfaChallengeCode,
+                    onVerifyMfaCode = viewModel::verifyMfaChallengeCode,
+                    onCancelMfaChallenge = viewModel::cancelMfaChallenge
                 )
             }
 
-            else -> {
+            AppEntryStage.MIGRATION_CONFIRM -> {
+                BackHandler(onBack = viewModel::signOutKeepLocalData)
+                LocalMigrationScreen(
+                    session = state.authSession,
+                    summary = state.localDataSummary,
+                    onKeepAndContinue = viewModel::confirmLocalMigration,
+                    onSwitchAccount = viewModel::signOutKeepLocalData
+                )
+            }
+
+            AppEntryStage.ONBOARDING -> {
+                OnboardingWizardScreen(
+                    initialStepIndex = state.resolvedOnboardingStep,
+                    authSession = state.authSession,
+                    initialProfile = state.profile,
+                    initialPreferences = state.preferences,
+                    securityState = state.securityState,
+                    biometricStatus = state.biometricStatus,
+                    existingPeriodsCount = state.periods.size,
+                    onStepChanged = viewModel::updateOnboardingStep,
+                    onConsentChanged = viewModel::saveOnboardingConsent,
+                    onDraftProfileChanged = viewModel::saveOnboardingDraftProfile,
+                    onDraftPreferencesChanged = viewModel::saveOnboardingDraftPreferences,
+                    onSetupPin = viewModel::setupPin,
+                    onSetPattern = viewModel::setPattern,
+                    onClearPattern = viewModel::clearPattern,
+                    onVerifyBiometric = ::triggerBiometricEnrollVerify,
+                    onAcknowledgeBiometricFallback = viewModel::acknowledgeBiometricFallback,
+                    onOpenBiometricSettings = ::openBiometricSettings,
+                    onBackToLogin = { viewModel.returnToAuthFromOnboarding() },
+                    onComplete = viewModel::completeOnboarding
+                )
+            }
+
+            AppEntryStage.APP_LOCK -> {
+                AppLockScreen(
+                    displayName = state.profile.repName.ifBlank { state.authSession.displayName.ifBlank { "Class Rep" } },
+                    securityState = state.securityState,
+                    biometricAvailable = state.biometricStatus == BiometricHardwareStatus.READY,
+                    onVerifyPin = viewModel::verifyUnlockPin,
+                    onVerifyPattern = viewModel::verifyUnlockPattern,
+                    onTriggerBiometric = ::triggerBiometricUnlock,
+                    onSignOutKeepData = viewModel::signOutKeepLocalData
+                )
+            }
+
+            AppEntryStage.DASHBOARD -> {
                 BackHandler(enabled = NavigationHelper.resolveBackNavigation(state.currentTab, state.secondaryRoute) != BackNavigationResult.EXIT_APP) {
                     when (NavigationHelper.resolveBackNavigation(state.currentTab, state.secondaryRoute)) {
                         BackNavigationResult.CLOSE_SECONDARY -> viewModel.closeSecondary()
@@ -196,20 +322,7 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                             top = 12.dp,
                             bottom = innerPadding.calculateBottomPadding() + 22.dp
                         )
-                        val context = LocalContext.current
                         val density = LocalDensity.current
-                        val systemAnimScale = remember(context) {
-                            try {
-                                Settings.Global.getFloat(
-                                    context.contentResolver,
-                                    Settings.Global.ANIMATOR_DURATION_SCALE,
-                                    1f
-                                )
-                            } catch (_: Exception) {
-                                1f
-                            }
-                        }
-                        val effectiveMode = if (systemAnimScale <= 0f) AnimationMode.OFF else state.animationMode
                         val enterMs = when (effectiveMode) {
                             AnimationMode.HIGH -> 320
                             AnimationMode.BALANCED -> 220
@@ -368,6 +481,7 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             onUpdateProfile = viewModel::updateProfile,
                                             onOpenSecondary = viewModel::openSecondary,
                                             onGoHome = { viewModel.selectTab(AppDestination.HOME) },
+                                            onSignOutKeepData = viewModel::signOutKeepLocalData,
                                             contentPadding = screenPadding
                                         )
 
@@ -380,8 +494,25 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                         )
 
                                         key == "sec:SETTINGS_SECURITY" -> SettingsSecurityScreen(
+                                            securityState = state.securityState,
+                                            biometricStatus = state.biometricStatus,
                                             loginHistory = state.loginHistory,
                                             autoLogoutTimeout = state.preferences.autoLogoutTimeout,
+                                            onSetupPin = viewModel::setupPin,
+                                            onSetPattern = viewModel::setPattern,
+                                            onClearPattern = viewModel::clearPattern,
+                                            onToggleBiometric = { enable ->
+                                                if (enable) triggerBiometricEnrollVerify() else viewModel.setBiometricEnabled(false)
+                                            },
+                                            onOpenBiometricSettings = ::openBiometricSettings,
+                                            firebaseUserSignedIn = firebaseUserSignedIn,
+                                            enrolledMfaFactors = enrolledMfaFactors,
+                                            mfaEnrollState = mfaEnrollState,
+                                            onRefreshMfaFactors = viewModel::refreshMfaFactors,
+                                            onStartMfaEnrollSms = viewModel::startMfaEnrollmentSms,
+                                            onCompleteMfaEnroll = viewModel::completeMfaEnrollment,
+                                            onResetMfaEnroll = viewModel::resetMfaEnrollState,
+                                            onUnenrollMfaFactor = viewModel::unenrollMfaFactor,
                                             onBack = viewModel::closeSecondary,
                                             contentPadding = screenPadding
                                         )

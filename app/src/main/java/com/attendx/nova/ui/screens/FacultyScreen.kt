@@ -317,6 +317,9 @@ private fun FacultyFormDialog(
     var isActive by remember { mutableStateOf(existing?.isActive ?: true) }
     var error by remember { mutableStateOf<String?>(null) }
 
+    val phoneError = if (phone.isNotBlank()) com.attendx.nova.data.ProfileValidation.validatePhone(phone, "Phone") else null
+    val emailError = if (email.isNotBlank()) com.attendx.nova.data.ProfileValidation.validateEmail(email, required = false) else null
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (existing == null) "Add Faculty" else "Edit Faculty") },
@@ -328,8 +331,26 @@ private fun FacultyFormDialog(
                 OutlinedTextField(value = department, onValueChange = { department = it }, label = { Text("Department") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = staffCode, onValueChange = { staffCode = it }, label = { Text("Staff Code") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = subjects, onValueChange = { subjects = it }, label = { Text("Subjects (comma-separated)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = phone,
+                    onValueChange = { phone = com.attendx.nova.data.ProfileValidation.filterPhoneInput(it) },
+                    label = { Text("Phone") },
+                    singleLine = true,
+                    isError = phoneError != null,
+                    supportingText = phoneError?.let { msg -> { Text(msg) } },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = com.attendx.nova.data.ProfileValidation.filterEmailInput(it) },
+                    label = { Text("Email") },
+                    singleLine = true,
+                    isError = emailError != null,
+                    supportingText = emailError?.let { msg -> { Text(msg) } },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = isActive, onCheckedChange = { isActive = it })
                     Text("Currently Active")
@@ -338,13 +359,18 @@ private fun FacultyFormDialog(
         },
         confirmButton = {
             Button(onClick = {
+                val contactErr = phoneError ?: emailError
+                if (contactErr != null) {
+                    error = contactErr
+                    return@Button
+                }
                 val list = subjects.split(",").map { it.trim() }.filter { it.isNotBlank() }
                 val f = existing?.copy(
                     name = name, title = title, department = department, staffCode = staffCode,
-                    phone = phone, email = email, subjects = list, isActive = isActive
+                    phone = phone.trim(), email = email.trim(), subjects = list, isActive = isActive
                 ) ?: Faculty(
                     name = name, title = title, department = department, staffCode = staffCode,
-                    phone = phone, email = email, subjects = list, isActive = isActive
+                    phone = phone.trim(), email = email.trim(), subjects = list, isActive = isActive
                 )
                 error = onSave(f)
             }) { Text("Save") }

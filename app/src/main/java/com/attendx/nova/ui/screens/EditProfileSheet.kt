@@ -299,7 +299,7 @@ fun EditProfileSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
+                        onValueChange = { email = ProfileValidation.filterEmailInput(it) },
                         label = { Text("Rep Email") },
                         singleLine = true,
                         isError = emailError != null,
@@ -311,7 +311,7 @@ fun EditProfileSheet(
                     )
                     OutlinedTextField(
                         value = phone,
-                        onValueChange = { phone = it },
+                        onValueChange = { phone = ProfileValidation.filterPhoneInput(it) },
                         label = { Text("Rep Phone") },
                         singleLine = true,
                         isError = phoneError != null,
@@ -460,7 +460,7 @@ fun EditProfileSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
                         value = tutorPhone,
-                        onValueChange = { tutorPhone = it },
+                        onValueChange = { tutorPhone = ProfileValidation.filterPhoneInput(it) },
                         label = { Text("Tutor Phone") },
                         singleLine = true,
                         isError = tutorPhoneError != null,
@@ -474,7 +474,7 @@ fun EditProfileSheet(
                     )
                     OutlinedTextField(
                         value = tutorEmail,
-                        onValueChange = { tutorEmail = it },
+                        onValueChange = { tutorEmail = ProfileValidation.filterEmailInput(it) },
                         label = { Text("Tutor Email (opt.)") },
                         singleLine = true,
                         isError = tutorEmailError != null,

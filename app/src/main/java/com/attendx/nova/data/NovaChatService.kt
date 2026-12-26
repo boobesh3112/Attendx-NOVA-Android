@@ -29,7 +29,8 @@ data class NovaChatRequest(
     val requestId: String = UUID.randomUUID().toString(),
     val message: String,
     val history: List<Pair<ChatRole, String>> = emptyList(),
-    val userConsentedExternalProcessing: Boolean = false
+    val userConsentedExternalProcessing: Boolean = false,
+    val companionId: String = CompanionStyle.ALEX.id
 )
 
 sealed interface NovaChatResult {
@@ -59,6 +60,10 @@ interface NovaChatService {
     val isBackendConfigured: Boolean
     val statusLabel: String
     suspend fun sendMessage(request: NovaChatRequest): NovaChatResult
+    suspend fun sendMessageStreaming(
+        request: NovaChatRequest,
+        onPartialText: (String) -> Unit
+    ): NovaChatResult = sendMessage(request)
 }
 
 /**
