@@ -4,4 +4,6 @@
     <exclude domain="sharedpref" path="attendx_native.xml" />
     <exclude domain="sharedpref" path="attendx_security_private.xml" />
     <exclude domain="sharedpref" path="attendx_auth_private.xml" />
+    <exclude domain="sharedpref" path="attendx_widget_prefs.xml" />
+    <exclude domain="sharedpref" path="attendx_widget_cache.xml" />
 </full-backup-content>

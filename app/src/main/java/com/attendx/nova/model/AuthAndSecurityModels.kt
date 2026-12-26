@@ -9,6 +9,7 @@ enum class AppEntryStage {
     AUTH,
     MIGRATION_CONFIRM,
     ONBOARDING,
+    POST_SETUP_INTRO,
     APP_LOCK,
     DASHBOARD
 }
@@ -87,24 +88,83 @@ data class PasswordPolicyState(
  */
 data class SecuritySetupState(
     val pinConfigured: Boolean = false,
+    val pinLength: Int? = null,
     val patternConfigured: Boolean = false,
     val biometricEnabled: Boolean = false,
     val biometricFallbackAcknowledged: Boolean = false,
     val failedPinAttempts: Int = 0,
     val lockedUntilMs: Long = 0L,
+    val recoveryFailedAttempts: Int = 0,
+    val recoveryLockedUntilMs: Long = 0L,
     val pinUpdatedAtMs: Long = 0L
 ) {
+    /** True when the configured PIN's exact length (4, 6, or migrated legacy 5) is recorded. */
+    val hasKnownPinLength: Boolean
+        get() = pinLength != null && pinLength in 4..6
+
+    /** True for pre-upgrade PINs whose hash exists without stored length metadata. */
+    val isLegacyPinLengthUnknown: Boolean
+        get() = pinConfigured && !hasKnownPinLength
+
+    val pinLengthSummaryLabel: String
+        get() = when (pinLength) {
+            4 -> "4-digit"
+            6 -> "6-digit"
+            5 -> "Legacy 5-digit"
+            else -> if (pinConfigured) "Legacy" else "Not set"
+        }
+
     fun isLockedOut(nowMs: Long = System.currentTimeMillis()): Boolean =
         lockedUntilMs > nowMs
 
     fun lockoutRemainingSeconds(nowMs: Long = System.currentTimeMillis()): Int =
         if (lockedUntilMs > nowMs) (((lockedUntilMs - nowMs) + 999L) / 1000L).toInt() else 0
 
+    fun isRecoveryLockedOut(nowMs: Long = System.currentTimeMillis()): Boolean =
+        recoveryLockedUntilMs > nowMs
+
+    fun recoveryLockoutRemainingSeconds(nowMs: Long = System.currentTimeMillis()): Int =
+        if (recoveryLockedUntilMs > nowMs) (((recoveryLockedUntilMs - nowMs) + 999L) / 1000L).toInt() else 0
+
     fun isMandatoryRequirementSatisfied(biometricReadyOnDevice: Boolean): Boolean {
         if (!pinConfigured) return false
         return if (biometricReadyOnDevice) biometricEnabled || biometricFallbackAcknowledged else true
     }
 }
+
+enum class PinRecoveryMethod {
+    GOOGLE_REAUTH,
+    PHONE_SMS_REAUTH,
+    NONE
+}
+
+data class PinRecoveryAvailability(
+    val method: PinRecoveryMethod = PinRecoveryMethod.NONE,
+    val title: String = "Recovery Unavailable",
+    val description: String = "",
+    val maskedTarget: String = ""
+)
+
+sealed interface PinRecoveryAuthResult {
+    data class Verified(val method: PinRecoveryMethod) : PinRecoveryAuthResult
+    data object Cancelled : PinRecoveryAuthResult
+    data class Offline(val message: String = "You appear to be offline. Connect to the internet to verify your identity.") : PinRecoveryAuthResult
+    data class SessionExpired(val message: String = "Your sign-in session has expired. Sign in again to verify your identity.") : PinRecoveryAuthResult
+    data class Unavailable(val message: String) : PinRecoveryAuthResult
+    data class Throttled(val message: String = "Too many failed verification attempts. Please wait and try again.") : PinRecoveryAuthResult
+    data class Failed(val message: String) : PinRecoveryAuthResult
+}
+
+data class PinRecoveryUiState(
+    val availability: PinRecoveryAvailability = PinRecoveryAvailability(),
+    val isIdentityVerified: Boolean = false,
+    val isBusy: Boolean = false,
+    val codeSent: Boolean = false,
+    val verificationId: String = "",
+    val resendSecondsLeft: Int = 0,
+    val errorMessage: String? = null,
+    val infoMessage: String? = null
+)
 
 data class MfaFactorInfo(
     val uid: String,

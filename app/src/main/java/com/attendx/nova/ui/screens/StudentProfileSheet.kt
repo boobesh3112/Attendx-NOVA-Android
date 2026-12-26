@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -77,6 +76,7 @@ import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.PrimaryPillButton
 import com.attendx.nova.ui.components.StatusPill
 import com.attendx.nova.ui.components.VisualBarcodeCard
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.ui.components.VisualQrCard
 import com.attendx.nova.ui.theme.LocalAttendXColors
 import com.attendx.nova.ui.theme.MonoNumericStyle
@@ -95,7 +95,8 @@ fun StudentProfileModalSheet(
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
-    onRequestDelete: () -> Unit
+    onRequestDelete: () -> Unit,
+    onFeedback: (String, FeedbackSeverity) -> Unit = { _, _ -> }
 ) {
     val ext = LocalAttendXColors.current
     val context = LocalContext.current
@@ -114,7 +115,7 @@ fun StudentProfileModalSheet(
     fun copyToClipboard(label: String, value: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(label, value))
-        Toast.makeText(context, "$label copied", Toast.LENGTH_SHORT).show()
+        onFeedback("$label copied", FeedbackSeverity.SUCCESS)
     }
 
     ModalBottomSheet(
@@ -231,16 +232,16 @@ fun StudentProfileModalSheet(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuickContactTile("Call", Icons.Rounded.Call, StatusPresent, student.phone.isNotBlank(), Modifier.weight(1f)) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${student.phone}"))) }
-                        .onFailure { Toast.makeText(context, "No phone app found", Toast.LENGTH_SHORT).show() }
+                        .onFailure { onFeedback("No phone app found", FeedbackSeverity.WARNING) }
                 }
                 QuickContactTile("WhatsApp", Icons.Rounded.Chat, StatusPresent, student.phone.isNotBlank(), Modifier.weight(1f)) {
                     val digits = student.phone.filter { it.isDigit() }
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits"))) }
-                        .onFailure { Toast.makeText(context, "No browser/WhatsApp available", Toast.LENGTH_SHORT).show() }
+                        .onFailure { onFeedback("No browser or WhatsApp available", FeedbackSeverity.WARNING) }
                 }
                 QuickContactTile("Email", Icons.Rounded.Email, StatusOnDuty, student.email.isNotBlank(), Modifier.weight(1f)) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${student.email}"))) }
-                        .onFailure { Toast.makeText(context, "No email app found", Toast.LENGTH_SHORT).show() }
+                        .onFailure { onFeedback("No email app found", FeedbackSeverity.WARNING) }
                 }
                 QuickContactTile("Share", Icons.Rounded.Share, ext.accent, true, Modifier.weight(1f)) {
                     val shareText = buildString {

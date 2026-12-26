@@ -1,14 +1,17 @@
 package com.attendx.nova
 
+import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -17,15 +20,13 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -39,12 +40,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.attendx.nova.data.BackNavigationResult
 import com.attendx.nova.data.BiometricHardwareStatus
 import com.attendx.nova.data.BiometricPromptOutcome
 import com.attendx.nova.data.CompanionStyle
+import com.attendx.nova.data.EntryFlowRouter
 import com.attendx.nova.data.LifecycleShakeEffect
 import com.attendx.nova.data.LocalSecurityManager
 import com.attendx.nova.data.NavigationHelper
@@ -56,8 +61,15 @@ import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.ui.components.AppLockScreen
 import com.attendx.nova.ui.components.AttendXBackground
 import com.attendx.nova.ui.components.AttendXBottomDock
+import com.attendx.nova.ui.components.AttendXSnackbarHost
+import com.attendx.nova.ui.components.AttendXToastHost
+import com.attendx.nova.ui.components.FeedbackActionType
+import com.attendx.nova.ui.components.FeedbackPresentation
+import com.attendx.nova.ui.components.FeedbackSeverityMapper
+import com.attendx.nova.ui.components.FeedbackTiming
 import com.attendx.nova.ui.components.NovaChatFab
 import com.attendx.nova.ui.components.NovaChatSheet
+import kotlinx.coroutines.delay
 import com.attendx.nova.ui.screens.AttendanceCalendarScreen
 import com.attendx.nova.ui.screens.AuthScreen
 import com.attendx.nova.ui.screens.ClassRepWelcomeScreen
@@ -66,6 +78,7 @@ import com.attendx.nova.ui.screens.ExportCenterScreen
 import com.attendx.nova.ui.screens.FacultyScreen
 import com.attendx.nova.ui.screens.HolidayCalendarScreen
 import com.attendx.nova.ui.screens.HomeDashboardScreen
+import com.attendx.nova.ui.screens.IntroExperienceScreen
 import com.attendx.nova.ui.screens.LocalMigrationScreen
 import com.attendx.nova.ui.screens.MarkAttendanceScreen
 import com.attendx.nova.ui.screens.MoreHubScreen
@@ -82,6 +95,7 @@ import com.attendx.nova.ui.screens.SettingsNotificationsScreen
 import com.attendx.nova.ui.screens.SettingsScreen
 import com.attendx.nova.ui.screens.SettingsSecurityScreen
 import com.attendx.nova.ui.screens.SettingsStorageScreen
+import com.attendx.nova.ui.screens.SettingsWidgetsScreen
 import com.attendx.nova.ui.screens.StudentsScreen
 import com.attendx.nova.ui.screens.TermsConditionsScreen
 import com.attendx.nova.ui.screens.TimetableScreen
@@ -89,51 +103,111 @@ import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.AttendXNovaTheme
 import com.attendx.nova.ui.theme.ThemeMode
 import com.attendx.nova.viewmodel.AttendXViewModel
+import com.attendx.nova.widget.WidgetDeepLink
+import com.attendx.nova.widget.WidgetDeepLinks
 
 class MainActivity : FragmentActivity() {
+    private val pendingWidgetLink = mutableStateOf<WidgetDeepLink?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configureAppCheck(this, intent)
+        captureWidgetIntent(intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
         )
         setContent {
-            AttendXRootApp()
+            AttendXRootApp(
+                incomingWidgetLink = pendingWidgetLink.value,
+                onWidgetLinkConsumed = { pendingWidgetLink.value = null }
+            )
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureWidgetIntent(intent)
+    }
+
+    private fun captureWidgetIntent(intent: Intent?) {
+        val parsed = WidgetDeepLinks.parseIntent(intent)
+        if (parsed != null) {
+            pendingWidgetLink.value = parsed
+            WidgetDeepLinks.clearIntentExtras(intent)
         }
     }
 }
 
 @Composable
-private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
+private fun AttendXRootApp(
+    viewModel: AttendXViewModel = viewModel(),
+    incomingWidgetLink: WidgetDeepLink? = null,
+    onWidgetLinkConsumed: () -> Unit = {}
+) {
+    LaunchedEffect(incomingWidgetLink) {
+        val link = incomingWidgetLink ?: return@LaunchedEffect
+        viewModel.handleWidgetDeepLink(link)
+        onWidgetLinkConsumed()
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
     val novaChatState by viewModel.novaChatState.collectAsStateWithLifecycle()
     val phoneAuthState by viewModel.phoneAuthState.collectAsStateWithLifecycle()
     val mfaChallengeState by viewModel.mfaChallengeState.collectAsStateWithLifecycle()
     val mfaEnrollState by viewModel.mfaEnrollState.collectAsStateWithLifecycle()
+    val pinRecoveryState by viewModel.pinRecoveryState.collectAsStateWithLifecycle()
     val enrolledMfaFactors by viewModel.enrolledMfaFactors.collectAsStateWithLifecycle()
     val firebaseUserSignedIn by viewModel.firebaseUserSignedIn.collectAsStateWithLifecycle()
+    val currentFeedback by viewModel.currentFeedback.collectAsStateWithLifecycle()
+    val bannerRevision by viewModel.bannerRevision.collectAsStateWithLifecycle()
     var showNovaChat by remember { mutableStateOf(false) }
     var showMarkEditProfile by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
-    DisposableEffect(viewModel) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(viewModel, lifecycleOwner) {
         viewModel.startNetworkMonitor()
-        onDispose { viewModel.stopNetworkMonitor() }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshBiometricStatus()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            viewModel.stopNetworkMonitor()
+        }
     }
 
     LaunchedEffect(state.snackbarMessage) {
         val msg = state.snackbarMessage ?: return@LaunchedEffect
-        val result = snackbarHostState.showSnackbar(
-            message = msg,
-            actionLabel = if (state.lastDeletedHoliday != null && msg.startsWith("Deleted ")) "Undo" else null,
-            duration = SnackbarDuration.Short
+        val isHolidayUndo = state.lastDeletedHoliday != null && msg.startsWith("Deleted ")
+        viewModel.emitFeedback(
+            text = msg,
+            severity = FeedbackSeverityMapper.fromMessageText(msg),
+            presentation = if (isHolidayUndo) FeedbackPresentation.SNACKBAR else FeedbackPresentation.TOAST,
+            actionLabel = if (isHolidayUndo) "Undo" else null,
+            actionType = if (isHolidayUndo) FeedbackActionType.UNDO_HOLIDAY else FeedbackActionType.NONE
         )
-        if (result == SnackbarResult.ActionPerformed) {
-            viewModel.undoDeleteHoliday()
-        }
         viewModel.clearSnackbar()
+    }
+
+    LaunchedEffect(currentFeedback?.id) {
+        val active = currentFeedback ?: return@LaunchedEffect
+        val recommended = runCatching {
+            val am = context.getSystemService(AccessibilityManager::class.java)
+            var flags = AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_ICONS
+            if (active.hasAction || active.dismissible) {
+                flags = flags or AccessibilityManager.FLAG_CONTENT_CONTROLS
+            }
+            am?.getRecommendedTimeoutMillis(active.durationMs.toInt(), flags)?.toLong() ?: active.durationMs
+        }.getOrDefault(active.durationMs)
+        delay(FeedbackTiming.adjustedDurationMs(active.durationMs, recommended))
+        if (viewModel.currentFeedback.value?.id == active.id) {
+            viewModel.dismissCurrentFeedback()
+        }
     }
 
     val activeCompanion = remember(state.preferences.aiCompanionId) {
@@ -143,7 +217,6 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
         ShakeAction.fromId(state.preferences.shakeAction)
     }
 
-    val context = LocalContext.current
     val activity = context as? FragmentActivity
     val systemAnimScale = remember(context) {
         try {
@@ -164,26 +237,56 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
 
     fun triggerBiometricEnrollVerify() {
         val act = activity ?: return
+        if (state.biometricStatus != BiometricHardwareStatus.READY) {
+            viewModel.emitFeedback(
+                text = com.attendx.nova.data.OnboardingValidation.BIOMETRICS_UNAVAILABLE_MESSAGE,
+                severity = com.attendx.nova.ui.components.FeedbackSeverity.INFO,
+                presentation = FeedbackPresentation.TOAST
+            )
+            return
+        }
         LocalSecurityManager.launchBiometricPrompt(
             activity = act,
             title = "Enable Biometric Unlock",
             subtitle = "Confirm your biometric to unlock AttendX Nova"
         ) { outcome ->
-            if (outcome is BiometricPromptOutcome.Succeeded) {
-                viewModel.setBiometricEnabled(true)
+            when (outcome) {
+                is BiometricPromptOutcome.Succeeded -> viewModel.setBiometricEnabled(true)
+                is BiometricPromptOutcome.Lockout,
+                is BiometricPromptOutcome.Error -> viewModel.emitFeedback(
+                    text = "Biometric setup wasn’t completed. You can continue using your app PIN.",
+                    severity = com.attendx.nova.ui.components.FeedbackSeverity.WARNING,
+                    presentation = FeedbackPresentation.TOAST
+                )
+                is BiometricPromptOutcome.Cancelled -> Unit
             }
         }
     }
 
     fun triggerBiometricUnlock() {
         val act = activity ?: return
+        if (state.biometricStatus != BiometricHardwareStatus.READY) {
+            viewModel.emitFeedback(
+                text = com.attendx.nova.data.OnboardingValidation.BIOMETRICS_UNAVAILABLE_MESSAGE,
+                severity = com.attendx.nova.ui.components.FeedbackSeverity.INFO,
+                presentation = FeedbackPresentation.TOAST
+            )
+            return
+        }
         LocalSecurityManager.launchBiometricPrompt(
             activity = act,
             title = "Unlock AttendX Nova",
             subtitle = "Authenticate to access attendance records"
         ) { outcome ->
-            if (outcome is BiometricPromptOutcome.Succeeded) {
-                viewModel.markBiometricUnlocked()
+            when (outcome) {
+                is BiometricPromptOutcome.Succeeded -> viewModel.markBiometricUnlocked()
+                is BiometricPromptOutcome.Lockout,
+                is BiometricPromptOutcome.Error -> viewModel.emitFeedback(
+                    text = "Biometric unlock wasn’t completed. Enter your app PIN instead.",
+                    severity = com.attendx.nova.ui.components.FeedbackSeverity.WARNING,
+                    presentation = FeedbackPresentation.TOAST
+                )
+                is BiometricPromptOutcome.Cancelled -> Unit
             }
         }
     }
@@ -208,9 +311,12 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
         accentOption = state.accentOption,
         animationMode = effectiveMode,
         animatedIconsEnabled = state.preferences.animatedIconsEnabled,
-        dynamicThemeEnabled = state.preferences.dynamicThemeEnabled
+        dynamicThemeEnabled = state.preferences.dynamicThemeEnabled,
+        hapticsEnabled = state.preferences.hapticsEnabled,
+        systemReducedMotion = systemAnimScale <= 0f
     ) {
-        when (state.entryStage) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (state.entryStage) {
             AppEntryStage.INTRO -> {
                 StepIntoAttendXIntroScreen(onFinished = viewModel::onIntroFinished)
             }
@@ -267,14 +373,31 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                     onConsentChanged = viewModel::saveOnboardingConsent,
                     onDraftProfileChanged = viewModel::saveOnboardingDraftProfile,
                     onDraftPreferencesChanged = viewModel::saveOnboardingDraftPreferences,
-                    onSetupPin = viewModel::setupPin,
+                    onSetupPin = { pin, confirm, expectedLength ->
+                        viewModel.setupPin(pin, confirm, expectedLength)
+                    },
                     onSetPattern = viewModel::setPattern,
                     onClearPattern = viewModel::clearPattern,
                     onVerifyBiometric = ::triggerBiometricEnrollVerify,
                     onAcknowledgeBiometricFallback = viewModel::acknowledgeBiometricFallback,
                     onOpenBiometricSettings = ::openBiometricSettings,
                     onBackToLogin = { viewModel.returnToAuthFromOnboarding() },
+                    onFinalizeSetup = viewModel::finalizeOnboarding,
                     onComplete = viewModel::completeOnboarding
+                )
+            }
+
+            AppEntryStage.POST_SETUP_INTRO -> {
+                BackHandler { /* Keep user on the one-time intro until Go is tapped */ }
+                val firstName = remember(state.profile.repName, state.authSession.displayName) {
+                    EntryFlowRouter.resolveIntroFirstName(
+                        profileName = state.profile.repName,
+                        authDisplayName = state.authSession.displayName
+                    )
+                }
+                IntroExperienceScreen(
+                    firstName = firstName,
+                    onGo = viewModel::completePostSetupIntro
                 )
             }
 
@@ -283,9 +406,16 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                     displayName = state.profile.repName.ifBlank { state.authSession.displayName.ifBlank { "Class Rep" } },
                     securityState = state.securityState,
                     biometricAvailable = state.biometricStatus == BiometricHardwareStatus.READY,
+                    pinRecoveryState = pinRecoveryState,
                     onVerifyPin = viewModel::verifyUnlockPin,
                     onVerifyPattern = viewModel::verifyUnlockPattern,
                     onTriggerBiometric = ::triggerBiometricUnlock,
+                    onPreparePinRecovery = viewModel::preparePinRecovery,
+                    onStartGooglePinRecovery = { viewModel.startGooglePinRecovery(context) },
+                    onSendPhonePinRecoveryCode = { isResend -> viewModel.sendPhonePinRecoveryCode(context, isResend) },
+                    onVerifyPhonePinRecoveryCode = viewModel::verifyPhonePinRecoveryCode,
+                    onCompleteRecoveredPinReset = viewModel::completeRecoveredPinReset,
+                    onCancelPinRecovery = viewModel::cancelPinRecovery,
                     onSignOutKeepData = viewModel::signOutKeepLocalData
                 )
             }
@@ -299,21 +429,32 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                     }
                 }
 
+                val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
                 AttendXBackground {
                     Scaffold(
                         containerColor = Color.Transparent,
                         snackbarHost = {
-                            SnackbarHost(
-                                hostState = snackbarHostState,
-                                modifier = Modifier.padding(bottom = 84.dp)
+                            AttendXSnackbarHost(
+                                message = currentFeedback,
+                                onAction = viewModel::performFeedbackAction,
+                                onDismiss = viewModel::dismissCurrentFeedback,
+                                modifier = Modifier.padding(bottom = if (imeVisible) 12.dp else 84.dp)
                             )
                         },
                         bottomBar = {
-                            AttendXBottomDock(
-                                selectedTab = state.currentTab,
-                                secondaryRoute = state.secondaryRoute,
-                                onSelect = viewModel::selectTab
-                            )
+                            AnimatedVisibility(
+                                visible = !imeVisible,
+                                enter = if (effectiveMode == AnimationMode.OFF) fadeIn(tween(0))
+                                else fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 2 },
+                                exit = if (effectiveMode == AnimationMode.OFF) fadeOut(tween(0))
+                                else fadeOut(tween(140)) + slideOutVertically(tween(180)) { it / 2 }
+                            ) {
+                                AttendXBottomDock(
+                                    selectedTab = state.currentTab,
+                                    secondaryRoute = state.secondaryRoute,
+                                    onSelect = viewModel::selectTab
+                                )
+                            }
                         }
                     ) { innerPadding ->
                         val screenPadding = PaddingValues(
@@ -376,6 +517,7 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             onUpsertStudent = viewModel::upsertStudent,
                                             onToggleFavorite = viewModel::toggleStudentFavorite,
                                             onDeleteStudent = viewModel::deleteStudent,
+                                            onFeedback = { text, sev -> viewModel.emitFeedback(text, sev) },
                                             contentPadding = screenPadding
                                         )
 
@@ -385,6 +527,7 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             onUpsertFaculty = viewModel::upsertFaculty,
                                             onToggleFavorite = viewModel::toggleFacultyFavorite,
                                             onDeleteFaculty = viewModel::deleteFaculty,
+                                            onFeedback = { text, sev -> viewModel.emitFeedback(text, sev) },
                                             contentPadding = screenPadding
                                         )
 
@@ -429,6 +572,9 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                         key == "tab:HOME" -> HomeDashboardScreen(
                                             state = state,
                                             networkStatus = networkStatus,
+                                            bannerRevision = bannerRevision,
+                                            isBannerVisible = viewModel::isBannerVisible,
+                                            onDismissBanner = viewModel::dismissBanner,
                                             onRecheckNetwork = viewModel::refreshNetworkStatus,
                                             onNavigateTab = viewModel::selectTab,
                                             onOpenSecondary = viewModel::openSecondary,
@@ -498,7 +644,11 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             biometricStatus = state.biometricStatus,
                                             loginHistory = state.loginHistory,
                                             autoLogoutTimeout = state.preferences.autoLogoutTimeout,
-                                            onSetupPin = viewModel::setupPin,
+                                            onSetupPin = { pin, confirm, expectedLength ->
+                                                viewModel.setupPin(pin, confirm, expectedLength)
+                                            },
+                                            onVerifyCurrentPin = viewModel::verifyCurrentPinForChange,
+                                            onChangePinWithVerification = viewModel::changePinWithVerification,
                                             onSetPattern = viewModel::setPattern,
                                             onClearPattern = viewModel::clearPattern,
                                             onToggleBiometric = { enable ->
@@ -573,6 +723,13 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                             contentPadding = screenPadding
                                         )
 
+                                        key == "sec:SETTINGS_WIDGETS" -> SettingsWidgetsScreen(
+                                            state = state,
+                                            onBack = viewModel::closeSecondary,
+                                            onFeedback = { text, sev -> viewModel.emitFeedback(text, sev) },
+                                            contentPadding = screenPadding
+                                        )
+
                                         key == "sec:SETTINGS_ABOUT" -> SettingsAboutScreen(
                                             onBack = viewModel::closeSecondary,
                                             onOpenSecondary = viewModel::openSecondary,
@@ -581,8 +738,8 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                                     }
                                 }
 
-                                // Dock-safe floating Nova Chat button (hidden while sheet is open, on Mark, or when companion == None)
-                                if (activeCompanion.isEnabled && !showNovaChat && state.secondaryRoute == SecondaryRoute.NONE && state.currentTab != AppDestination.MARK) {
+                                // Dock-safe floating Nova Chat button (hidden while sheet is open, keyboard is visible, on Mark, or when companion == None)
+                                if (activeCompanion.isEnabled && !showNovaChat && !imeVisible && state.secondaryRoute == SecondaryRoute.NONE && state.currentTab != AppDestination.MARK) {
                                     NovaChatFab(
                                         isOffline = novaChatState.isOffline,
                                         backendConfigured = novaChatState.backendConfigured,
@@ -626,6 +783,13 @@ private fun AttendXRootApp(viewModel: AttendXViewModel = viewModel()) {
                     }
                 }
             }
+        }
+            AttendXToastHost(
+                message = currentFeedback,
+                onAction = viewModel::performFeedbackAction,
+                onDismiss = viewModel::dismissCurrentFeedback,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
     }
 }

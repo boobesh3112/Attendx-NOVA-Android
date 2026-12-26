@@ -229,10 +229,20 @@ class EntryFlowAndAuthTest {
         online = true
         // Application context has no Activity, so interactive sign-in fails safely without crashing
         assertTrue(svc.signInWithGoogleInteractive(app, false) is AuthResult.Error)
-        // Email/Password is honestly reported as requiring manual enablement in Firebase Console
+        // Email/Password is honestly reported without leaking developer Console setup details
         val emailResult = svc.signInWithEmail("rep@college.edu", "ValidPass1!", true)
         assertTrue(emailResult is AuthResult.NotConfigured)
-        assertFalse(svc.sendPasswordReset("rep@college.edu").sent)
+        val emailMsg = (emailResult as AuthResult.NotConfigured).message
+        assertFalse(emailMsg.contains("Firebase Console", ignoreCase = true))
+        assertTrue(emailMsg.contains("Google", ignoreCase = true))
+        val signUpResult = svc.signUpWithEmail("Priya Nair", "rep@college.edu", "ValidPass1!")
+        assertTrue(signUpResult is AuthResult.NotConfigured)
+        val signUpMsg = (signUpResult as AuthResult.NotConfigured).message
+        assertFalse(signUpMsg.contains("Firebase Console", ignoreCase = true))
+        assertTrue(signUpMsg.contains("Google", ignoreCase = true))
+        val resetResult = svc.sendPasswordReset("rep@college.edu")
+        assertFalse(resetResult.sent)
+        assertFalse(resetResult.message.contains("Firebase Console", ignoreCase = true))
     }
 
     @Test
@@ -345,5 +355,94 @@ class EntryFlowAndAuthTest {
             "gen-lang-client-0879089178"
         )
         assertTrue(shortMsg != null && shortMsg.contains("too short"))
+    }
+
+    @Test
+    fun signUpPasswordFeedbackPolicy_handlesEmptyTypePasteClearConfirmAndSubmit() {
+        val policy = com.attendx.nova.data.SignUpPasswordFeedbackPolicy
+
+        // 1. Initial empty state: strength meter, requirements panel, and match row all hidden
+        val initial = policy.evaluate(password = "", confirmation = "", submitted = false)
+        assertFalse(initial.showStrengthMeter)
+        assertFalse(initial.showRequirementsPanel)
+        assertFalse(initial.showMatchRow)
+        assertEquals(null, initial.passwordError)
+        assertEquals(null, initial.confirmError)
+
+        // 2. Typing first character reveals strength meter & requirements, match row stays hidden
+        val typing = policy.evaluate(password = "a", confirmation = "", submitted = false)
+        assertTrue(typing.showStrengthMeter)
+        assertTrue(typing.showRequirementsPanel)
+        assertFalse(typing.showMatchRow)
+        assertFalse(typing.policy.lengthValid)
+        assertFalse(typing.policy.hasUppercase)
+        assertFalse(typing.policy.hasNumber)
+        assertFalse(typing.policy.hasSpecial)
+
+        // 3. Pasting a complete strong password updates strength live; match row still hidden until confirm typed
+        val pasted = policy.evaluate(password = "AttendX1!", confirmation = "", submitted = false)
+        assertTrue(pasted.showStrengthMeter)
+        assertTrue(pasted.showRequirementsPanel)
+        assertFalse(pasted.showMatchRow)
+        assertEquals(4, pasted.policy.strengthScore)
+        assertEquals("Strong", pasted.policy.strengthLabel)
+        assertFalse(pasted.policy.matchesConfirmation)
+
+        // 4. Typing a mismatched confirmation shows match row as false + inline confirm error
+        val mismatch = policy.evaluate(password = "AttendX1!", confirmation = "AttendX2!", submitted = false)
+        assertTrue(mismatch.showMatchRow)
+        assertFalse(mismatch.policy.matchesConfirmation)
+        assertEquals("Passwords do not match.", mismatch.confirmError)
+
+        // 5. Typing a matching confirmation shows match row as true and clears confirm error
+        val matched = policy.evaluate(password = "AttendX1!", confirmation = "AttendX1!", submitted = false)
+        assertTrue(matched.showMatchRow)
+        assertTrue(matched.policy.matchesConfirmation)
+        assertEquals(null, matched.confirmError)
+
+        // 5b. Changing Password after match updates match row immediately to false
+        val passwordEdited = policy.evaluate(password = "AttendX1!?", confirmation = "AttendX1!", submitted = false)
+        assertTrue(passwordEdited.showMatchRow)
+        assertFalse(passwordEdited.policy.matchesConfirmation)
+        assertEquals("Passwords do not match.", passwordEdited.confirmError)
+
+        // 5c. Clearing Confirm Password hides match row again while keeping requirements panel visible
+        val confirmCleared = policy.evaluate(password = "AttendX1!", confirmation = "", submitted = false)
+        assertTrue(confirmCleared.showStrengthMeter)
+        assertTrue(confirmCleared.showRequirementsPanel)
+        assertFalse(confirmCleared.showMatchRow)
+        assertEquals(null, confirmCleared.confirmError)
+
+        // 6. Clearing password hides strength meter, requirements panel, and match row again
+        val cleared = policy.evaluate(password = "", confirmation = "", submitted = false)
+        assertFalse(cleared.showStrengthMeter)
+        assertFalse(cleared.showRequirementsPanel)
+        assertFalse(cleared.showMatchRow)
+
+        val clearedWithConfirmRemaining = policy.evaluate(password = "", confirmation = "AttendX1!", submitted = false)
+        assertFalse(clearedWithConfirmRemaining.showStrengthMeter)
+        assertFalse(clearedWithConfirmRemaining.showRequirementsPanel)
+        assertFalse(clearedWithConfirmRemaining.showMatchRow)
+        assertEquals("Passwords do not match.", clearedWithConfirmRemaining.confirmError)
+
+        // 7. Submitting an empty password keeps panel hidden but shows clear inline validation errors
+        val emptySubmit = policy.evaluate(password = "", confirmation = "", submitted = true)
+        assertFalse(emptySubmit.showStrengthMeter)
+        assertFalse(emptySubmit.showRequirementsPanel)
+        assertFalse(emptySubmit.showMatchRow)
+        assertTrue(emptySubmit.passwordError != null && emptySubmit.passwordError.contains("required", ignoreCase = true))
+        assertEquals("Please confirm your password.", emptySubmit.confirmError)
+
+        // 8. Submitting a weak password keeps panel visible and reports inline error
+        val weakSubmit = policy.evaluate(password = "abc", confirmation = "abc", submitted = true)
+        assertTrue(weakSubmit.showRequirementsPanel)
+        assertTrue(weakSubmit.showMatchRow)
+        assertEquals("Meet all password requirements below.", weakSubmit.passwordError)
+
+        // 9. Over-length password reports max length immediately
+        val tooLong = policy.evaluate(password = "AttendX1!23456789", confirmation = "", submitted = false)
+        assertTrue(tooLong.showRequirementsPanel)
+        assertFalse(tooLong.policy.lengthValid)
+        assertTrue(tooLong.passwordError != null && tooLong.passwordError.contains("Maximum 16"))
     }
 }

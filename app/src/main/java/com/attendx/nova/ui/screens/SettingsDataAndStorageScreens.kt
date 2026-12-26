@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -59,8 +58,12 @@ import androidx.compose.ui.unit.sp
 import com.attendx.nova.data.BackupReminderFrequency
 import com.attendx.nova.data.StorageBreakdown
 import com.attendx.nova.data.StorageCalculator
+import com.attendx.nova.ui.components.AttendXInlineError
+import com.attendx.nova.ui.components.AttendXModalDialog
 import com.attendx.nova.ui.components.EmptyStateCard
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.ui.components.GlassCard
+import com.attendx.nova.ui.components.fieldValidationSemantics
 import com.attendx.nova.ui.components.SettingsIconTile
 import com.attendx.nova.ui.components.SettingsInfoBanner
 import com.attendx.nova.ui.components.SettingsSectionLabel
@@ -363,100 +366,114 @@ fun SettingsDataBackupScreen(
     }
 
     if (showRestoreDialog) {
-        AlertDialog(
-            onDismissRequest = { showRestoreDialog = false; restoreError = null },
-            title = { Text("Restore JSON Backup") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Paste your AttendX Nova JSON backup below to validate before applying.", style = MaterialTheme.typography.bodySmall)
-                    if (restoreError != null) Text(restoreError!!, color = StatusAbsent, style = MaterialTheme.typography.bodySmall)
-                    OutlinedTextField(
-                        value = restoreText,
-                        onValueChange = { restoreText = it; restoreError = null },
-                        label = { Text("Backup JSON") },
-                        minLines = 4,
-                        maxLines = 8,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+        AttendXModalDialog(
+            title = "Restore JSON Backup",
+            severity = FeedbackSeverity.INFO,
+            confirmLabel = "Validate & Preview",
+            onConfirm = {
+                val err = onPreviewRestore(restoreText)
+                if (err == null) showRestoreDialog = false else restoreError = err
             },
-            confirmButton = {
-                Button(onClick = {
-                    val err = onPreviewRestore(restoreText)
-                    if (err == null) showRestoreDialog = false else restoreError = err
-                }) { Text("Validate & Preview") }
-            },
-            dismissButton = { TextButton(onClick = { showRestoreDialog = false; restoreError = null }) { Text("Cancel") } }
-        )
+            onDismiss = { showRestoreDialog = false; restoreError = null },
+            testTag = "restore_paste_modal"
+        ) {
+            Text(
+                "Paste your AttendX Nova JSON backup below to validate before applying.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ext.textSecondary
+            )
+            OutlinedTextField(
+                value = restoreText,
+                onValueChange = { restoreText = it; restoreError = null },
+                label = { Text("Backup JSON") },
+                isError = restoreError != null,
+                minLines = 4,
+                maxLines = 8,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fieldValidationSemantics(restoreError)
+            )
+            AttendXInlineError(errorText = restoreError, testTag = "restore_paste_error")
+        }
     }
 
     state.pendingRestoreData?.let { preview ->
-        AlertDialog(
-            onDismissRequest = onDismissRestore,
-            title = { Text("Apply Validated Backup?") },
-            text = {
-                Text(
-                    "This JSON backup contains:\n" +
-                        "• ${preview.students.size} students\n" +
-                        "• ${preview.faculty.size} faculty\n" +
-                        "• ${preview.periods.size} timetable periods\n" +
-                        "• ${preview.sessions.size} attendance sessions\n\n" +
-                        "Applying replaces current local records atomically. Your local profile photo file is preserved."
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = onApplyRestore,
-                    colors = ButtonDefaults.buttonColors(containerColor = ext.accentContainer, contentColor = Color.White)
-                ) { Text("Restore Now") }
-            },
-            dismissButton = { TextButton(onClick = onDismissRestore) { Text("Cancel") } }
-        )
+        AttendXModalDialog(
+            title = "Apply Validated Backup?",
+            severity = FeedbackSeverity.WARNING,
+            confirmLabel = "Restore Now",
+            onConfirm = onApplyRestore,
+            onDismiss = onDismissRestore,
+            dismissOnClickOutside = false,
+            testTag = "restore_preview_modal"
+        ) {
+            Text(
+                "This JSON backup contains:\n" +
+                    "• ${preview.students.size} students\n" +
+                    "• ${preview.faculty.size} faculty\n" +
+                    "• ${preview.periods.size} timetable periods\n" +
+                    "• ${preview.sessions.size} attendance sessions\n\n" +
+                    "Applying replaces current local records atomically. Your local profile photo file is preserved.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textPrimary
+            )
+        }
     }
 
     if (showEndSemesterDialog) {
-        AlertDialog(
-            onDismissRequest = { showEndSemesterDialog = false },
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Rounded.Warning, contentDescription = null, tint = StatusAbsent)
-                    Text("End Semester Reset?")
-                }
+        AttendXModalDialog(
+            title = "End Semester Reset?",
+            severity = FeedbackSeverity.ERROR,
+            isDestructive = true,
+            confirmLabel = "Clear Attendance",
+            confirmEnabled = endSemesterConfirmed,
+            onConfirm = {
+                showEndSemesterDialog = false
+                onEndSemesterReset()
             },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Review exactly what happens before confirming:", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                    Text("• Cleared: ${state.sessions.size} attendance session(s) and activity logs.", style = MaterialTheme.typography.bodySmall)
-                    Text("• Retained: ${state.students.size} student(s), ${state.faculty.size} faculty, ${state.periods.size} timetable slot(s), holidays, and profile.", style = MaterialTheme.typography.bodySmall)
-                    Text("• Recovery: Cleared attendance cannot be recovered unless you export a JSON backup first.", style = MaterialTheme.typography.bodySmall, color = StatusLeave)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { endSemesterConfirmed = !endSemesterConfirmed },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(checked = endSemesterConfirmed, onCheckedChange = { endSemesterConfirmed = it })
-                        Text("I understand attendance logs will be permanently cleared.", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
+            onDismiss = { showEndSemesterDialog = false },
+            dismissOnClickOutside = false,
+            secondaryLabel = "Backup First",
+            onSecondaryAction = {
+                showEndSemesterDialog = false
+                onShareBackup()
             },
-            confirmButton = {
-                Button(
-                    enabled = endSemesterConfirmed,
-                    colors = ButtonDefaults.buttonColors(containerColor = StatusAbsent, contentColor = Color.White),
-                    onClick = {
-                        showEndSemesterDialog = false
-                        onEndSemesterReset()
-                    }
-                ) { Text("Clear Attendance") }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = { showEndSemesterDialog = false; onShareBackup() }) { Text("Backup First") }
-                    TextButton(onClick = { showEndSemesterDialog = false }) { Text("Cancel") }
-                }
+            testTag = "end_semester_reset_modal"
+        ) {
+            Text(
+                "Review exactly what happens before confirming:",
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                color = ext.textPrimary
+            )
+            Text(
+                "• Cleared: ${state.sessions.size} attendance session(s) and activity logs.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ext.textSecondary
+            )
+            Text(
+                "• Retained: ${state.students.size} student(s), ${state.faculty.size} faculty, ${state.periods.size} timetable slot(s), holidays, and profile.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ext.textSecondary
+            )
+            Text(
+                "• Recovery: Cleared attendance cannot be recovered unless you export a JSON backup first.",
+                style = MaterialTheme.typography.bodySmall,
+                color = StatusLeave
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { endSemesterConfirmed = !endSemesterConfirmed },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(checked = endSemesterConfirmed, onCheckedChange = { endSemesterConfirmed = it })
+                Text(
+                    "I understand attendance logs will be permanently cleared.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ext.textPrimary
+                )
             }
-        )
+        }
     }
 }
 
@@ -610,26 +627,24 @@ fun SettingsStorageScreen(
     }
 
     if (showClearConfirm) {
-        AlertDialog(
-            onDismissRequest = { showClearConfirm = false },
-            title = { Text("Clear Export Cache?") },
-            text = {
-                Text(
-                    "This deletes ${breakdown.exportCacheFileCount} temporary file(s) (${StorageCalculator.formatByteSize(breakdown.exportCacheBytes)}) " +
-                        "from the temporary exports cache.\n\nYour student roster, attendance records, profile photo, and backup history will NOT be touched."
-                )
+        AttendXModalDialog(
+            title = "Clear Export Cache?",
+            severity = FeedbackSeverity.WARNING,
+            confirmLabel = "Clear Cache",
+            onConfirm = {
+                showClearConfirm = false
+                onClearExportCache()
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showClearConfirm = false
-                        onClearExportCache()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = ext.accentContainer, contentColor = Color.White)
-                ) { Text("Clear Cache") }
-            },
-            dismissButton = { TextButton(onClick = { showClearConfirm = false }) { Text("Cancel") } }
-        )
+            onDismiss = { showClearConfirm = false },
+            testTag = "storage_clear_cache_modal"
+        ) {
+            Text(
+                "This deletes ${breakdown.exportCacheFileCount} temporary file(s) (${StorageCalculator.formatByteSize(breakdown.exportCacheBytes)}) " +
+                    "from the temporary exports cache.\n\nYour student roster, attendance records, profile photo, and backup history will NOT be touched.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textSecondary
+            )
+        }
     }
 }
 

@@ -1,5 +1,7 @@
 package com.attendx.nova.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -7,6 +9,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -193,20 +198,40 @@ fun LiveStatusCard(
                 }
             }
             Spacer(Modifier.width(8.dp))
-            StatusPill(
-                text = pillLabel,
-                color = pillColor,
-                leadingDot = snapshot.status == ScheduleDayStatus.IN_CLASS || snapshot.status == ScheduleDayStatus.BREAK
-            )
+            val animMode = LocalAnimationMode.current
+            AnimatedContent(
+                targetState = Triple(snapshot.status, pillLabel, pillColor),
+                transitionSpec = {
+                    if (animMode == AnimationMode.OFF) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                    else fadeIn(tween(200)) togetherWith fadeOut(tween(150))
+                },
+                label = "live_status_pill"
+            ) { (status, label, color) ->
+                StatusPill(
+                    text = label,
+                    color = color,
+                    leadingDot = status == ScheduleDayStatus.IN_CLASS || status == ScheduleDayStatus.BREAK
+                )
+            }
         }
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = detailLine,
-            style = MaterialTheme.typography.labelMedium,
-            color = ext.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        val animMode = LocalAnimationMode.current
+        AnimatedContent(
+            targetState = detailLine,
+            transitionSpec = {
+                if (animMode == AnimationMode.OFF) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                else fadeIn(tween(200)) togetherWith fadeOut(tween(140))
+            },
+            label = "live_status_detail"
+        ) { line ->
+            Text(
+                text = line,
+                style = MaterialTheme.typography.labelMedium,
+                color = ext.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -258,8 +283,10 @@ fun LiveAttendanceCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            Text(
-                text = summary.percentage?.let { "%.1f%%".format(it) } ?: "No data",
+            AnimatedPercentageText(
+                targetPercent = summary.percentage,
+                decimals = 1,
+                emptyText = "No data",
                 style = MonoNumericStyle.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold),
                 color = if (summary.percentage != null) ext.textPrimary else ext.textSecondary
             )
@@ -323,8 +350,10 @@ fun WeeklyAttendanceCard(
             Text(summary.rangeLabel, style = MaterialTheme.typography.labelSmall, color = ext.textSecondary, maxLines = 1)
         }
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = summary.averagePercentage?.let { "%.1f%%".format(it) } ?: "No data",
+        AnimatedPercentageText(
+            targetPercent = summary.averagePercentage,
+            decimals = 1,
+            emptyText = "No data",
             style = MonoNumericStyle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
             color = if (summary.averagePercentage != null) ext.textPrimary else ext.textSecondary
         )
@@ -338,14 +367,24 @@ fun WeeklyAttendanceCard(
         Spacer(Modifier.height(8.dp))
         ProgressBarTrack(progress = animated, color = if (summary.averagePercentage != null) color else ext.subtleFill, height = 6.dp)
         Spacer(Modifier.height(8.dp))
-        // Mini 7-day bar row (distinct muted empty bar when null)
+        // Mini 7-day bar row (sequential rise; distinct muted empty bar when null)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            summary.days.forEach { d ->
+            summary.days.forEachIndexed { idx, d ->
                 val pct = d.percentage
+                val animatedBarFrac by animateFloatAsState(
+                    targetValue = if (pct == null) 0f else (pct / 100f).coerceIn(0.08f, 1f),
+                    animationSpec = if (animMode == AnimationMode.OFF) tween(0)
+                    else tween(
+                        durationMillis = if (animMode == AnimationMode.HIGH) 520 else 360,
+                        delayMillis = MotionPolicy.barStaggerMs(idx, animMode),
+                        easing = FastOutSlowInEasing
+                    ),
+                    label = "weekly_mini_bar_$idx"
+                )
                 val barColor = when {
                     pct == null -> ext.subtleFill
                     pct >= thresholdPercent -> StatusPresent
@@ -355,8 +394,8 @@ fun WeeklyAttendanceCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                     Canvas(modifier = Modifier.width(10.dp).height(28.dp)) {
                         drawRoundRect(color = ext.subtleFill, size = size, cornerRadius = CornerRadius(5f, 5f))
-                        if (pct != null) {
-                            val h = size.height * (pct / 100f).coerceIn(0.08f, 1f)
+                        if (pct != null && animatedBarFrac > 0.01f) {
+                            val h = size.height * animatedBarFrac
                             drawRoundRect(
                                 color = barColor,
                                 topLeft = Offset(0f, size.height - h),
@@ -412,8 +451,10 @@ fun MonthlyAttendanceCard(
             Text(summary.rangeLabel, style = MaterialTheme.typography.labelSmall, color = ext.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = summary.averagePercentage?.let { "%.1f%%".format(it) } ?: "No data",
+        AnimatedPercentageText(
+            targetPercent = summary.averagePercentage,
+            decimals = 1,
+            emptyText = "No data",
             style = MonoNumericStyle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
             color = if (summary.averagePercentage != null) ext.textPrimary else ext.textSecondary
         )
@@ -432,8 +473,18 @@ fun MonthlyAttendanceCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            summary.weeks.forEach { w ->
+            summary.weeks.forEachIndexed { idx, w ->
                 val pct = w.percentage
+                val animatedBarFrac by animateFloatAsState(
+                    targetValue = if (pct == null) 0f else (pct / 100f).coerceIn(0.08f, 1f),
+                    animationSpec = if (animMode == AnimationMode.OFF) tween(0)
+                    else tween(
+                        durationMillis = if (animMode == AnimationMode.HIGH) 520 else 360,
+                        delayMillis = MotionPolicy.barStaggerMs(idx, animMode),
+                        easing = FastOutSlowInEasing
+                    ),
+                    label = "monthly_mini_bar_$idx"
+                )
                 val barColor = when {
                     pct == null -> ext.subtleFill
                     pct >= thresholdPercent -> StatusPresent
@@ -443,8 +494,8 @@ fun MonthlyAttendanceCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                     Canvas(modifier = Modifier.width(12.dp).height(28.dp)) {
                         drawRoundRect(color = ext.subtleFill, size = size, cornerRadius = CornerRadius(5f, 5f))
-                        if (pct != null) {
-                            val h = size.height * (pct / 100f).coerceIn(0.08f, 1f)
+                        if (pct != null && animatedBarFrac > 0.01f) {
+                            val h = size.height * animatedBarFrac
                             drawRoundRect(
                                 color = barColor,
                                 topLeft = Offset(0f, size.height - h),
@@ -616,11 +667,12 @@ fun ClassLoggingStreakCard(
 ) {
     val ext = LocalAttendXColors.current
     val animMode = LocalAnimationMode.current
-    val flameScale = if (animMode != AnimationMode.OFF && details.currentStreak > 0) {
+    val isResumed = rememberIsLifecycleResumed()
+    val flameScale = if (animMode != AnimationMode.OFF && isResumed && details.currentStreak > 0) {
         val inf = rememberInfiniteTransition(label = "streak_flame")
         val s by inf.animateFloat(
             initialValue = 1f,
-            targetValue = 1.1f,
+            targetValue = if (animMode == AnimationMode.HIGH) 1.1f else 1.05f,
             animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
             label = "flame_scale"
         )
@@ -683,8 +735,8 @@ fun ClassLoggingStreakCard(
                 verticalAlignment = Alignment.Bottom
             ) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "${details.currentStreak}",
+                    AnimatedStatIntText(
+                        targetValue = details.currentStreak,
                         style = MonoNumericStyle.copy(fontSize = 30.sp, fontWeight = FontWeight.Bold),
                         color = StatusLeave
                     )

@@ -78,11 +78,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.attendx.nova.data.AuthProfilePrefillHelper
 import com.attendx.nova.data.BiometricHardwareStatus
-import com.attendx.nova.data.CredentialVerifier
+import com.attendx.nova.data.PinSetupState
 import com.attendx.nova.model.SecuritySetupState
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.PatternLockPad
 import com.attendx.nova.ui.components.PinKeypadWidget
+import com.attendx.nova.ui.components.PinLengthSelector
 import com.attendx.nova.ui.components.StatusPill
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.LocalAnimationMode
@@ -105,7 +106,7 @@ import kotlin.random.Random
 fun OnboardingSecurityStep(
     securityState: SecuritySetupState,
     biometricStatus: BiometricHardwareStatus,
-    onSetupPin: (pin: String, confirm: String) -> String?,
+    onSetupPin: (pin: String, confirm: String, expectedLength: Int?) -> String?,
     onSetPattern: (List<Int>) -> String?,
     onClearPattern: () -> Unit,
     onVerifyBiometric: () -> Unit,
@@ -114,11 +115,7 @@ fun OnboardingSecurityStep(
 ) {
     val ext = LocalAttendXColors.current
     var showPinEditor by remember { mutableStateOf(!securityState.pinConfigured) }
-    var pinStage by remember { mutableIntStateOf(0) } // 0 = create, 1 = confirm
-    var firstPin by remember { mutableStateOf("") }
-    var activePin by remember { mutableStateOf("") }
-    var pinError by remember { mutableStateOf<String?>(null) }
-    var pinWarning by remember { mutableStateOf<String?>(null) }
+    var pinSetup by remember { mutableStateOf(PinSetupState()) }
 
     var showPatternEditor by remember { mutableStateOf(false) }
     var patternNodes by remember { mutableStateOf<List<Int>>(emptyList()) }
@@ -163,19 +160,20 @@ fun OnboardingSecurityStep(
                 }
 
                 if (securityState.pinConfigured && !showPinEditor) {
+                    val configuredLabel = when (securityState.pinLength) {
+                        4 -> "Your 4-digit PIN is stored as a salted PBKDF2-HMAC-SHA256 verifier wrapped by Android Keystore when supported."
+                        6 -> "Your 6-digit PIN is stored as a salted PBKDF2-HMAC-SHA256 verifier wrapped by Android Keystore when supported."
+                        else -> "Your existing PIN is stored as a salted PBKDF2-HMAC-SHA256 verifier wrapped by Android Keystore when supported. Change anytime to choose 4 or 6 digits."
+                    }
                     Text(
-                        text = "Your 4–6 digit PIN is stored as a salted PBKDF2-HMAC-SHA256 verifier wrapped by Android Keystore when supported.",
+                        text = configuredLabel,
                         style = MaterialTheme.typography.bodySmall,
                         color = ext.textSecondary
                     )
                     OutlinedButton(
                         onClick = {
                             showPinEditor = true
-                            pinStage = 0
-                            firstPin = ""
-                            activePin = ""
-                            pinError = null
-                            pinWarning = null
+                            pinSetup = PinSetupState()
                         },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -185,57 +183,64 @@ fun OnboardingSecurityStep(
                         Text("Change PIN")
                     }
                 } else {
-                    Text(
-                        text = if (pinStage == 0) "Step A: Enter a new 4–6 digit PIN" else "Step B: Re-enter the PIN to confirm",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = ext.accent
+                    PinLengthSelector(
+                        selectedLength = pinSetup.selectedLength,
+                        onSelectLength = { len -> pinSetup = pinSetup.selectLength(len) }
                     )
-                    if (!pinWarning.isNullOrBlank()) {
+                    if (!pinSetup.lengthChangedNotice.isNullOrBlank()) {
                         Text(
-                            text = pinWarning!!,
+                            text = pinSetup.lengthChangedNotice!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = StatusLeave,
+                            modifier = Modifier.testTag("onboarding_pin_length_notice")
+                        )
+                    }
+                    Text(
+                        text = pinSetup.instructionText,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (pinSetup.selectedLength != null) ext.accent else ext.textSecondary,
+                        modifier = Modifier.testTag("onboarding_pin_instruction")
+                    )
+                    if (!pinSetup.warningMessage.isNullOrBlank()) {
+                        Text(
+                            text = pinSetup.warningMessage!!,
                             style = MaterialTheme.typography.bodySmall,
                             color = StatusLeave
                         )
                     }
+                    val chosenLength = pinSetup.selectedLength
                     PinKeypadWidget(
-                        pinValue = activePin,
-                        errorMessage = pinError,
-                        onPinChange = { value ->
-                            activePin = value
-                            pinError = null
-                            if (pinStage == 0) {
-                                pinWarning = if (value.length >= 4 && CredentialVerifier.isWeakPin(value)) {
-                                    "Warning: simple or repeated PINs are easier to guess."
-                                } else null
-                            }
-                        },
+                        pinValue = pinSetup.activePin,
+                        targetLength = chosenLength ?: 6,
+                        minSubmitLength = chosenLength ?: 6,
+                        showIndicators = chosenLength != null,
+                        enabled = chosenLength != null,
+                        errorMessage = pinSetup.errorMessage,
+                        onPinChange = { value -> pinSetup = pinSetup.updateInput(value) },
                         onSubmit = {
-                            if (pinStage == 0) {
-                                if (activePin.length !in 4..6) {
-                                    pinError = "PIN must be 4 to 6 digits."
-                                } else {
-                                    firstPin = activePin
-                                    activePin = ""
-                                    pinStage = 1
-                                }
-                            } else {
-                                val err = onSetupPin(firstPin, activePin)
-                                if (err != null) {
-                                    pinError = err
-                                    activePin = ""
-                                    pinStage = 0
-                                    firstPin = ""
-                                } else {
-                                    showPinEditor = false
-                                    activePin = ""
-                                    firstPin = ""
-                                    pinWarning = null
-                                    pinError = null
-                                }
+                            val (nextState, saved) = pinSetup.advanceOrSave(onSetupPin)
+                            pinSetup = nextState
+                            if (saved) {
+                                showPinEditor = false
+                                pinSetup = PinSetupState()
                             }
                         },
-                        submitLabel = if (pinStage == 0) "Next: Confirm PIN" else "Save PIN"
+                        submitLabel = pinSetup.submitLabel
                     )
+                    if (securityState.pinConfigured) {
+                        TextButton(
+                            onClick = {
+                                pinSetup = PinSetupState()
+                                showPinEditor = false
+                            },
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .height(48.dp)
+                                .testTag("onboarding_cancel_pin_change_button")
+                        ) {
+                            Text("Cancel", color = ext.textSecondary)
+                        }
+                    }
                 }
             }
         }
@@ -243,6 +248,7 @@ fun OnboardingSecurityStep(
         // 2. BIOMETRIC AUTHENTICATION
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val bioActive = securityState.biometricEnabled && bioReady
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -252,26 +258,61 @@ fun OnboardingSecurityStep(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.Fingerprint, contentDescription = null, tint = if (bioReady) StatusPresent else StatusLeave, modifier = Modifier.size(20.dp))
-                        Text("Biometrics", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = ext.textPrimary)
+                        Icon(
+                            Icons.Rounded.Fingerprint,
+                            contentDescription = null,
+                            tint = when {
+                                bioActive -> StatusPresent
+                                bioReady -> ext.accent
+                                biometricStatus == BiometricHardwareStatus.NOT_ENROLLED -> StatusLeave
+                                else -> ext.textSecondary
+                            },
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            "Biometrics",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = ext.textPrimary
+                        )
                     }
                     StatusPill(
                         text = when {
-                            securityState.biometricEnabled -> "Enabled"
-                            bioReady -> "Required"
-                            else -> biometricStatus.label
+                            bioActive -> "Enabled"
+                            bioReady -> "Optional"
+                            biometricStatus == BiometricHardwareStatus.NOT_ENROLLED -> "Not Enrolled"
+                            else -> "Unavailable"
                         },
                         color = when {
-                            securityState.biometricEnabled -> StatusPresent
+                            bioActive -> StatusPresent
                             bioReady -> StatusLeave
+                            biometricStatus == BiometricHardwareStatus.NOT_ENROLLED -> StatusLeave
                             else -> ext.textSecondary
                         }
                     )
                 }
-                Text(biometricStatus.detail, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
 
                 when {
-                    bioReady && !securityState.biometricEnabled -> {
+                    bioActive -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.testTag("onboarding_bio_active_row")
+                        ) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = StatusPresent, modifier = Modifier.size(18.dp))
+                            Text(
+                                "Strong biometric unlock verified and active. Your app PIN remains available as the fallback.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = StatusPresent
+                            )
+                        }
+                    }
+
+                    bioReady -> {
+                        Text(
+                            text = "Biometric hardware is ready. Verify now for faster unlock, or continue with your app PIN and enable biometrics later in Security settings.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ext.textSecondary
+                        )
                         Button(
                             onClick = onVerifyBiometric,
                             shape = RoundedCornerShape(14.dp),
@@ -299,7 +340,7 @@ fun OnboardingSecurityStep(
                                 modifier = Modifier.testTag("onboarding_bio_fallback_checkbox")
                             )
                             Text(
-                                text = "Use PIN only for now (skip biometric prompt)",
+                                text = "Continue with app PIN only for now (enable biometrics later in Security settings)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = ext.textSecondary
                             )
@@ -307,6 +348,12 @@ fun OnboardingSecurityStep(
                     }
 
                     biometricStatus == BiometricHardwareStatus.NOT_ENROLLED -> {
+                        Text(
+                            text = biometricStatus.detail,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ext.textSecondary,
+                            modifier = Modifier.testTag("onboarding_bio_not_enrolled_text")
+                        )
                         OutlinedButton(
                             onClick = onOpenBiometricSettings,
                             shape = RoundedCornerShape(12.dp),
@@ -319,28 +366,25 @@ fun OnboardingSecurityStep(
                             Spacer(Modifier.width(8.dp))
                             Text("Open Device Biometric Settings")
                         }
-                        Text(
-                            text = "No biometrics enrolled yet. Your required PIN protects this device until you enroll.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ext.textSecondary
-                        )
-                    }
-
-                    securityState.biometricEnabled -> {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = StatusPresent, modifier = Modifier.size(18.dp))
-                            Text("Strong biometric unlock verified and active.", style = MaterialTheme.typography.bodySmall, color = StatusPresent)
+                            Icon(Icons.Rounded.Lock, contentDescription = null, tint = StatusPresent, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = "Optional: you can continue now using your app PIN.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ext.textSecondary
+                            )
                         }
                     }
 
                     else -> {
                         Text(
-                            text = "This device does not report strong biometric hardware. Your PIN alone secures the app.",
+                            text = com.attendx.nova.data.OnboardingValidation.BIOMETRICS_UNAVAILABLE_MESSAGE,
                             style = MaterialTheme.typography.bodySmall,
-                            color = ext.textSecondary
+                            color = ext.textSecondary,
+                            modifier = Modifier.testTag("onboarding_bio_unavailable_text")
                         )
                     }
                 }
@@ -499,7 +543,7 @@ fun OnboardingDoneStep(
     val burstProgress = remember { Animatable(if (animMode == AnimationMode.OFF) 1f else 0f) }
     val checkScale = remember { Animatable(if (animMode == AnimationMode.OFF) 1f else 0.72f) }
 
-    val confetti = remember {
+    val confetti = remember(animMode) {
         val palette = listOf(
             Color(0xFFC084FC), Color(0xFFF472B6), Color(0xFF60A5FA),
             Color(0xFF34D399), Color(0xFFFBBF24), Color(0xFFE879F9)

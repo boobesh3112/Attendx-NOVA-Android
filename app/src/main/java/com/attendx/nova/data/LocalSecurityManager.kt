@@ -57,13 +57,25 @@ object CredentialVerifier {
         }.getOrDefault(false)
     }
 
+    val SUPPORTED_PIN_LENGTHS = listOf(4, 6)
+
+    fun isSupportedPinLength(length: Int): Boolean = length in SUPPORTED_PIN_LENGTHS
+
     fun encodePattern(nodes: List<Int>): String = nodes.joinToString("-")
 
-    fun validateNewPin(pin: String, confirm: String): String? {
-        if (pin.length !in 4..6 || !pin.all { it.isDigit() }) {
-            return "PIN must be 4 to 6 digits."
+    fun validateNewPin(pin: String, confirm: String, expectedLength: Int? = null): String? {
+        if (expectedLength != null && !isSupportedPinLength(expectedLength)) {
+            return "Choose either a 4-digit or 6-digit PIN."
         }
-        if (pin != confirm) {
+        val targetLength = expectedLength ?: if (isSupportedPinLength(pin.length)) pin.length else null
+        if (targetLength == null || pin.length != targetLength || !pin.all { it.isDigit() }) {
+            return if (expectedLength != null) {
+                "PIN must be exactly $expectedLength digits."
+            } else {
+                "PIN must be exactly 4 or 6 digits."
+            }
+        }
+        if (confirm.length != targetLength || pin != confirm) {
             return "PINs do not match."
         }
         return null
@@ -91,6 +103,13 @@ object CredentialVerifier {
         else -> 300_000L
     }
 
+    fun computeRecoveryLockoutDurationMs(failedAttempts: Int): Long = when {
+        failedAttempts < 3 -> 0L
+        failedAttempts < 5 -> 30_000L
+        failedAttempts < 7 -> 120_000L
+        else -> 300_000L
+    }
+
     private fun derive(secret: CharArray, salt: ByteArray, iterations: Int): ByteArray {
         val spec = PBEKeySpec(secret, salt, iterations, KEY_BITS)
         return try {
@@ -106,6 +125,186 @@ object CredentialVerifier {
 
     private fun decodeB64(text: String): ByteArray =
         java.util.Base64.getDecoder().decode(text)
+}
+
+enum class PinSetupStage {
+    CREATE,
+    CONFIRM
+}
+
+/**
+ * Shared state machine for creating, changing, or resetting an app PIN across Onboarding and
+ * Settings. Never defaults silently to 4 or 6 digits; clears incomplete entries on length switch.
+ */
+data class PinSetupState(
+    val selectedLength: Int? = null,
+    val stage: PinSetupStage = PinSetupStage.CREATE,
+    val firstPin: String = "",
+    val activePin: String = "",
+    val errorMessage: String? = null,
+    val warningMessage: String? = null,
+    val lengthChangedNotice: String? = null
+) {
+    val canSubmit: Boolean
+        get() = selectedLength != null && activePin.length == selectedLength
+
+    val instructionText: String
+        get() = when {
+            selectedLength == null -> "Choose 4 digits or 6 digits above before entering your PIN."
+            stage == PinSetupStage.CREATE -> "Enter your $selectedLength-digit PIN"
+            else -> "Re-enter your $selectedLength-digit PIN to confirm"
+        }
+
+    val submitLabel: String
+        get() = if (stage == PinSetupStage.CREATE) "Next: Confirm PIN" else "Save PIN"
+
+    fun selectLength(length: Int): PinSetupState {
+        if (!CredentialVerifier.isSupportedPinLength(length)) return this
+        if (selectedLength == length) return this
+        val hadEntries = firstPin.isNotEmpty() || activePin.isNotEmpty() || stage == PinSetupStage.CONFIRM
+        return copy(
+            selectedLength = length,
+            stage = PinSetupStage.CREATE,
+            firstPin = "",
+            activePin = "",
+            errorMessage = null,
+            warningMessage = null,
+            lengthChangedNotice = if (hadEntries) {
+                "PIN entries cleared after switching to $length digits."
+            } else {
+                null
+            }
+        )
+    }
+
+    fun updateInput(raw: String): PinSetupState {
+        val len = selectedLength ?: return this
+        val sanitized = raw.filter { it.isDigit() }.take(len)
+        val weak = if (stage == PinSetupStage.CREATE && sanitized.length == len && CredentialVerifier.isWeakPin(sanitized)) {
+            "Warning: simple or repeated PINs are easier to guess."
+        } else {
+            null
+        }
+        return copy(
+            activePin = sanitized,
+            errorMessage = null,
+            warningMessage = weak,
+            lengthChangedNotice = null
+        )
+    }
+
+    fun advanceOrSave(
+        onSave: (pin: String, confirm: String, expectedLength: Int) -> String?
+    ): Pair<PinSetupState, Boolean> {
+        val len = selectedLength
+            ?: return copy(errorMessage = "Choose 4 digits or 6 digits first.") to false
+
+        return if (stage == PinSetupStage.CREATE) {
+            if (activePin.length != len) {
+                copy(errorMessage = "Enter your $len-digit PIN.") to false
+            } else {
+                copy(
+                    stage = PinSetupStage.CONFIRM,
+                    firstPin = activePin,
+                    activePin = "",
+                    errorMessage = null,
+                    warningMessage = null,
+                    lengthChangedNotice = null
+                ) to false
+            }
+        } else {
+            if (activePin.length != len) {
+                return copy(errorMessage = "Enter all $len digits to confirm.") to false
+            }
+            if (activePin != firstPin) {
+                return copy(
+                    stage = PinSetupStage.CREATE,
+                    firstPin = "",
+                    activePin = "",
+                    errorMessage = "PINs do not match. Enter your $len-digit PIN again.",
+                    warningMessage = null,
+                    lengthChangedNotice = null
+                ) to false
+            }
+            val persistError = onSave(firstPin, activePin, len)
+            if (persistError != null) {
+                copy(
+                    stage = PinSetupStage.CREATE,
+                    firstPin = "",
+                    activePin = "",
+                    errorMessage = persistError,
+                    warningMessage = null,
+                    lengthChangedNotice = null
+                ) to false
+            } else {
+                PinSetupState(selectedLength = len) to true
+            }
+        }
+    }
+}
+
+enum class PinChangeStage {
+    VERIFY_CURRENT,
+    NEW_PIN
+}
+
+/**
+ * Pure policy determining which verified recovery mechanism is genuinely available for the
+ * current session. Never claims recovery or bypass support for local-only accounts.
+ */
+object PinRecoveryPolicy {
+    fun resolve(
+        session: com.attendx.nova.model.AuthSession,
+        configStatus: com.attendx.nova.model.AuthProviderConfigStatus
+    ): com.attendx.nova.model.PinRecoveryAvailability {
+        return when {
+            session.isCloudAuthenticated &&
+                session.mode == com.attendx.nova.model.AuthMode.GOOGLE_FIREBASE &&
+                session.userId.isNotBlank() &&
+                configStatus.googleSignInConfigured -> {
+                com.attendx.nova.model.PinRecoveryAvailability(
+                    method = com.attendx.nova.model.PinRecoveryMethod.GOOGLE_REAUTH,
+                    title = "Verify with Google",
+                    description = "Re-verify your linked Google account to reset only your local App PIN. " +
+                        "All attendance records, students, timetable, profile, and settings remain untouched.",
+                    maskedTarget = maskEmail(session.email)
+                )
+            }
+            session.isCloudAuthenticated &&
+                session.mode == com.attendx.nova.model.AuthMode.PHONE_FIREBASE &&
+                session.userId.isNotBlank() &&
+                session.phoneNumber.isNotBlank() &&
+                configStatus.firebaseConfigured -> {
+                com.attendx.nova.model.PinRecoveryAvailability(
+                    method = com.attendx.nova.model.PinRecoveryMethod.PHONE_SMS_REAUTH,
+                    title = "Verify with SMS Code",
+                    description = "Confirm a verification code sent to your linked phone number to reset only your local App PIN. " +
+                        "All attendance records, students, timetable, profile, and settings remain untouched.",
+                    maskedTarget = PhoneRegionHelper.maskInternationalPhone(session.phoneNumber)
+                )
+            }
+            else -> {
+                com.attendx.nova.model.PinRecoveryAvailability(
+                    method = com.attendx.nova.model.PinRecoveryMethod.NONE,
+                    title = "No Verified Recovery Method",
+                    description = "This workspace has no linked cloud sign-in provider configured for PIN recovery. " +
+                        "For your security, AttendX Nova cannot bypass your PIN without verified proof of identity.\n\n" +
+                        "Your local attendance data is not encrypted by the PIN. You can switch accounts without deleting saved records, " +
+                        "or clear app storage in Android Settings if you are permanently locked out."
+                )
+            }
+        }
+    }
+
+    internal fun maskEmail(raw: String): String {
+        val clean = raw.trim()
+        val at = clean.indexOf('@')
+        if (at <= 0 || at >= clean.length - 1) return clean
+        val local = clean.substring(0, at)
+        val domain = clean.substring(at)
+        val visible = local.take(if (local.length <= 2) 1 else 2)
+        return "$visible${"•".repeat((local.length - visible.length).coerceIn(2, 5))}$domain"
+    }
 }
 
 /**
@@ -194,45 +393,159 @@ class LocalSecurityManager(
     fun loadState(): SecuritySetupState {
         val hasPin = !prefs.getString(KEY_PIN_SALT, null).isNullOrBlank() &&
             !prefs.getString(KEY_PIN_HASH, null).isNullOrBlank()
+        val storedLen = if (hasPin) prefs.getInt(KEY_PIN_LENGTH, 0).takeIf { it in 4..6 } else null
         val hasPattern = !prefs.getString(KEY_PAT_SALT, null).isNullOrBlank() &&
             !prefs.getString(KEY_PAT_HASH, null).isNullOrBlank()
         return SecuritySetupState(
             pinConfigured = hasPin,
+            pinLength = storedLen,
             patternConfigured = hasPattern,
             biometricEnabled = prefs.getBoolean(KEY_BIO_ENABLED, false),
             biometricFallbackAcknowledged = prefs.getBoolean(KEY_BIO_FALLBACK_ACK, false),
             failedPinAttempts = prefs.getInt(KEY_FAILED_ATTEMPTS, 0),
             lockedUntilMs = prefs.getLong(KEY_LOCKED_UNTIL, 0L),
+            recoveryFailedAttempts = prefs.getInt(KEY_RECOVERY_FAILED_ATTEMPTS, 0),
+            recoveryLockedUntilMs = prefs.getLong(KEY_RECOVERY_LOCKED_UNTIL, 0L),
             pinUpdatedAtMs = prefs.getLong(KEY_PIN_UPDATED_AT, 0L)
         )
     }
 
-    fun setPin(pin: String, confirm: String, nowMs: Long = System.currentTimeMillis()): String? {
-        CredentialVerifier.validateNewPin(pin, confirm)?.let { return it }
-        val hashed = CredentialVerifier.hashPin(pin)
-        prefs.edit()
-            .putString(KEY_PIN_SALT, KeystoreEnvelope.encrypt(hashed.saltBase64))
-            .putString(KEY_PIN_HASH, KeystoreEnvelope.encrypt(hashed.hashBase64))
-            .putInt(KEY_FAILED_ATTEMPTS, 0)
-            .putLong(KEY_LOCKED_UNTIL, 0L)
-            .putLong(KEY_PIN_UPDATED_AT, nowMs)
-            .commit()
-        return null
+    /**
+     * Atomically writes the salted PBKDF2 PIN verifier, salt, and length metadata in a single
+     * SharedPreferences commit(). Returns an error message without altering the existing PIN if
+     * validation or storage fails.
+     */
+    fun setPin(
+        pin: String,
+        confirm: String,
+        expectedLength: Int? = null,
+        nowMs: Long = System.currentTimeMillis()
+    ): String? {
+        CredentialVerifier.validateNewPin(pin, confirm, expectedLength)?.let { return it }
+        return writePinAtomically(pin = pin, nowMs = nowMs, clearRecoveryThrottle = false)
+    }
+
+    /**
+     * Atomically replaces an existing PIN after re-verifying the current PIN.
+     * Supports switching length in either direction (4 -> 6, 6 -> 4, legacy 5 -> 4/6).
+     * Leaves the existing PIN untouched on wrong current PIN, mismatch, or save failure.
+     */
+    fun changePinWithVerification(
+        currentPin: String,
+        newPin: String,
+        confirm: String,
+        expectedLength: Int,
+        nowMs: Long = System.currentTimeMillis()
+    ): String? {
+        val currentState = loadState()
+        if (currentState.pinConfigured) {
+            if (currentState.isLockedOut(nowMs)) {
+                return "Too many attempts. Try again in ${currentState.lockoutRemainingSeconds(nowMs)}s."
+            }
+            val (ok, updated) = verifyPin(currentPin, nowMs = nowMs)
+            if (!ok) {
+                return if (updated.isLockedOut(nowMs)) {
+                    "Too many attempts. Try again in ${updated.lockoutRemainingSeconds(nowMs)}s."
+                } else {
+                    "Incorrect current PIN."
+                }
+            }
+        }
+        CredentialVerifier.validateNewPin(newPin, confirm, expectedLength)?.let { return it }
+        return writePinAtomically(pin = newPin, nowMs = nowMs, clearRecoveryThrottle = false)
+    }
+
+    /**
+     * Atomically replaces only the local App PIN after verified cloud identity reauthentication.
+     * Never clears attendance records, students, timetable, profile, settings, pattern, or biometrics.
+     */
+    fun resetPinAfterRecovery(
+        newPin: String,
+        confirm: String,
+        expectedLength: Int,
+        nowMs: Long = System.currentTimeMillis()
+    ): String? {
+        if (!CredentialVerifier.isSupportedPinLength(expectedLength)) {
+            return "Choose either a 4-digit or 6-digit PIN."
+        }
+        CredentialVerifier.validateNewPin(newPin, confirm, expectedLength)?.let { return it }
+        return writePinAtomically(pin = newPin, nowMs = nowMs, clearRecoveryThrottle = true)
+    }
+
+    private fun writePinAtomically(
+        pin: String,
+        nowMs: Long,
+        clearRecoveryThrottle: Boolean
+    ): String? {
+        return try {
+            val hashed = CredentialVerifier.hashPin(pin)
+            val saved = prefs.edit().apply {
+                putString(KEY_PIN_SALT, KeystoreEnvelope.encrypt(hashed.saltBase64))
+                putString(KEY_PIN_HASH, KeystoreEnvelope.encrypt(hashed.hashBase64))
+                putInt(KEY_PIN_LENGTH, pin.length)
+                putInt(KEY_FAILED_ATTEMPTS, 0)
+                putLong(KEY_LOCKED_UNTIL, 0L)
+                if (clearRecoveryThrottle) {
+                    putInt(KEY_RECOVERY_FAILED_ATTEMPTS, 0)
+                    putLong(KEY_RECOVERY_LOCKED_UNTIL, 0L)
+                }
+                putLong(KEY_PIN_UPDATED_AT, nowMs)
+            }.commit()
+            if (saved) null else "Could not save your new PIN. Your existing PIN is still active."
+        } catch (_: Exception) {
+            "Could not save your new PIN. Your existing PIN is still active."
+        }
+    }
+
+    /** Records a verified or failed Forgot-PIN identity check for progressive throttling. */
+    fun recordRecoveryAttemptResult(
+        verified: Boolean,
+        nowMs: Long = System.currentTimeMillis()
+    ): SecuritySetupState {
+        val current = loadState()
+        if (verified) {
+            prefs.edit()
+                .putInt(KEY_RECOVERY_FAILED_ATTEMPTS, 0)
+                .putLong(KEY_RECOVERY_LOCKED_UNTIL, 0L)
+                .commit()
+        } else {
+            val attempts = current.recoveryFailedAttempts + 1
+            val lockDuration = CredentialVerifier.computeRecoveryLockoutDurationMs(attempts)
+            prefs.edit()
+                .putInt(KEY_RECOVERY_FAILED_ATTEMPTS, attempts)
+                .putLong(KEY_RECOVERY_LOCKED_UNTIL, if (lockDuration > 0L) nowMs + lockDuration else 0L)
+                .commit()
+        }
+        return loadState()
     }
 
     fun verifyPin(pin: String, nowMs: Long = System.currentTimeMillis()): Pair<Boolean, SecuritySetupState> {
         val current = loadState()
         if (!current.pinConfigured) return false to current
         if (current.isLockedOut(nowMs)) return false to current
+        if (!pin.all { it.isDigit() }) return false to current
+
+        // Enforce exact configured length when known; allow 4..6 only for pre-migration legacy PINs
+        val expectedLength = current.pinLength
+        if (expectedLength != null && pin.length != expectedLength) {
+            return false to current
+        }
+        if (expectedLength == null && pin.length !in 4..6) {
+            return false to current
+        }
 
         val salt = prefs.getString(KEY_PIN_SALT, null)?.let(KeystoreEnvelope::decrypt) ?: return false to current
         val hash = prefs.getString(KEY_PIN_HASH, null)?.let(KeystoreEnvelope::decrypt) ?: return false to current
         val ok = CredentialVerifier.verifyPin(pin, salt, hash)
         if (ok) {
-            prefs.edit()
-                .putInt(KEY_FAILED_ATTEMPTS, 0)
-                .putLong(KEY_LOCKED_UNTIL, 0L)
-                .commit()
+            prefs.edit().apply {
+                // Safe one-time migration: record legacy PIN length only after cryptographic verification
+                if (expectedLength == null && pin.length in 4..6) {
+                    putInt(KEY_PIN_LENGTH, pin.length)
+                }
+                putInt(KEY_FAILED_ATTEMPTS, 0)
+                putLong(KEY_LOCKED_UNTIL, 0L)
+            }.commit()
         } else {
             val attempts = current.failedPinAttempts + 1
             val lockDuration = CredentialVerifier.computeLockoutDurationMs(attempts)
@@ -304,12 +617,15 @@ class LocalSecurityManager(
         const val SECURITY_PREFS_NAME = "attendx_security_private"
         private const val KEY_PIN_SALT = "pin_salt_enc"
         private const val KEY_PIN_HASH = "pin_hash_enc"
+        private const val KEY_PIN_LENGTH = "pin_length"
         private const val KEY_PAT_SALT = "pat_salt_enc"
         private const val KEY_PAT_HASH = "pat_hash_enc"
         private const val KEY_BIO_ENABLED = "bio_enabled"
         private const val KEY_BIO_FALLBACK_ACK = "bio_fallback_ack"
         private const val KEY_FAILED_ATTEMPTS = "failed_attempts"
         private const val KEY_LOCKED_UNTIL = "locked_until_ms"
+        private const val KEY_RECOVERY_FAILED_ATTEMPTS = "recovery_failed_attempts"
+        private const val KEY_RECOVERY_LOCKED_UNTIL = "recovery_locked_until_ms"
         private const val KEY_PIN_UPDATED_AT = "pin_updated_at_ms"
 
         fun checkStrongBiometric(context: Context): BiometricHardwareStatus {
@@ -319,7 +635,9 @@ class LocalSecurityManager(
                     BiometricManager.BIOMETRIC_SUCCESS -> BiometricHardwareStatus.READY
                     BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> BiometricHardwareStatus.NOT_ENROLLED
                     BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE,
-                    BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> BiometricHardwareStatus.UNSUPPORTED
+                    BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE,
+                    BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED,
+                    BiometricManager.BIOMETRIC_ERROR_UNSUPPORTED -> BiometricHardwareStatus.UNSUPPORTED
                     else -> BiometricHardwareStatus.UNKNOWN
                 }
             }.getOrElse { DeviceCapabilities.biometricStatus(context) }

@@ -60,6 +60,8 @@ import com.attendx.nova.ui.components.PrimaryPillButton
 import com.attendx.nova.ui.components.StatusPill
 import com.attendx.nova.ui.components.TrendLineChart
 import com.attendx.nova.ui.components.WeekdayBarChart
+import com.attendx.nova.ui.components.blurScrollReveal
+import com.attendx.nova.ui.components.rememberRevealRegistry
 import com.attendx.nova.ui.theme.LocalAttendXColors
 import com.attendx.nova.ui.theme.MonoNumericStyle
 import com.attendx.nova.ui.theme.StatusAbsent
@@ -78,6 +80,7 @@ fun ReportsAnalyticsScreen(
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
+    val reveal = rememberRevealRegistry("reports_analytics")
     var scope by remember { mutableStateOf(ExportScope.LAST_30_DAYS) }
     val facultyDistribution = remember(state.periods, state.faculty) {
         FacultyDistributionCalculator.compute(state.periods, state.faculty)
@@ -129,9 +132,11 @@ fun ReportsAnalyticsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        item {
+        item(key = "rep_header") {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .blurScrollReveal("rep_header", 0, reveal),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -163,8 +168,13 @@ fun ReportsAnalyticsScreen(
         }
 
         // Quick Links to Calendar & Export Center
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        item(key = "rep_quick_links") {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .blurScrollReveal("rep_quick_links", 1, reveal)
+            ) {
                 GlassCard(modifier = Modifier.weight(1f), onClick = { onOpenSecondary(SecondaryRoute.CALENDAR) }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = ext.accent)
@@ -187,9 +197,11 @@ fun ReportsAnalyticsScreen(
         }
 
         // Time Filter Chips
-        item {
+        item(key = "rep_scope_chips") {
             Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .blurScrollReveal("rep_scope_chips", 2, reveal)
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(ExportScope.LAST_7_DAYS, ExportScope.THIS_MONTH, ExportScope.LAST_30_DAYS, ExportScope.ALL_TIME).forEach { opt ->
@@ -207,20 +219,28 @@ fun ReportsAnalyticsScreen(
         }
 
         if (daySeries.isEmpty()) {
-            item {
-                EmptyStateCard(
-                    icon = Icons.Rounded.BarChart,
-                    title = "No attendance data in this period",
-                    message = "Mark attendance sessions or choose a wider date range to unlock trends, rankings, and alerts."
-                )
+            item(key = "rep_empty") {
+                Box(modifier = Modifier.blurScrollReveal("rep_empty", 3, reveal)) {
+                    EmptyStateCard(
+                        icon = Icons.Rounded.BarChart,
+                        title = "No attendance data in this period",
+                        message = "Mark attendance sessions or choose a wider date range to unlock trends, rankings, and alerts."
+                    )
+                }
             }
-            item {
-                FacultyDistributionPieChartCard(result = facultyDistribution)
+            item(key = "rep_faculty_dist_empty") {
+                FacultyDistributionPieChartCard(
+                    result = facultyDistribution,
+                    modifier = Modifier.blurScrollReveal("rep_faculty_dist_empty", 4, reveal)
+                )
             }
         } else {
             // 4 KPI Tiles
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item(key = "rep_kpis") {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.blurScrollReveal("rep_kpis", 3, reveal)
+                ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         MetricTile(
                             label = "Avg Attendance",
@@ -261,8 +281,8 @@ fun ReportsAnalyticsScreen(
             }
 
             // Trend Line Chart
-            item {
-                GlassCard {
+            item(key = "rep_trend") {
+                GlassCard(modifier = Modifier.blurScrollReveal("rep_trend", 4, reveal)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -281,8 +301,8 @@ fun ReportsAnalyticsScreen(
             }
 
             // Weekday Breakdown
-            item {
-                GlassCard {
+            item(key = "rep_weekday") {
+                GlassCard(modifier = Modifier.blurScrollReveal("rep_weekday", 5, reveal)) {
                     Text("Daily Breakdown", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
                     Text("Present vs Absent by weekday", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
                     Spacer(Modifier.height(14.dp))
@@ -292,9 +312,14 @@ fun ReportsAnalyticsScreen(
 
             // Best & Worst Day
             if (bestDay != null && worstDay != null) {
-                item {
+                item(key = "rep_best_worst") {
                     val fmt = DateTimeFormatter.ofPattern("EEE, MMM dd")
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .blurScrollReveal("rep_best_worst", 5, reveal)
+                    ) {
                         GlassCard(modifier = Modifier.weight(1f), borderColor = StatusPresent.copy(alpha = 0.45f)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = StatusPresent, modifier = Modifier.size(16.dp))
@@ -319,8 +344,8 @@ fun ReportsAnalyticsScreen(
 
             // Top Performers
             if (topPerformers.isNotEmpty()) {
-                item {
-                    GlassCard {
+                item(key = "rep_top_performers") {
+                    GlassCard(modifier = Modifier.blurScrollReveal("rep_top_performers", 5, reveal)) {
                         Text("Top Performers", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
                         Spacer(Modifier.height(8.dp))
                         topPerformers.forEachIndexed { idx, s ->
@@ -347,8 +372,11 @@ fun ReportsAnalyticsScreen(
 
             // Low Attendance Alerts
             if (lowAttendance.isNotEmpty()) {
-                item {
-                    GlassCard(borderColor = StatusAbsent.copy(alpha = 0.45f)) {
+                item(key = "rep_low_alerts") {
+                    GlassCard(
+                        borderColor = StatusAbsent.copy(alpha = 0.45f),
+                        modifier = Modifier.blurScrollReveal("rep_low_alerts", 5, reveal)
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -389,12 +417,12 @@ fun ReportsAnalyticsScreen(
             }
 
             // Class Performance Radar
-            item {
+            item(key = "rep_radar") {
                 val scores = weekdayItems.map { (lbl, att, abs) ->
                     val tot = att + abs
                     lbl to (if (tot == 0) 0.2f else att.toFloat() / tot.toFloat())
                 }
-                GlassCard {
+                GlassCard(modifier = Modifier.blurScrollReveal("rep_radar", 5, reveal)) {
                     Text("Weekday Balance Radar", style = MaterialTheme.typography.titleMedium, color = ext.textPrimary)
                     Text("Relative attendance stability across Monday–Saturday", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
                     Spacer(Modifier.height(10.dp))
@@ -403,12 +431,15 @@ fun ReportsAnalyticsScreen(
             }
 
             // Faculty Distribution Pie Chart (assigned timetable periods; honest empty state if none)
-            item {
-                FacultyDistributionPieChartCard(result = facultyDistribution)
+            item(key = "rep_faculty_dist") {
+                FacultyDistributionPieChartCard(
+                    result = facultyDistribution,
+                    modifier = Modifier.blurScrollReveal("rep_faculty_dist", 5, reveal)
+                )
             }
 
             // Compact Monthly Attendance Heatmap
-            item {
+            item(key = "rep_heatmap") {
                 val targetMonth = remember(daySeries) {
                     daySeries.lastOrNull()?.date?.let { YearMonth.from(it) } ?: YearMonth.now()
                 }
@@ -421,7 +452,7 @@ fun ReportsAnalyticsScreen(
                 val totalDays = targetMonth.lengthOfMonth()
                 val cells = List(firstDayOffset) { null } + (1..totalDays).toList()
                 val rows = cells.chunked(7)
-                GlassCard {
+                GlassCard(modifier = Modifier.blurScrollReveal("rep_heatmap", 5, reveal)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

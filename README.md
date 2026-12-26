@@ -32,7 +32,11 @@ Native Kotlin + Jetpack Compose + Material 3 attendance manager for college clas
 - Real scannable student codes in `StudentCodeEncoder` powered by `com.google.zxing:core:3.5.3` (QR: UTF-8, ECC-M, 4-module quiet zone; Code 128: printable ASCII, 10-module quiet zone).
 - Android Auto Backup & device-transfer rules (`res/xml/backup_rules.xml`, `res/xml/data_extraction_rules.xml`) scope strictly to `attendx_nova_v2.xml` and explicitly exclude `attendx_native.xml`, `attendx_security_private.xml`, and `attendx_auth_private.xml`.
 - `FileProvider` (`res/xml/file_paths.xml`) exposes only `cache/exports/`.
-- Custom fonts bundled locally in `app/src/main/res/font/` (`Plus Jakarta Sans`, `Instrument Sans`, `Source Code Pro`).
+- **Typography & Bundled Fonts** (locally bundled in `app/src/main/res/font/` via `font-util`, zero runtime downloads — all distributed under the **SIL Open Font License 1.1**):
+  - **Orbitron** (`orbitron.ttf`) — Futuristic geometric display wordmark on the `"STEP INTO ATTENDX"` cinematic intro.
+  - **Plus Jakarta Sans** (`plus_jakarta_sans.ttf`) — Screen titles, headings, and card headers.
+  - **Instrument Sans** (`instrument_sans.ttf`) — Body copy, forms, buttons, navigation dock labels, and the `"STEP INTO"` intro eyebrow.
+  - **Source Code Pro** (`source_code_pro.ttf`) — Tabular/monospace statistics, percentages, clocks, roll numbers, and codes.
 - Adaptive launcher icons from the repository's `Icons/Dark/android/res/` assets with generated circular `ic_launcher_round.png`.
 
 ## Not Yet Implemented / Deferred & Release Notes

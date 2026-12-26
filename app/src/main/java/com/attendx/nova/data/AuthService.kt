@@ -52,6 +52,56 @@ object PasswordPolicyValidator {
 }
 
 /**
+ * UI visibility & validation state for the Create Account password strength meter,
+ * requirements panel, confirmation-match row, and inline field errors.
+ */
+data class SignUpPasswordFeedbackState(
+    val policy: PasswordPolicyState,
+    val showStrengthMeter: Boolean,
+    val showRequirementsPanel: Boolean,
+    val showMatchRow: Boolean,
+    val passwordError: String?,
+    val confirmError: String?
+)
+
+object SignUpPasswordFeedbackPolicy {
+    fun evaluate(
+        password: String,
+        confirmation: String,
+        submitted: Boolean
+    ): SignUpPasswordFeedbackState {
+        val policy = PasswordPolicyValidator.evaluate(password, confirmation)
+        val hasPassword = password.isNotEmpty()
+        val hasConfirmation = confirmation.isNotEmpty()
+        val coreValid = policy.lengthValid && policy.hasUppercase && policy.hasNumber && policy.hasSpecial
+        val passwordError = when {
+            password.length > PasswordPolicyValidator.MAX_LENGTH ->
+                "Maximum ${PasswordPolicyValidator.MAX_LENGTH} characters allowed."
+            submitted && !hasPassword ->
+                "Password is required (8–16 characters, uppercase, number, symbol)."
+            submitted && !coreValid ->
+                "Meet all password requirements below."
+            else -> null
+        }
+        val confirmError = when {
+            hasConfirmation && !policy.matchesConfirmation ->
+                "Passwords do not match."
+            submitted && !hasConfirmation ->
+                "Please confirm your password."
+            else -> null
+        }
+        return SignUpPasswordFeedbackState(
+            policy = policy,
+            showStrengthMeter = hasPassword,
+            showRequirementsPanel = hasPassword,
+            showMatchRow = hasPassword && hasConfirmation,
+            passwordError = passwordError,
+            confirmError = confirmError
+        )
+    }
+}
+
+/**
  * Checks whether Firebase Authentication & Google Sign-In resources are present in the APK.
  * Contains zero hardcoded API keys, project IDs, or OAuth client secrets.
  */
@@ -144,7 +194,7 @@ class UnavailableFirebaseAuthService(
         if (!isOnlineProvider()) return AuthResult.Offline()
         val cfg = configStatusProvider()
         return AuthResult.NotConfigured(
-            message = "Cloud Email/Password Sign-In is not configured yet. Supply Firebase setup to enable real sign-in, or use Local-Only Workspace below.",
+            message = "Email sign-in isn't available right now. Please try another sign-in option.",
             missingItems = cfg.missingRequirements
         )
     }
@@ -164,7 +214,7 @@ class UnavailableFirebaseAuthService(
         if (!isOnlineProvider()) return AuthResult.Offline()
         val cfg = configStatusProvider()
         return AuthResult.NotConfigured(
-            message = "Cloud account registration is not configured yet. No password was saved locally. Supply Firebase setup or choose Local-Only Workspace below.",
+            message = "Email sign-up isn't available right now. No password was saved.",
             missingItems = cfg.missingRequirements
         )
     }
@@ -174,7 +224,7 @@ class UnavailableFirebaseAuthService(
         val cfg = configStatusProvider()
         val verb = if (isSignUp) "Google Sign-Up" else "Google Sign-In"
         return AuthResult.NotConfigured(
-            message = "$verb requires Firebase Authentication, google-services.json, OAuth Web Client ID, and Android SHA-1/SHA-256 fingerprints.",
+            message = "$verb isn't available right now. Please try again later.",
             missingItems = cfg.missingRequirements
         )
     }
@@ -189,11 +239,11 @@ class UnavailableFirebaseAuthService(
         }
         return PasswordResetResult(
             sent = false,
-            message = "Password reset requires a configured Firebase Authentication project. No reset email was sent."
+            message = "Password reset isn't available right now. No reset email was sent."
         )
     }
 
     override suspend fun signOut() {
-        // No remote session to revoke until Firebase Auth is configured.
+        // No remote session to revoke until cloud sign-in is active.
     }
 }

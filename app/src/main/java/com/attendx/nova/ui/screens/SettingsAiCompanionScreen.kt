@@ -35,7 +35,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.attendx.nova.data.CompanionStyle
+import com.attendx.nova.ui.components.AttendXBanner
 import com.attendx.nova.ui.components.CompanionBadgeAvatar
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.SettingsInfoBanner
 import com.attendx.nova.ui.components.SettingsSectionLabel
@@ -68,6 +70,16 @@ fun SettingsAiCompanionScreen(
         contentPadding = contentPadding,
         testTag = "settings_ai_companion_screen"
     ) {
+        item {
+            AttendXBanner(
+                visible = !backendConfigured,
+                title = "AI setup required",
+                message = "Nova Assistant needs Firebase AI Logic and App Check configured for this project before cloud chat can respond. All attendance features work normally offline.",
+                severity = FeedbackSeverity.WARNING,
+                testTag = "ai_companion_config_banner"
+            )
+        }
+
         // Active companion preview card
         item {
             GlassCard(

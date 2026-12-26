@@ -196,6 +196,8 @@ class AttendXRepository(
             .put("voiceAlertsEnabled", p.voiceAlertsEnabled)
             .put("lowAttendanceThreshold", p.lowAttendanceThreshold)
             .put("onboardingCompleted", p.onboardingCompleted)
+            .put("postSetupIntroPending", p.postSetupIntroPending)
+            .put("postSetupIntroCompleted", p.postSetupIntroCompleted)
             .put("termsAccepted", p.termsAccepted)
             .put("privacyAccepted", p.privacyAccepted)
             .put("onboardingStepIndex", p.onboardingStepIndex.coerceIn(0, 6))
@@ -234,6 +236,8 @@ class AttendXRepository(
                 voiceAlertsEnabled = o.optBoolean("voiceAlertsEnabled", false),
                 lowAttendanceThreshold = o.optInt("lowAttendanceThreshold", 75),
                 onboardingCompleted = o.optBoolean("onboardingCompleted", false),
+                postSetupIntroPending = o.optBoolean("postSetupIntroPending", false),
+                postSetupIntroCompleted = o.optBoolean("postSetupIntroCompleted", false),
                 termsAccepted = o.optBoolean("termsAccepted", false),
                 privacyAccepted = o.optBoolean("privacyAccepted", false),
                 onboardingStepIndex = o.optInt("onboardingStepIndex", 0).coerceIn(0, 6),

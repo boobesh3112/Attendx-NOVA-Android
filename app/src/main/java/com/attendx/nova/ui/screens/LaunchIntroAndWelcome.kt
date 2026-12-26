@@ -73,7 +73,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.attendx.nova.ui.components.novaPressFeedback
+import com.attendx.nova.ui.components.rememberNovaInteractionSource
 import com.attendx.nova.ui.theme.AnimationMode
+import com.attendx.nova.ui.theme.IntroEyebrowStyle
+import com.attendx.nova.ui.theme.IntroWordmarkStyle
 import com.attendx.nova.ui.theme.LocalAnimationMode
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -199,10 +203,10 @@ fun StepIntoAttendXIntroScreen(
     val wordmarkGradient = remember {
         Brush.horizontalGradient(
             colors = listOf(
-                Color(0xFFC053C9),
-                Color(0xFFB164DC),
-                Color(0xFF8C7FE0),
-                Color(0xFF72B5BA),
+                Color(0xFF9F7AEA),
+                Color(0xFFEC4899),
+                Color(0xFFC084FC),
+                Color(0xFF38BDF8),
                 Color(0xFF5DCBA0)
             )
         )
@@ -322,12 +326,8 @@ fun StepIntoAttendXIntroScreen(
                     val charAlpha = ((stepIntoProgress.value - charThreshold * 0.7f) / 0.3f).coerceIn(0f, 1f)
                     Text(
                         text = ch.toString(),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontSize = 13.sp,
-                            letterSpacing = 3.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = Color(0xFFE7E5F5).copy(alpha = charAlpha * 0.88f)
+                        style = IntroEyebrowStyle,
+                        color = Color(0xFFE7E5F5).copy(alpha = charAlpha * 0.90f)
                     )
                 }
             }
@@ -360,15 +360,13 @@ fun StepIntoAttendXIntroScreen(
                 Text(
                     text = "ATTENDX",
                     maxLines = 1,
-                    style = TextStyle(
+                    softWrap = false,
+                    style = IntroWordmarkStyle.copy(
                         brush = wordmarkGradient,
-                        fontSize = 52.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 5.sp,
                         shadow = Shadow(
-                            color = Color(0xFFB36CFF).copy(alpha = 0.55f * glowPulse.value),
+                            color = Color(0xFFB36CFF).copy(alpha = 0.58f * glowPulse.value),
                             offset = Offset.Zero,
-                            blurRadius = 24f
+                            blurRadius = 26f
                         )
                     ),
                     modifier = Modifier
@@ -386,9 +384,9 @@ fun StepIntoAttendXIntroScreen(
             // Subtle misty subtitle matching Image 2 (soft alpha instead of RenderEffect blur)
             Text(
                 text = "STUDENT MANAGEMENT",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    letterSpacing = 4.sp,
-                    fontWeight = FontWeight.Medium
+                style = IntroEyebrowStyle.copy(
+                    fontSize = 11.sp,
+                    letterSpacing = 3.8.sp
                 ),
                 color = Color(0xFFBFC8D8).copy(alpha = subtitleAlpha.value * 0.92f)
             )
@@ -638,15 +636,23 @@ fun ClassRepWelcomeScreen(
 
                 Spacer(Modifier.height(4.dp))
 
+                val getStartedInteraction = rememberNovaInteractionSource()
                 // Soft frosted "Get Started ->" button matching Image 1
                 Surface(
                     onClick = onGetStarted,
+                    interactionSource = getStartedInteraction,
                     shape = RoundedCornerShape(16.dp),
                     color = Color(0xFFCBB6E8).copy(alpha = 0.92f),
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
                     modifier = Modifier
                         .fillMaxWidth(0.84f)
                         .height(52.dp)
+                        .novaPressFeedback(
+                            interactionSource = getStartedInteraction,
+                            pressedScale = 0.96f,
+                            glowColor = Color(0xFFA855F7),
+                            playHapticOnPress = true
+                        )
                         .testTag("welcome_get_started_button")
                 ) {
                     Row(

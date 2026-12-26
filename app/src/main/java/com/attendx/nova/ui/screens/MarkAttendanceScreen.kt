@@ -45,7 +45,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -84,13 +83,17 @@ import com.attendx.nova.data.DashboardMetrics
 import com.attendx.nova.data.RosterFilter
 import com.attendx.nova.data.RosterSortMode
 import com.attendx.nova.model.AttendanceStatus
+import com.attendx.nova.ui.components.AttendXModalDialog
 import com.attendx.nova.ui.components.CurrentPeriodBannerCard
 import com.attendx.nova.ui.components.EmptyStateCard
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.ui.components.FloatingSendReportButton
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.PrimaryPillButton
 import com.attendx.nova.ui.components.ProgressBarTrack
 import com.attendx.nova.ui.components.SwipeableStudentAttendanceCard
+import com.attendx.nova.ui.components.blurScrollReveal
+import com.attendx.nova.ui.components.rememberRevealRegistry
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.LocalAnimationMode
 import com.attendx.nova.ui.theme.LocalAttendXColors
@@ -123,6 +126,7 @@ fun MarkAttendanceScreen(
     val context = LocalContext.current
     val layoutDir = LocalLayoutDirection.current
     val appAnimMode = LocalAnimationMode.current
+    val reveal = rememberRevealRegistry("mark_attendance")
 
     val systemAnimScale = remember(context) {
         try {
@@ -220,9 +224,11 @@ fun MarkAttendanceScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             // Header with Save / Lock CTA
-            item {
+            item(key = "mark_header") {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .blurScrollReveal("mark_header", 0, reveal),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -268,22 +274,27 @@ fun MarkAttendanceScreen(
             }
 
             // Live Current Period Card (strictly separate from selected marking session)
-            item {
-                CurrentPeriodBannerCard(
-                    snapshot = liveScheduleSnapshot,
-                    selectedDate = state.selectedDate,
-                    selectedPeriodId = state.selectedPeriodId,
-                    selectedPeriodLabel = selectedPeriodLabel,
-                    onJumpToLivePeriod = { liveDate, livePeriodId ->
-                        if (state.selectedDate != liveDate) onSelectDate(liveDate)
-                        onSelectPeriod(livePeriodId)
-                    }
-                )
+            item(key = "mark_live_banner") {
+                Box(modifier = Modifier.blurScrollReveal("mark_live_banner", 1, reveal)) {
+                    CurrentPeriodBannerCard(
+                        snapshot = liveScheduleSnapshot,
+                        selectedDate = state.selectedDate,
+                        selectedPeriodId = state.selectedPeriodId,
+                        selectedPeriodLabel = selectedPeriodLabel,
+                        onJumpToLivePeriod = { liveDate, livePeriodId ->
+                            if (state.selectedDate != liveDate) onSelectDate(liveDate)
+                            onSelectPeriod(livePeriodId)
+                        }
+                    )
+                }
             }
 
             // Selected Date Switcher Card
-            item {
-                GlassCard(contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
+            item(key = "mark_date_switcher") {
+                GlassCard(
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                    modifier = Modifier.blurScrollReveal("mark_date_switcher", 2, reveal)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -316,10 +327,11 @@ fun MarkAttendanceScreen(
 
             // Optional Period Selector
             if (dayPeriods.isNotEmpty()) {
-                item {
+                item(key = "mark_period_chips") {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .blurScrollReveal("mark_period_chips", 3, reveal)
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -350,7 +362,7 @@ fun MarkAttendanceScreen(
             }
 
             // Status Banner (Draft / Locked)
-            item {
+            item(key = "mark_status_banner") {
                 val bannerColor = when {
                     isLocked -> StatusPresent
                     state.hasUnsavedDraft -> StatusLeave
@@ -364,7 +376,8 @@ fun MarkAttendanceScreen(
                 GlassCard(
                     borderColor = bannerColor.copy(alpha = 0.45f),
                     containerColor = bannerColor.copy(alpha = 0.12f),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.blurScrollReveal("mark_status_banner", 3, reveal)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -394,8 +407,11 @@ fun MarkAttendanceScreen(
             }
 
             // Live 4-tile Count Summary
-            item {
-                GlassCard(contentPadding = PaddingValues(12.dp)) {
+            item(key = "mark_count_summary") {
+                GlassCard(
+                    contentPadding = PaddingValues(12.dp),
+                    modifier = Modifier.blurScrollReveal("mark_count_summary", 4, reveal)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -715,20 +731,23 @@ fun MarkAttendanceScreen(
     }
 
     confirmBulkStatus?.let { target ->
-        AlertDialog(
-            onDismissRequest = { confirmBulkStatus = null },
-            title = { Text("Overwrite Existing Marks?") },
-            text = { Text("$markedCount student(s) are already marked for this session. Mark all ${state.students.size} students as ${target.label}?") },
-            confirmButton = {
-                Button(onClick = {
-                    onMarkAll(target)
-                    confirmBulkStatus = null
-                }) { Text("Mark All ${target.label}") }
+        AttendXModalDialog(
+            title = "Overwrite Existing Marks?",
+            severity = FeedbackSeverity.WARNING,
+            confirmLabel = "Mark All ${target.label}",
+            onConfirm = {
+                onMarkAll(target)
+                confirmBulkStatus = null
             },
-            dismissButton = {
-                TextButton(onClick = { confirmBulkStatus = null }) { Text("Cancel") }
-            }
-        )
+            onDismiss = { confirmBulkStatus = null },
+            testTag = "mark_bulk_overwrite_modal"
+        ) {
+            Text(
+                "$markedCount student(s) are already marked for this session. Mark all ${state.students.size} students as ${target.label}?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textSecondary
+            )
+        }
     }
 }
 

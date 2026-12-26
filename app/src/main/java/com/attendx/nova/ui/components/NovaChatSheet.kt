@@ -107,14 +107,22 @@ fun NovaChatFab(
         else -> StatusLeave
     }
     val fabAccent = Color(companion.accentHex)
+    val interactionSource = rememberNovaInteractionSource()
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         shape = CircleShape,
         color = fabAccent,
         shadowElevation = 10.dp,
         border = androidx.compose.foundation.BorderStroke(1.5.dp, Color.White.copy(alpha = 0.28f)),
         modifier = modifier
             .size(54.dp)
+            .novaPressFeedback(
+                interactionSource = interactionSource,
+                pressedScale = 0.92f,
+                glowColor = fabAccent,
+                playHapticOnPress = true
+            )
             .semantics {
                 contentDescription = "Open ${companion.displayName} assistant chat"
             }

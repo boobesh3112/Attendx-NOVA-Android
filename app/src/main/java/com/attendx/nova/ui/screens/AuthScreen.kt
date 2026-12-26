@@ -2,11 +2,19 @@ package com.attendx.nova.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,8 +36,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,18 +48,20 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,14 +79,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import com.attendx.nova.ui.components.AttendXInlineError
+import com.attendx.nova.ui.components.AttendXModalDialog
+import com.attendx.nova.ui.components.FeedbackSeverity
+import com.attendx.nova.ui.components.fieldValidationSemantics
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -83,6 +104,7 @@ import androidx.compose.ui.unit.sp
 import com.attendx.nova.R
 import com.attendx.nova.data.PasswordPolicyValidator
 import com.attendx.nova.data.ProfileValidation
+import com.attendx.nova.data.SignUpPasswordFeedbackPolicy
 import com.attendx.nova.model.AuthProviderConfigStatus
 import com.attendx.nova.model.AuthResult
 import com.attendx.nova.model.AuthTab
@@ -91,14 +113,20 @@ import com.attendx.nova.model.PendingMfaChallengeState
 import com.attendx.nova.model.PhoneAuthUiState
 import com.attendx.nova.ui.components.AuthAssistantMascot
 import com.attendx.nova.ui.components.MascotMood
+import com.attendx.nova.ui.components.MotionPolicy
 import com.attendx.nova.ui.components.StatusPill
+import com.attendx.nova.ui.components.rememberSystemAnimatorScale
+import com.attendx.nova.ui.theme.AnimationMode
+import com.attendx.nova.ui.theme.LocalAnimationMode
 import com.attendx.nova.ui.theme.MonoNumericStyle
 import com.attendx.nova.ui.theme.StatusAbsent
 import com.attendx.nova.ui.theme.StatusLeave
 import com.attendx.nova.ui.theme.StatusPresent
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -130,6 +158,8 @@ fun AuthScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+    val keyboardController = LocalSoftwareKeyboardController.current
     var activeTab by remember(initialTab) { mutableStateOf(initialTab) }
     var attemptedSilentSignIn by remember { mutableStateOf(false) }
 
@@ -162,14 +192,43 @@ fun AuthScreen(
     // Feedback / focus state
     var isLoading by remember { mutableStateOf(false) }
     var feedbackBanner by remember { mutableStateOf<AuthBannerMessage?>(null) }
-    var showConfigDetails by remember { mutableStateOf(false) }
     var showForgotDialog by remember { mutableStateOf(false) }
     var showPhoneDialog by remember { mutableStateOf(false) }
     var mascotMood by remember { mutableStateOf(MascotMood.IDLE) }
 
-    val passwordPolicy = remember(signUpPassword, confirmPassword) {
-        PasswordPolicyValidator.evaluate(signUpPassword, confirmPassword)
+    val signInEmailFocus = remember { FocusRequester() }
+    val signInPasswordFocus = remember { FocusRequester() }
+    val signUpNameFocus = remember { FocusRequester() }
+    val signUpEmailFocus = remember { FocusRequester() }
+    val signUpPasswordFocus = remember { FocusRequester() }
+    val signUpConfirmFocus = remember { FocusRequester() }
+    @OptIn(ExperimentalFoundationApi::class)
+    val signUpPasswordBringIntoView = remember { BringIntoViewRequester() }
+    @OptIn(ExperimentalFoundationApi::class)
+    val signUpConfirmBringIntoView = remember { BringIntoViewRequester() }
+    var signUpPasswordFocused by remember { mutableStateOf(false) }
+    var signUpConfirmFocused by remember { mutableStateOf(false) }
+
+    val animMode = MotionPolicy.resolveEffectiveMode(LocalAnimationMode.current, rememberSystemAnimatorScale())
+    val revealEnter = when (animMode) {
+        AnimationMode.OFF -> EnterTransition.None
+        AnimationMode.BALANCED -> fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+            expandVertically(tween(220, easing = FastOutSlowInEasing))
+        AnimationMode.HIGH -> fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+            expandVertically(tween(280, easing = FastOutSlowInEasing))
     }
+    val revealExit = when (animMode) {
+        AnimationMode.OFF -> ExitTransition.None
+        AnimationMode.BALANCED -> fadeOut(tween(140, easing = FastOutSlowInEasing)) +
+            shrinkVertically(tween(180, easing = FastOutSlowInEasing))
+        AnimationMode.HIGH -> fadeOut(tween(160, easing = FastOutSlowInEasing)) +
+            shrinkVertically(tween(220, easing = FastOutSlowInEasing))
+    }
+
+    val passwordFeedback = remember(signUpPassword, confirmPassword, signUpAttempted) {
+        SignUpPasswordFeedbackPolicy.evaluate(signUpPassword, confirmPassword, signUpAttempted)
+    }
+    val passwordPolicy = passwordFeedback.policy
 
     val signInEmailError = if (signInAttempted || signInEmail.isNotEmpty()) {
         ProfileValidation.validateEmail(signInEmail, required = true)
@@ -184,19 +243,22 @@ fun AuthScreen(
     val signUpEmailError = if (signUpAttempted || signUpEmail.isNotEmpty()) {
         ProfileValidation.validateEmail(signUpEmail, required = true)
     } else null
-    val signUpPasswordError = when {
-        signUpPassword.length > PasswordPolicyValidator.MAX_LENGTH ->
-            "Maximum ${PasswordPolicyValidator.MAX_LENGTH} characters allowed."
-        signUpAttempted && !passwordPolicy.let { it.lengthValid && it.hasUppercase && it.hasNumber && it.hasSpecial } ->
-            "Meet all password requirements below."
-        else -> null
+    val signUpPasswordError = passwordFeedback.passwordError
+    val confirmPasswordError = passwordFeedback.confirmError
+
+    @OptIn(ExperimentalFoundationApi::class)
+    LaunchedEffect(signUpPasswordFocused, passwordFeedback.showStrengthMeter) {
+        if (signUpPasswordFocused) {
+            delay(80)
+            runCatching { signUpPasswordBringIntoView.bringIntoView() }
+        }
     }
-    val confirmPasswordError = when {
-        confirmPassword.isNotEmpty() && !passwordPolicy.matchesConfirmation ->
-            "Passwords do not match."
-        signUpAttempted && confirmPassword.isEmpty() ->
-            "Please confirm your password."
-        else -> null
+    @OptIn(ExperimentalFoundationApi::class)
+    LaunchedEffect(signUpConfirmFocused, passwordFeedback.showRequirementsPanel, passwordFeedback.showMatchRow) {
+        if (signUpConfirmFocused) {
+            delay(80)
+            runCatching { signUpConfirmBringIntoView.bringIntoView() }
+        }
     }
 
     fun updateMoodForPassword(focused: Boolean, visible: Boolean) {
@@ -225,10 +287,12 @@ fun AuthScreen(
                 )
             }
             is AuthResult.NotConfigured -> {
+                if (result.missingItems.isNotEmpty()) {
+                    Log.w("AuthScreen", "Auth configuration missing: ${result.missingItems.joinToString("; ")}")
+                }
                 feedbackBanner = AuthBannerMessage(
                     text = result.message,
-                    color = StatusLeave,
-                    details = result.missingItems
+                    color = StatusLeave
                 )
             }
             is AuthResult.AccountConflict -> {
@@ -249,6 +313,77 @@ fun AuthScreen(
                     text = result.message,
                     color = StatusAbsent
                 )
+            }
+        }
+    }
+
+    LaunchedEffect(feedbackBanner) {
+        if (feedbackBanner != null) {
+            keyboardController?.hide()
+            scrollState.animateScrollTo(0)
+        }
+    }
+
+    fun submitSignIn() {
+        signInAttempted = true
+        val emailErr = ProfileValidation.validateEmail(signInEmail, required = true)
+        if (emailErr != null || signInPassword.isBlank()) {
+            feedbackBanner = AuthBannerMessage(
+                emailErr ?: "Password is required.",
+                StatusAbsent
+            )
+            if (emailErr != null) runCatching { signInEmailFocus.requestFocus() }
+            else runCatching { signInPasswordFocus.requestFocus() }
+            return
+        }
+        keyboardController?.hide()
+        scope.launch {
+            isLoading = true
+            try {
+                val result = onSignInEmail(signInEmail.trim(), signInPassword, rememberDevice)
+                handleAuthResult(result)
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
+    fun submitSignUp() {
+        signUpAttempted = true
+        val nameErr = ProfileValidation.validateFullName(fullName)
+        val emailErr = ProfileValidation.validateEmail(signUpEmail, required = true)
+        val submitFeedback = SignUpPasswordFeedbackPolicy.evaluate(
+            password = signUpPassword,
+            confirmation = confirmPassword,
+            submitted = true
+        )
+        val errMsg = nameErr ?: emailErr ?: when {
+            signUpPassword.isEmpty() ->
+                "Password is required. Use 8–16 characters with an uppercase letter, number, and special symbol."
+            !submitFeedback.policy.let { it.lengthValid && it.hasUppercase && it.hasNumber && it.hasSpecial } ->
+                "Password must be 8–16 characters with an uppercase letter, number, and special symbol."
+            !submitFeedback.policy.matchesConfirmation ->
+                "Passwords do not match."
+            else -> null
+        }
+        if (errMsg != null) {
+            feedbackBanner = AuthBannerMessage(errMsg, StatusAbsent)
+            when {
+                nameErr != null -> runCatching { signUpNameFocus.requestFocus() }
+                emailErr != null -> runCatching { signUpEmailFocus.requestFocus() }
+                submitFeedback.passwordError != null -> runCatching { signUpPasswordFocus.requestFocus() }
+                else -> runCatching { signUpConfirmFocus.requestFocus() }
+            }
+            return
+        }
+        keyboardController?.hide()
+        scope.launch {
+            isLoading = true
+            try {
+                val result = onSignUpEmail(fullName.trim(), signUpEmail.trim(), signUpPassword)
+                handleAuthResult(result)
+            } finally {
+                isLoading = false
             }
         }
     }
@@ -286,7 +421,7 @@ fun AuthScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .imePadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -376,6 +511,8 @@ fun AuthScreen(
                                 onClick = {
                                     activeTab = AuthTab.SIGN_IN
                                     feedbackBanner = null
+                                    signUpAttempted = false
+                                    keyboardController?.hide()
                                 },
                                 modifier = Modifier
                                     .weight(1f)
@@ -387,6 +524,8 @@ fun AuthScreen(
                                 onClick = {
                                     activeTab = AuthTab.SIGN_UP
                                     feedbackBanner = null
+                                    signInAttempted = false
+                                    keyboardController?.hide()
                                 },
                                 modifier = Modifier
                                     .weight(1f)
@@ -422,27 +561,6 @@ fun AuthScreen(
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
-                                    if (banner.details.isNotEmpty()) {
-                                        TextButton(
-                                            onClick = { showConfigDetails = !showConfigDetails },
-                                            contentPadding = PaddingValues(0.dp)
-                                        ) {
-                                            Text(
-                                                text = if (showConfigDetails) "Hide required Firebase items" else "View required Firebase items",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = Color(0xFFD2BBFF)
-                                            )
-                                        }
-                                        if (showConfigDetails) {
-                                            banner.details.forEach { item ->
-                                                Text(
-                                                    text = "• $item",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = Color(0xFFE9DDFF).copy(alpha = 0.85f)
-                                                )
-                                            }
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -454,63 +572,138 @@ fun AuthScreen(
                         ) { tab ->
                             if (tab == AuthTab.SIGN_IN) {
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    OutlinedTextField(
-                                        value = signInEmail,
-                                        onValueChange = { signInEmail = ProfileValidation.filterEmailInput(it) },
-                                        label = { Text("Email Address") },
-                                        placeholder = { Text("your@email.com") },
-                                        singleLine = true,
-                                        isError = signInEmailError != null,
-                                        supportingText = signInEmailError?.let { msg -> { Text(msg) } },
-                                        trailingIcon = if (signInEmail.isNotEmpty() && signInEmailError == null) {
-                                            {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.CheckCircle,
-                                                    contentDescription = "Valid email",
-                                                    tint = StatusPresent,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
-                                        } else null,
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                                        colors = fieldColors,
-                                        shape = RoundedCornerShape(14.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .onFocusChanged { if (it.isFocused) mascotMood = MascotMood.LOOK_RIGHT else mascotMood = MascotMood.IDLE }
-                                            .testTag("signin_email_input")
-                                    )
-                                    OutlinedTextField(
-                                        value = signInPassword,
-                                        onValueChange = { signInPassword = it },
-                                        label = { Text("Password") },
-                                        singleLine = true,
-                                        isError = signInPasswordError != null,
-                                        supportingText = signInPasswordError?.let { msg -> { Text(msg) } },
-                                        visualTransformation = if (signInPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                                        trailingIcon = {
-                                            IconButton(
-                                                onClick = {
-                                                    signInPasswordVisible = !signInPasswordVisible
-                                                    updateMoodForPassword(true, signInPasswordVisible)
-                                                },
-                                                modifier = Modifier.testTag("signin_password_toggle")
-                                            ) {
-                                                Icon(
-                                                    imageVector = if (signInPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                                    contentDescription = if (signInPasswordVisible) "Hide password" else "Show password",
-                                                    tint = Color(0xFFD2BBFF)
-                                                )
+                                    // Primary working sign-in methods first so users can sign in in one tap
+                                    GoogleAuthButton(
+                                        text = "Sign in with Google",
+                                        enabled = !isLoading,
+                                        onClick = {
+                                            keyboardController?.hide()
+                                            scope.launch {
+                                                isLoading = true
+                                                try {
+                                                    val result = onGoogleAuth(context, false)
+                                                    handleAuthResult(result)
+                                                } finally {
+                                                    isLoading = false
+                                                }
                                             }
                                         },
-                                        colors = fieldColors,
-                                        shape = RoundedCornerShape(14.dp),
+                                        testTag = "google_signin_button"
+                                    )
+                                    PhoneAuthButton(
+                                        text = "Sign in with Phone (SMS)",
+                                        enabled = !isLoading,
+                                        onClick = {
+                                            keyboardController?.hide()
+                                            onResetPhoneAuth()
+                                            showPhoneDialog = true
+                                        },
+                                        testTag = "phone_signin_button"
+                                    )
+
+                                    Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .onFocusChanged { updateMoodForPassword(it.isFocused, signInPasswordVisible) }
-                                            .testTag("signin_password_input")
+                                            .padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.14f))
+                                        Text(
+                                            text = "or with email",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFFB5A3D1)
+                                        )
+                                        HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.14f))
+                                    }
+
+                                    Text(
+                                        text = "Email sign-in isn't active in this build. Use Google or Phone (SMS) above to sign in right away.",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFD2BBFF).copy(alpha = 0.8f),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
                                     )
+
+                                    Column {
+                                        OutlinedTextField(
+                                            value = signInEmail,
+                                            onValueChange = { signInEmail = ProfileValidation.filterEmailInput(it) },
+                                            label = { Text("Email Address") },
+                                            placeholder = { Text("your@email.com") },
+                                            singleLine = true,
+                                            isError = signInEmailError != null,
+                                            leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = Color(0xFFD2BBFF)) },
+                                            trailingIcon = if (signInEmail.isNotEmpty() && signInEmailError == null) {
+                                                {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.CheckCircle,
+                                                        contentDescription = "Valid email",
+                                                        tint = StatusPresent,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                }
+                                            } else null,
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Email,
+                                                imeAction = ImeAction.Next
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onNext = { runCatching { signInPasswordFocus.requestFocus() } }
+                                            ),
+                                            colors = fieldColors,
+                                            shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .focusRequester(signInEmailFocus)
+                                                .fieldValidationSemantics(signInEmailError)
+                                                .onFocusChanged { if (it.isFocused) mascotMood = MascotMood.LOOK_RIGHT else mascotMood = MascotMood.IDLE }
+                                                .testTag("signin_email_input")
+                                        )
+                                        AttendXInlineError(errorText = signInEmailError, testTag = "signin_email_error")
+                                    }
+                                    Column {
+                                        OutlinedTextField(
+                                            value = signInPassword,
+                                            onValueChange = { signInPassword = it },
+                                            label = { Text("Password") },
+                                            singleLine = true,
+                                            isError = signInPasswordError != null,
+                                            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = Color(0xFFD2BBFF)) },
+                                            visualTransformation = if (signInPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Password,
+                                                imeAction = ImeAction.Done
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onDone = { submitSignIn() }
+                                            ),
+                                            trailingIcon = {
+                                                IconButton(
+                                                    onClick = {
+                                                        signInPasswordVisible = !signInPasswordVisible
+                                                        updateMoodForPassword(true, signInPasswordVisible)
+                                                    },
+                                                    modifier = Modifier.testTag("signin_password_toggle")
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (signInPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                                        contentDescription = if (signInPasswordVisible) "Hide password" else "Show password",
+                                                        tint = Color(0xFFD2BBFF)
+                                                    )
+                                                }
+                                            },
+                                            colors = fieldColors,
+                                            shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .focusRequester(signInPasswordFocus)
+                                                .fieldValidationSemantics(signInPasswordError)
+                                                .onFocusChanged { updateMoodForPassword(it.isFocused, signInPasswordVisible) }
+                                                .testTag("signin_password_input")
+                                        )
+                                        AttendXInlineError(errorText = signInPasswordError, testTag = "signin_password_error")
+                                    }
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -542,28 +735,8 @@ fun AuthScreen(
                                         }
                                     }
 
-                                    // Crisp white pill primary button (matching Image 4)
                                     Button(
-                                        onClick = {
-                                            signInAttempted = true
-                                            val emailErr = ProfileValidation.validateEmail(signInEmail, required = true)
-                                            if (emailErr != null || signInPassword.isBlank()) {
-                                                feedbackBanner = AuthBannerMessage(
-                                                    emailErr ?: "Password is required.",
-                                                    StatusAbsent
-                                                )
-                                                return@Button
-                                            }
-                                            scope.launch {
-                                                isLoading = true
-                                                try {
-                                                    val result = onSignInEmail(signInEmail.trim(), signInPassword, rememberDevice)
-                                                    handleAuthResult(result)
-                                                } finally {
-                                                    isLoading = false
-                                                }
-                                            }
-                                        },
+                                        onClick = { submitSignIn() },
                                         enabled = !isLoading,
                                         shape = RoundedCornerShape(14.dp),
                                         colors = ButtonDefaults.buttonColors(
@@ -585,243 +758,339 @@ fun AuthScreen(
                                             Text("Login", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                                         }
                                     }
-
-                                    GoogleAuthButton(
-                                        text = "Sign in with Google",
-                                        enabled = !isLoading,
-                                        onClick = {
-                                            scope.launch {
-                                                isLoading = true
-                                                try {
-                                                    val result = onGoogleAuth(context, false)
-                                                    handleAuthResult(result)
-                                                } finally {
-                                                    isLoading = false
-                                                }
-                                            }
-                                        },
-                                        testTag = "google_signin_button"
-                                    )
-                                    PhoneAuthButton(
-                                        text = "Sign in with Phone (SMS)",
-                                        enabled = !isLoading,
-                                        onClick = {
-                                            onResetPhoneAuth()
-                                            showPhoneDialog = true
-                                        },
-                                        testTag = "phone_signin_button"
-                                    )
-                                    if (configStatus.googleSignInConfigured) {
-                                        Text(
-                                            text = "Google Sign-In and Phone (SMS) are active via Firebase Auth. Email/Password login requires enabling Email/Password manually in Firebase Console.",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFFB5A3D1),
-                                            textAlign = TextAlign.Center,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
                                 }
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    OutlinedTextField(
-                                        value = fullName,
-                                        onValueChange = { fullName = it },
-                                        label = { Text("Full Name") },
-                                        placeholder = { Text("Enter your full name") },
-                                        singleLine = true,
-                                        isError = fullNameError != null,
-                                        supportingText = fullNameError?.let { msg -> { Text(msg) } },
-                                        leadingIcon = { Icon(Icons.Rounded.PersonOutline, contentDescription = null, tint = Color(0xFFD2BBFF)) },
-                                        colors = fieldColors,
-                                        shape = RoundedCornerShape(14.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .onFocusChanged { if (it.isFocused) mascotMood = MascotMood.LOOK_RIGHT else mascotMood = MascotMood.IDLE }
-                                            .testTag("signup_name_input")
-                                    )
-                                    OutlinedTextField(
-                                        value = signUpEmail,
-                                        onValueChange = { signUpEmail = ProfileValidation.filterEmailInput(it) },
-                                        label = { Text("Email Address") },
-                                        placeholder = { Text("you@college.edu") },
-                                        singleLine = true,
-                                        isError = signUpEmailError != null,
-                                        supportingText = signUpEmailError?.let { msg -> { Text(msg) } },
-                                        trailingIcon = if (signUpEmail.isNotEmpty() && signUpEmailError == null) {
-                                            {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.CheckCircle,
-                                                    contentDescription = "Valid email",
-                                                    tint = StatusPresent,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
-                                        } else null,
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                                        colors = fieldColors,
-                                        shape = RoundedCornerShape(14.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .onFocusChanged { if (it.isFocused) mascotMood = MascotMood.LOOK_RIGHT else mascotMood = MascotMood.IDLE }
-                                            .testTag("signup_email_input")
-                                    )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Text("Password", style = MaterialTheme.typography.labelMedium, color = Color(0xFFE9DDFF))
-                                        Text(
-                                            text = "${signUpPassword.length} / ${PasswordPolicyValidator.MAX_LENGTH}",
-                                            style = MonoNumericStyle.copy(fontSize = 11.sp),
-                                            color = if (signUpPassword.length > PasswordPolicyValidator.MAX_LENGTH) StatusAbsent else Color(0xFFB5A3D1)
-                                        )
-                                    }
-                                    OutlinedTextField(
-                                        value = signUpPassword,
-                                        onValueChange = { if (it.length <= 24) signUpPassword = it },
-                                        placeholder = { Text("8–16 characters") },
-                                        singleLine = true,
-                                        isError = signUpPasswordError != null,
-                                        supportingText = signUpPasswordError?.let { msg -> { Text(msg) } },
-                                        visualTransformation = if (signUpPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                                        trailingIcon = {
-                                            IconButton(
-                                                onClick = {
-                                                    signUpPasswordVisible = !signUpPasswordVisible
-                                                    updateMoodForPassword(true, signUpPasswordVisible)
-                                                },
-                                                modifier = Modifier.testTag("signup_password_toggle")
-                                            ) {
-                                                Icon(
-                                                    imageVector = if (signUpPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                                    contentDescription = if (signUpPasswordVisible) "Hide password" else "Show password",
-                                                    tint = Color(0xFFD2BBFF)
-                                                )
-                                            }
-                                        },
-                                        colors = fieldColors,
-                                        shape = RoundedCornerShape(14.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .onFocusChanged { updateMoodForPassword(it.isFocused, signUpPasswordVisible) }
-                                            .testTag("signup_password_input")
-                                    )
-
-                                    // Strength bar appears only after the user starts typing a password
-                                    AnimatedVisibility(
-                                        visible = signUpPassword.isNotEmpty(),
-                                        modifier = Modifier.testTag("password_strength_meter")
-                                    ) {
-                                        val strengthColor = when (passwordPolicy.strengthScore) {
-                                            4 -> StatusPresent
-                                            3 -> Color(0xFF84CC16)
-                                            2 -> StatusLeave
-                                            1 -> StatusAbsent
-                                            else -> Color.White.copy(alpha = 0.2f)
-                                        }
-                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
-                                                Text("Password Strength", style = MaterialTheme.typography.labelSmall, color = Color(0xFFD2BBFF))
-                                                Text(passwordPolicy.strengthLabel, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = strengthColor)
-                                            }
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(5.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color.White.copy(alpha = 0.14f))
-                                            ) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth(passwordPolicy.strengthScore / 4f)
-                                                        .height(5.dp)
-                                                        .clip(CircleShape)
-                                                        .background(strengthColor)
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    OutlinedTextField(
-                                        value = confirmPassword,
-                                        onValueChange = { if (it.length <= 24) confirmPassword = it },
-                                        label = { Text("Confirm Password") },
-                                        placeholder = { Text("Confirm your password") },
-                                        singleLine = true,
-                                        isError = confirmPasswordError != null,
-                                        supportingText = confirmPasswordError?.let { msg -> { Text(msg) } },
-                                        visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                                        trailingIcon = {
-                                            IconButton(
-                                                onClick = {
-                                                    confirmPasswordVisible = !confirmPasswordVisible
-                                                    updateMoodForPassword(true, confirmPasswordVisible)
-                                                }
-                                            ) {
-                                                Icon(
-                                                    imageVector = if (confirmPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                                    contentDescription = if (confirmPasswordVisible) "Hide confirmation" else "Show confirmation",
-                                                    tint = Color(0xFFD2BBFF)
-                                                )
-                                            }
-                                        },
-                                        colors = fieldColors,
-                                        shape = RoundedCornerShape(14.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .onFocusChanged { updateMoodForPassword(it.isFocused, confirmPasswordVisible) }
-                                            .testTag("signup_confirm_input")
-                                    )
-
-                                    // Requirements checklist matching Image 5
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .background(Color(0xFF190A2D))
-                                            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
-                                            .padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(5.dp)
-                                    ) {
-                                        Text("Requirements:", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = Color.White)
-                                        RequirementCheckRow("8–16 characters", passwordPolicy.lengthValid)
-                                        RequirementCheckRow("1 uppercase letter", passwordPolicy.hasUppercase)
-                                        RequirementCheckRow("1 number", passwordPolicy.hasNumber)
-                                        RequirementCheckRow("1 special symbol", passwordPolicy.hasSpecial)
-                                        RequirementCheckRow("Passwords match", passwordPolicy.matchesConfirmation)
-                                    }
-
-                                    Button(
+                                    // Primary working sign-up methods first so users never hit a dead end
+                                    GoogleAuthButton(
+                                        text = "Sign up with Google",
+                                        enabled = !isLoading,
                                         onClick = {
-                                            signUpAttempted = true
-                                            val nameErr = ProfileValidation.validateFullName(fullName)
-                                            val emailErr = ProfileValidation.validateEmail(signUpEmail, required = true)
-                                            val errMsg = nameErr ?: emailErr ?: when {
-                                                !passwordPolicy.let { it.lengthValid && it.hasUppercase && it.hasNumber && it.hasSpecial } ->
-                                                    "Password must be 8–16 characters with an uppercase letter, number, and special symbol."
-                                                !passwordPolicy.matchesConfirmation ->
-                                                    "Passwords do not match."
-                                                else -> null
-                                            }
-                                            if (errMsg != null) {
-                                                feedbackBanner = AuthBannerMessage(errMsg, StatusAbsent)
-                                                return@Button
-                                            }
+                                            keyboardController?.hide()
                                             scope.launch {
                                                 isLoading = true
                                                 try {
-                                                    val result = onSignUpEmail(fullName.trim(), signUpEmail.trim(), signUpPassword)
+                                                    val result = onGoogleAuth(context, true)
                                                     handleAuthResult(result)
                                                 } finally {
                                                     isLoading = false
                                                 }
                                             }
                                         },
+                                        testTag = "google_signup_button"
+                                    )
+                                    PhoneAuthButton(
+                                        text = "Continue with Phone (SMS)",
+                                        enabled = !isLoading,
+                                        onClick = {
+                                            keyboardController?.hide()
+                                            onResetPhoneAuth()
+                                            showPhoneDialog = true
+                                        },
+                                        testTag = "phone_signup_button"
+                                    )
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.14f))
+                                        Text(
+                                            text = "or with email",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFFB5A3D1)
+                                        )
+                                        HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.14f))
+                                    }
+
+                                    Text(
+                                        text = "Email sign-up isn't active in this build. Use Google or Phone (SMS) above to create your account right away.",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFD2BBFF).copy(alpha = 0.8f),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+
+                                    Column {
+                                        OutlinedTextField(
+                                            value = fullName,
+                                            onValueChange = { fullName = it },
+                                            label = { Text("Full Name") },
+                                            placeholder = { Text("Enter your full name") },
+                                            singleLine = true,
+                                            isError = fullNameError != null,
+                                            leadingIcon = { Icon(Icons.Rounded.PersonOutline, contentDescription = null, tint = Color(0xFFD2BBFF)) },
+                                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                                            keyboardActions = KeyboardActions(
+                                                onNext = { runCatching { signUpEmailFocus.requestFocus() } }
+                                            ),
+                                            colors = fieldColors,
+                                            shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .focusRequester(signUpNameFocus)
+                                                .fieldValidationSemantics(fullNameError)
+                                                .onFocusChanged { if (it.isFocused) mascotMood = MascotMood.LOOK_RIGHT else mascotMood = MascotMood.IDLE }
+                                                .testTag("signup_name_input")
+                                        )
+                                        AttendXInlineError(errorText = fullNameError, testTag = "signup_name_error")
+                                    }
+                                    Column {
+                                        OutlinedTextField(
+                                            value = signUpEmail,
+                                            onValueChange = { signUpEmail = ProfileValidation.filterEmailInput(it) },
+                                            label = { Text("Email Address") },
+                                            placeholder = { Text("you@college.edu") },
+                                            singleLine = true,
+                                            isError = signUpEmailError != null,
+                                            leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = Color(0xFFD2BBFF)) },
+                                            trailingIcon = if (signUpEmail.isNotEmpty() && signUpEmailError == null) {
+                                                {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.CheckCircle,
+                                                        contentDescription = "Valid email",
+                                                        tint = StatusPresent,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                }
+                                            } else null,
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Email,
+                                                imeAction = ImeAction.Next
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onNext = { runCatching { signUpPasswordFocus.requestFocus() } }
+                                            ),
+                                            colors = fieldColors,
+                                            shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .focusRequester(signUpEmailFocus)
+                                                .fieldValidationSemantics(signUpEmailError)
+                                                .onFocusChanged { if (it.isFocused) mascotMood = MascotMood.LOOK_RIGHT else mascotMood = MascotMood.IDLE }
+                                                .testTag("signup_email_input")
+                                        )
+                                        AttendXInlineError(errorText = signUpEmailError, testTag = "signup_email_error")
+                                    }
+                                    @OptIn(ExperimentalFoundationApi::class)
+                                    Column(
+                                        modifier = Modifier.bringIntoViewRequester(signUpPasswordBringIntoView)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(bottom = 4.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text("Password", style = MaterialTheme.typography.labelMedium, color = Color(0xFFE9DDFF))
+                                            Text(
+                                                text = "${signUpPassword.length} / ${PasswordPolicyValidator.MAX_LENGTH}",
+                                                style = MonoNumericStyle.copy(fontSize = 11.sp),
+                                                color = if (signUpPassword.length > PasswordPolicyValidator.MAX_LENGTH) StatusAbsent else Color(0xFFB5A3D1)
+                                            )
+                                        }
+                                        OutlinedTextField(
+                                            value = signUpPassword,
+                                            onValueChange = { if (it.length <= 24) signUpPassword = it },
+                                            placeholder = { Text("8–16 characters") },
+                                            singleLine = true,
+                                            isError = signUpPasswordError != null,
+                                            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = Color(0xFFD2BBFF)) },
+                                            visualTransformation = if (signUpPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Password,
+                                                imeAction = ImeAction.Next
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onNext = { runCatching { signUpConfirmFocus.requestFocus() } }
+                                            ),
+                                            trailingIcon = {
+                                                IconButton(
+                                                    onClick = {
+                                                        signUpPasswordVisible = !signUpPasswordVisible
+                                                        updateMoodForPassword(signUpPasswordFocused, signUpPasswordVisible)
+                                                    },
+                                                    modifier = Modifier.testTag("signup_password_toggle")
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (signUpPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                                        contentDescription = if (signUpPasswordVisible) "Hide password" else "Show password",
+                                                        tint = Color(0xFFD2BBFF)
+                                                    )
+                                                }
+                                            },
+                                            colors = fieldColors,
+                                            shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .focusRequester(signUpPasswordFocus)
+                                                .fieldValidationSemantics(signUpPasswordError)
+                                                .onFocusChanged {
+                                                    signUpPasswordFocused = it.isFocused
+                                                    updateMoodForPassword(it.isFocused, signUpPasswordVisible)
+                                                }
+                                                .testTag("signup_password_input")
+                                        )
+                                        AttendXInlineError(errorText = signUpPasswordError, testTag = "signup_password_error")
+
+                                        // Strength meter stays hidden when Password is empty; expands smoothly without phantom spacing
+                                        AnimatedVisibility(
+                                            visible = passwordFeedback.showStrengthMeter,
+                                            enter = revealEnter,
+                                            exit = revealExit,
+                                            modifier = Modifier.testTag("password_strength_meter")
+                                        ) {
+                                            val targetStrengthColor = when (passwordPolicy.strengthScore) {
+                                                4 -> StatusPresent
+                                                3 -> Color(0xFF84CC16)
+                                                2 -> StatusLeave
+                                                1 -> StatusAbsent
+                                                else -> Color.White.copy(alpha = 0.2f)
+                                            }
+                                            val strengthAnimMs = when (animMode) {
+                                                AnimationMode.OFF -> 0
+                                                AnimationMode.BALANCED -> 200
+                                                AnimationMode.HIGH -> 280
+                                            }
+                                            val animatedFill by animateFloatAsState(
+                                                targetValue = (passwordPolicy.strengthScore / 4f).coerceIn(0f, 1f),
+                                                animationSpec = tween(durationMillis = strengthAnimMs, easing = FastOutSlowInEasing),
+                                                label = "password_strength_fill"
+                                            )
+                                            val animatedStrengthColor by animateColorAsState(
+                                                targetValue = targetStrengthColor,
+                                                animationSpec = tween(durationMillis = strengthAnimMs, easing = FastOutSlowInEasing),
+                                                label = "password_strength_color"
+                                            )
+                                            Column(
+                                                modifier = Modifier.padding(top = 8.dp),
+                                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text("Password Strength", style = MaterialTheme.typography.labelSmall, color = Color(0xFFD2BBFF))
+                                                    Text(
+                                                        passwordPolicy.strengthLabel,
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                        color = animatedStrengthColor
+                                                    )
+                                                }
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .height(5.dp)
+                                                        .clip(CircleShape)
+                                                        .background(Color.White.copy(alpha = 0.14f))
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth(animatedFill)
+                                                            .height(5.dp)
+                                                            .clip(CircleShape)
+                                                            .background(animatedStrengthColor)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    @OptIn(ExperimentalFoundationApi::class)
+                                    Column(
+                                        modifier = Modifier.bringIntoViewRequester(signUpConfirmBringIntoView)
+                                    ) {
+                                        OutlinedTextField(
+                                            value = confirmPassword,
+                                            onValueChange = { if (it.length <= 24) confirmPassword = it },
+                                            label = { Text("Confirm Password") },
+                                            placeholder = { Text("Confirm your password") },
+                                            singleLine = true,
+                                            isError = confirmPasswordError != null,
+                                            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = Color(0xFFD2BBFF)) },
+                                            visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Password,
+                                                imeAction = ImeAction.Done
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onDone = { submitSignUp() }
+                                            ),
+                                            trailingIcon = {
+                                                IconButton(
+                                                    onClick = {
+                                                        confirmPasswordVisible = !confirmPasswordVisible
+                                                        updateMoodForPassword(signUpConfirmFocused, confirmPasswordVisible)
+                                                    },
+                                                    modifier = Modifier.testTag("signup_confirm_toggle")
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (confirmPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                                        contentDescription = if (confirmPasswordVisible) "Hide confirmation" else "Show confirmation",
+                                                        tint = Color(0xFFD2BBFF)
+                                                    )
+                                                }
+                                            },
+                                            colors = fieldColors,
+                                            shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .focusRequester(signUpConfirmFocus)
+                                                .fieldValidationSemantics(confirmPasswordError)
+                                                .onFocusChanged {
+                                                    signUpConfirmFocused = it.isFocused
+                                                    updateMoodForPassword(it.isFocused, confirmPasswordVisible)
+                                                }
+                                                .testTag("signup_confirm_input")
+                                        )
+                                        AttendXInlineError(errorText = confirmPasswordError, testTag = "signup_confirm_error")
+
+                                        // Requirements panel appears only once Password is non-empty; hides again if cleared
+                                        AnimatedVisibility(
+                                            visible = passwordFeedback.showRequirementsPanel,
+                                            enter = revealEnter,
+                                            exit = revealExit,
+                                            modifier = Modifier.testTag("password_requirements_panel")
+                                        ) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(top = 10.dp)
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .background(Color(0xFF190A2D))
+                                                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                                                    .padding(12.dp)
+                                            ) {
+                                                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                                    Text(
+                                                        "Requirements:",
+                                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                                        color = Color.White
+                                                    )
+                                                    RequirementCheckRow("8–16 characters", passwordPolicy.lengthValid, animMode)
+                                                    RequirementCheckRow("1 uppercase letter", passwordPolicy.hasUppercase, animMode)
+                                                    RequirementCheckRow("1 number", passwordPolicy.hasNumber, animMode)
+                                                    RequirementCheckRow("1 special symbol", passwordPolicy.hasSpecial, animMode)
+                                                }
+                                                AnimatedVisibility(
+                                                    visible = passwordFeedback.showMatchRow,
+                                                    enter = revealEnter,
+                                                    exit = revealExit,
+                                                    modifier = Modifier.testTag("password_match_row")
+                                                ) {
+                                                    Box(modifier = Modifier.padding(top = 5.dp)) {
+                                                        RequirementCheckRow("Passwords match", passwordPolicy.matchesConfirmation, animMode)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Button(
+                                        onClick = { submitSignUp() },
                                         enabled = !isLoading,
                                         shape = RoundedCornerShape(14.dp),
                                         colors = ButtonDefaults.buttonColors(
@@ -842,41 +1111,6 @@ fun AuthScreen(
                                         } else {
                                             Text("Create Account", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                                         }
-                                    }
-
-                                    GoogleAuthButton(
-                                        text = "Sign up with Google",
-                                        enabled = !isLoading,
-                                        onClick = {
-                                            scope.launch {
-                                                isLoading = true
-                                                try {
-                                                    val result = onGoogleAuth(context, true)
-                                                    handleAuthResult(result)
-                                                } finally {
-                                                    isLoading = false
-                                                }
-                                            }
-                                        },
-                                        testTag = "google_signup_button"
-                                    )
-                                    PhoneAuthButton(
-                                        text = "Continue with Phone (SMS)",
-                                        enabled = !isLoading,
-                                        onClick = {
-                                            onResetPhoneAuth()
-                                            showPhoneDialog = true
-                                        },
-                                        testTag = "phone_signup_button"
-                                    )
-                                    if (configStatus.googleSignInConfigured) {
-                                        Text(
-                                            text = "Google Sign-Up and Phone (SMS) are active via Firebase Auth. Email/Password registration requires enabling Email/Password manually in Firebase Console.",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFFB5A3D1),
-                                            textAlign = TextAlign.Center,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
                                     }
                                 }
                             }
@@ -1076,21 +1310,37 @@ private fun PhoneAuthButton(
 }
 
 @Composable
-private fun RequirementCheckRow(label: String, satisfied: Boolean) {
+private fun RequirementCheckRow(label: String, satisfied: Boolean, animMode: AnimationMode) {
+    val animMs = when (animMode) {
+        AnimationMode.OFF -> 0
+        AnimationMode.BALANCED -> 160
+        AnimationMode.HIGH -> 220
+    }
+    val iconColor by animateColorAsState(
+        targetValue = if (satisfied) StatusPresent else Color(0xFF7D6B99),
+        animationSpec = tween(durationMillis = animMs, easing = FastOutSlowInEasing),
+        label = "req_icon_color"
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (satisfied) StatusPresent else Color(0xFFB5A3D1),
+        animationSpec = tween(durationMillis = animMs, easing = FastOutSlowInEasing),
+        label = "req_text_color"
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.semantics(mergeDescendants = true) {}
     ) {
         Icon(
             imageVector = if (satisfied) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
-            contentDescription = null,
-            tint = if (satisfied) StatusPresent else Color(0xFF7D6B99),
+            contentDescription = if (satisfied) "Requirement met" else "Requirement not met",
+            tint = iconColor,
             modifier = Modifier.size(16.dp)
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = if (satisfied) StatusPresent else Color(0xFFB5A3D1)
+            color = textColor
         )
     }
 }
@@ -1108,55 +1358,50 @@ private fun ForgotPasswordDialog(
     var result by remember { mutableStateOf<PasswordResetResult?>(null) }
     val emailError = if (attempted || email.isNotEmpty()) ProfileValidation.validateEmail(email, required = true) else null
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Reset Password") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    "Enter the email associated with your account. Password reset requires a configured Firebase Authentication project.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = ProfileValidation.filterEmailInput(it) },
-                    label = { Text("Email Address") },
-                    singleLine = true,
-                    isError = emailError != null,
-                    supportingText = emailError?.let { msg -> { Text(msg) } },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                result?.let { r ->
-                    Text(
-                        text = r.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (r.sent) StatusPresent else StatusLeave
-                    )
+    AttendXModalDialog(
+        title = "Reset Password",
+        severity = FeedbackSeverity.INFO,
+        confirmLabel = if (busy) "Sending..." else "Send Reset Email",
+        confirmEnabled = !busy,
+        dismissLabel = "Close",
+        onConfirm = {
+            attempted = true
+            if (ProfileValidation.validateEmail(email, required = true) != null) return@AttendXModalDialog
+            scope.launch {
+                busy = true
+                try {
+                    result = onSendReset(email.trim())
+                } finally {
+                    busy = false
                 }
             }
         },
-        confirmButton = {
-            Button(
-                onClick = {
-                    attempted = true
-                    if (ProfileValidation.validateEmail(email, required = true) != null) return@Button
-                    scope.launch {
-                        busy = true
-                        try {
-                            result = onSendReset(email.trim())
-                        } finally {
-                            busy = false
-                        }
-                    }
-                },
-                enabled = !busy
-            ) {
-                Text(if (busy) "Sending..." else "Send Reset Email")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+        onDismiss = onDismiss,
+        testTag = "reset_password_modal"
+    ) {
+        Text(
+            "Enter the email address associated with your account to request a password reset link.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color(0xFFD2BBFF)
+        )
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = ProfileValidation.filterEmailInput(it); result = null },
+            label = { Text("Email Address") },
+            singleLine = true,
+            isError = emailError != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            modifier = Modifier
+                .fillMaxWidth()
+                .fieldValidationSemantics(emailError)
+        )
+        AttendXInlineError(errorText = emailError, testTag = "reset_password_email_error")
+        result?.let { r ->
+            Text(
+                text = r.message,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (r.sent) StatusPresent else StatusLeave
+            )
         }
-    )
+    }
 }

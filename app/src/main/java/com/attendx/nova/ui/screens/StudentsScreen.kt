@@ -27,9 +27,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -37,7 +34,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +51,10 @@ import androidx.compose.ui.unit.sp
 import com.attendx.nova.R
 import com.attendx.nova.data.AttendanceAnalytics
 import com.attendx.nova.model.Student
+import com.attendx.nova.ui.components.AttendXInlineError
+import com.attendx.nova.ui.components.AttendXModalDialog
 import com.attendx.nova.ui.components.EmptyStateCard
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.PrimaryPillButton
 import com.attendx.nova.ui.components.ProgressBarTrack
@@ -74,6 +73,7 @@ fun StudentsScreen(
     onUpsertStudent: (Student) -> String?,
     onToggleFavorite: (String) -> Unit,
     onDeleteStudent: (String) -> Unit,
+    onFeedback: (String, FeedbackSeverity) -> Unit = { _, _ -> },
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
@@ -323,26 +323,30 @@ fun StudentsScreen(
             onRequestDelete = {
                 deleteConfirmStudent = latest
                 profileStudent = null
-            }
+            },
+            onFeedback = onFeedback
         )
     }
 
     deleteConfirmStudent?.let { target ->
-        AlertDialog(
-            onDismissRequest = { deleteConfirmStudent = null },
-            title = { Text("Remove Student?") },
-            text = { Text("Remove ${target.name} (${target.rollNumber}) from the roster? Past session logs remain preserved.") },
-            confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = StatusAbsent),
-                    onClick = {
-                        onDeleteStudent(target.id)
-                        deleteConfirmStudent = null
-                    }
-                ) { Text("Remove") }
+        AttendXModalDialog(
+            title = "Remove Student?",
+            severity = FeedbackSeverity.ERROR,
+            isDestructive = true,
+            confirmLabel = "Remove",
+            onConfirm = {
+                onDeleteStudent(target.id)
+                deleteConfirmStudent = null
             },
-            dismissButton = { TextButton(onClick = { deleteConfirmStudent = null }) { Text("Cancel") } }
-        )
+            onDismiss = { deleteConfirmStudent = null },
+            testTag = "student_delete_modal"
+        ) {
+            Text(
+                "Remove ${target.name} (${target.rollNumber}) from the roster? Past session logs remain preserved, and you can undo right after.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textSecondary
+            )
+        }
     }
 }
 
@@ -361,45 +365,38 @@ private fun StudentFormDialog(
     var accommodation by remember { mutableStateOf(existing?.accommodation ?: "Day Scholar") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Add Student" else "Edit Student") },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (error != null) {
-                    Text(error!!, color = StatusAbsent, style = MaterialTheme.typography.bodySmall)
-                }
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = roll, onValueChange = { roll = it }, label = { Text("Roll Number *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = reg, onValueChange = { reg = it }, label = { Text("Register Number") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Day Scholar", "Hosteller").forEach { option ->
-                        FilterChip(
-                            selected = accommodation == option,
-                            onClick = { accommodation = option },
-                            label = { Text(option) }
-                        )
-                    }
-                }
-            }
+    AttendXModalDialog(
+        title = if (existing == null) "Add Student" else "Edit Student",
+        severity = FeedbackSeverity.INFO,
+        confirmLabel = if (existing == null) "Add" else "Save",
+        onConfirm = {
+            val student = existing?.copy(
+                name = name, rollNumber = roll, registerNumber = reg,
+                phone = phone, email = email, accommodation = accommodation
+            ) ?: Student(
+                name = name, rollNumber = roll, registerNumber = reg,
+                phone = phone, email = email, accommodation = accommodation, semester = defaultSemester
+            )
+            error = onSave(student)
         },
-        confirmButton = {
-            Button(onClick = {
-                val student = existing?.copy(
-                    name = name, rollNumber = roll, registerNumber = reg,
-                    phone = phone, email = email, accommodation = accommodation
-                ) ?: Student(
-                    name = name, rollNumber = roll, registerNumber = reg,
-                    phone = phone, email = email, accommodation = accommodation, semester = defaultSemester
+        onDismiss = onDismiss,
+        dismissOnClickOutside = false,
+        testTag = "student_form_modal"
+    ) {
+        AttendXInlineError(errorText = error, testTag = "student_form_error")
+        OutlinedTextField(value = name, onValueChange = { name = it; error = null }, label = { Text("Full Name *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = roll, onValueChange = { roll = it; error = null }, label = { Text("Roll Number *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = reg, onValueChange = { reg = it }, label = { Text("Register Number") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Day Scholar", "Hosteller").forEach { option ->
+                FilterChip(
+                    selected = accommodation == option,
+                    onClick = { accommodation = option },
+                    label = { Text(option) }
                 )
-                error = onSave(student)
-            }) { Text(if (existing == null) "Add" else "Save") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
-    )
+            }
+        }
+    }
 }

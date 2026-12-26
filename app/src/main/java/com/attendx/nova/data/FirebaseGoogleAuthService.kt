@@ -17,6 +17,8 @@ import com.attendx.nova.model.AuthProviderConfigStatus
 import com.attendx.nova.model.AuthResult
 import com.attendx.nova.model.AuthSession
 import com.attendx.nova.model.PasswordResetResult
+import com.attendx.nova.model.PinRecoveryAuthResult
+import com.attendx.nova.model.PinRecoveryMethod
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -24,8 +26,10 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthMultiFactorException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
@@ -245,6 +249,90 @@ class FirebaseGoogleAuthService(
         }
     }
 
+    /**
+     * Reauthenticates the currently signed-in Google Firebase user for local Forgot-PIN recovery.
+     * Enforces matching UID, handles offline/expired/mismatch/cancelled states, and never logs tokens.
+     */
+    suspend fun reauthenticateGoogleForRecovery(
+        context: Context,
+        expectedUid: String
+    ): PinRecoveryAuthResult {
+        if (!isOnlineProvider()) return PinRecoveryAuthResult.Offline()
+        val status = configStatus()
+        if (!status.googleSignInConfigured) {
+            return PinRecoveryAuthResult.Unavailable("Google verification is not available in this build.")
+        }
+        val activity = context.findActivity()
+            ?: return PinRecoveryAuthResult.Unavailable("Unable to open Google verification right now.")
+        val webClientId = resolveWebClientId(context)
+        if (webClientId.isBlank()) {
+            return PinRecoveryAuthResult.Unavailable("Google verification is not configured on this device.")
+        }
+        val auth = resolveAuth()
+            ?: return PinRecoveryAuthResult.Unavailable("Authentication service is unavailable on this device.")
+        val currentUser = auth.currentUser
+            ?: return PinRecoveryAuthResult.SessionExpired("Your Google session expired. Sign in again to verify your identity.")
+        if (expectedUid.isBlank() || currentUser.uid != expectedUid) {
+            return PinRecoveryAuthResult.Failed("The active Google session does not match this workspace account.")
+        }
+
+        val option = GetSignInWithGoogleOption.Builder(serverClientId = webClientId).build()
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(option)
+            .build()
+        val credentialManager = CredentialManager.create(activity)
+        return try {
+            val response = credentialManager.getCredential(activity, request)
+            val credential = response.credential
+            if (credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+            ) {
+                val googleCred = GoogleIdTokenCredential.createFrom(credential.data)
+                val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
+                val result = currentUser.reauthenticateAndRetrieveData(firebaseCred).await()
+                if (result.user?.uid != expectedUid) {
+                    PinRecoveryAuthResult.Failed("Choose the same Google account linked to this workspace.")
+                } else {
+                    PinRecoveryAuthResult.Verified(PinRecoveryMethod.GOOGLE_REAUTH)
+                }
+            } else {
+                PinRecoveryAuthResult.Failed("Unsupported credential returned. Please choose your linked Google account.")
+            }
+        } catch (_: GetCredentialCancellationException) {
+            PinRecoveryAuthResult.Cancelled
+        } catch (_: NoCredentialException) {
+            PinRecoveryAuthResult.Unavailable("No Google account found on this device.")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: GoogleIdTokenParsingException) {
+            PinRecoveryAuthResult.Failed("Could not verify your Google account token. Please try again.")
+        } catch (_: FirebaseTooManyRequestsException) {
+            PinRecoveryAuthResult.Throttled()
+        } catch (_: FirebaseNetworkException) {
+            PinRecoveryAuthResult.Offline()
+        } catch (e: FirebaseAuthInvalidUserException) {
+            Log.w(TAG, "Recovery Google session invalid (${e.errorCode})")
+            PinRecoveryAuthResult.SessionExpired("Your Google session expired. Sign in again to verify your identity.")
+        } catch (e: FirebaseAuthException) {
+            Log.w(TAG, "Recovery Google reauth error (${e.errorCode})")
+            when (e.errorCode) {
+                "ERROR_USER_MISMATCH" ->
+                    PinRecoveryAuthResult.Failed("Choose the same Google account linked to this workspace.")
+                "ERROR_USER_TOKEN_EXPIRED", "ERROR_INVALID_USER_TOKEN" ->
+                    PinRecoveryAuthResult.SessionExpired("Your Google session expired. Sign in again to verify your identity.")
+                "ERROR_TOO_MANY_REQUESTS" ->
+                    PinRecoveryAuthResult.Throttled()
+                else ->
+                    PinRecoveryAuthResult.Failed(friendlyFirebaseError(e))
+            }
+        } catch (e: GetCredentialException) {
+            Log.w(TAG, "Recovery Credential Manager error (${e.type})")
+            PinRecoveryAuthResult.Failed("Google verification could not be completed. Please try again.")
+        } catch (_: Exception) {
+            PinRecoveryAuthResult.Failed("Google verification failed. Please try again.")
+        }
+    }
+
     private fun friendlyFirebaseError(e: FirebaseAuthException): String {
         return when (e.errorCode) {
             "ERROR_INVALID_CREDENTIAL" -> "Google credentials were invalid or expired. Please try again."
@@ -285,9 +373,13 @@ class FirebaseGoogleAuthService(
         if (emailError != null) return AuthResult.Error(emailError)
         if (password.isBlank()) return AuthResult.Error("Password is required.")
         if (!isOnlineProvider()) return AuthResult.Offline()
+        Log.w(
+            TAG,
+            "Email/Password sign-in unavailable in project=${resolveProjectId()}; provider is not enabled/wired in this build."
+        )
         return AuthResult.NotConfigured(
-            message = "Email/Password sign-in is not enabled in this project. Use Sign in with Google instead, or enable Email/Password manually in Firebase Console.",
-            missingItems = listOf("Enable Email/Password sign-in provider in Firebase Console Authentication > Sign-in method")
+            message = "Email sign-in isn't available right now. Please sign in with Google or Phone (SMS).",
+            missingItems = emptyList()
         )
     }
 
@@ -304,9 +396,13 @@ class FirebaseGoogleAuthService(
             return AuthResult.Error("Password must be 8–16 characters with an uppercase letter, number, and special symbol.")
         }
         if (!isOnlineProvider()) return AuthResult.Offline()
+        Log.w(
+            TAG,
+            "Email/Password registration unavailable in project=${resolveProjectId()}; provider is not enabled/wired in this build."
+        )
         return AuthResult.NotConfigured(
-            message = "Email/Password account registration is not enabled in this project. Use Sign up with Google instead, or enable Email/Password manually in Firebase Console.",
-            missingItems = listOf("Enable Email/Password sign-in provider in Firebase Console Authentication > Sign-in method")
+            message = "Email sign-up isn't available right now. Please continue with Google or Phone (SMS).",
+            missingItems = emptyList()
         )
     }
 
@@ -322,11 +418,19 @@ class FirebaseGoogleAuthService(
         if (!isOnlineProvider()) {
             return PasswordResetResult(false, "You appear to be offline. Connect to the internet to request a password reset.")
         }
+        Log.w(
+            TAG,
+            "Password reset requested but Email/Password provider is unavailable in project=${resolveProjectId()}."
+        )
         return PasswordResetResult(
             sent = false,
-            message = "Password reset applies only to Email/Password accounts. Enable Email/Password in Firebase Console or sign in with Google."
+            message = "Password reset isn't available right now. Please sign in with Google or Phone (SMS)."
         )
     }
+
+    private fun resolveProjectId(): String =
+        runCatching { appContext.getString(com.attendx.nova.R.string.project_id) }
+            .getOrDefault("unknown")
 
     override suspend fun signOut() {
         signOutWithCredentialManager(appContext)

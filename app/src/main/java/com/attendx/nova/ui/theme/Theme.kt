@@ -11,6 +11,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.attendx.nova.ui.components.LocalHapticsEnabled
+import com.attendx.nova.ui.components.LocalSystemReducedMotion
 
 enum class ThemeMode(val label: String) {
     DARK("Dark"),
@@ -86,6 +88,8 @@ fun AttendXNovaTheme(
     animationMode: AnimationMode = AnimationMode.BALANCED,
     animatedIconsEnabled: Boolean = true,
     dynamicThemeEnabled: Boolean = false,
+    hapticsEnabled: Boolean = true,
+    systemReducedMotion: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -241,7 +245,9 @@ fun AttendXNovaTheme(
     CompositionLocalProvider(
         LocalAttendXColors provides extendedColors,
         LocalAnimationMode provides animationMode,
-        LocalAnimatedIconsEnabled provides animatedIconsEnabled
+        LocalAnimatedIconsEnabled provides animatedIconsEnabled,
+        LocalHapticsEnabled provides hapticsEnabled,
+        LocalSystemReducedMotion provides systemReducedMotion
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

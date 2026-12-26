@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Face
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -58,15 +58,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.attendx.nova.data.AutoLogoutOption
 import com.attendx.nova.data.BiometricHardwareStatus
-import com.attendx.nova.data.CredentialVerifier
+import com.attendx.nova.data.PinChangeStage
+import com.attendx.nova.data.PinSetupStage
+import com.attendx.nova.data.PinSetupState
+import kotlinx.coroutines.delay
 import com.attendx.nova.model.LoginHistoryEntry
 import com.attendx.nova.model.MfaEnrollUiState
 import com.attendx.nova.model.MfaFactorInfo
 import com.attendx.nova.model.SecuritySetupState
+import com.attendx.nova.ui.components.AttendXInlineError
+import com.attendx.nova.ui.components.AttendXModalDialog
 import com.attendx.nova.ui.components.EmptyStateCard
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.PatternLockPad
 import com.attendx.nova.ui.components.PinKeypadWidget
+import com.attendx.nova.ui.components.PinLengthSelector
 import com.attendx.nova.ui.components.SettingsIconTile
 import com.attendx.nova.ui.components.SettingsInfoBanner
 import com.attendx.nova.ui.components.SettingsSectionLabel
@@ -91,7 +98,10 @@ fun SettingsSecurityScreen(
     biometricStatus: BiometricHardwareStatus,
     loginHistory: List<LoginHistoryEntry>,
     autoLogoutTimeout: String,
-    onSetupPin: (pin: String, confirm: String) -> String?,
+    onSetupPin: (pin: String, confirm: String, expectedLength: Int?) -> String?,
+    onVerifyCurrentPin: (currentPin: String) -> Boolean = { false },
+    onChangePinWithVerification: (currentPin: String, newPin: String, confirm: String, expectedLength: Int) -> String? =
+        { _, newPin, confirm, expectedLength -> onSetupPin(newPin, confirm, expectedLength) },
     onSetPattern: (List<Int>) -> String?,
     onClearPattern: () -> Unit,
     onToggleBiometric: (enable: Boolean) -> Unit,
@@ -168,7 +178,13 @@ fun SettingsSecurityScreen(
                                 color = if (securityState.pinConfigured) StatusPresent else StatusLeave
                             )
                         }
-                        Text("4–6 digit salted PBKDF2 verifier with progressive lockout.", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+                        val pinDetail = when {
+                            !securityState.pinConfigured -> "Choose a 4-digit or 6-digit salted PBKDF2 verifier with progressive lockout."
+                            securityState.pinLength == 4 -> "4-digit salted PBKDF2 verifier with progressive lockout."
+                            securityState.pinLength == 6 -> "6-digit salted PBKDF2 verifier with progressive lockout."
+                            else -> "Legacy PIN active — change anytime to choose 4 or 6 digits."
+                        }
+                        Text(pinDetail, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
                     }
                     OutlinedButton(
                         onClick = { showPinDialog = true },
@@ -263,16 +279,20 @@ fun SettingsSecurityScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Strong Biometric Unlock", style = MaterialTheme.typography.titleSmall, color = ext.textPrimary)
                         Text(
-                            if (bioReady) "Verifies via Android BiometricPrompt (BIOMETRIC_STRONG)."
-                            else "Unavailable until a strong biometric is enrolled on this device.",
+                            when {
+                                bioReady && !securityState.pinConfigured -> "Set up your app PIN first to enable biometric unlock."
+                                bioReady -> "Verifies via Android BiometricPrompt. Your app PIN remains the fallback."
+                                biometricStatus == BiometricHardwareStatus.NOT_ENROLLED -> "No biometric enrolled yet. Enroll in device settings to enable later."
+                                else -> "Biometrics aren’t available on this device. Your app PIN secures the app."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = ext.textSecondary
                         )
                     }
                     Switch(
-                        checked = securityState.biometricEnabled,
+                        checked = securityState.biometricEnabled && bioReady,
                         onCheckedChange = onToggleBiometric,
-                        enabled = bioReady && securityState.pinConfigured,
+                        enabled = (bioReady && securityState.pinConfigured) || securityState.biometricEnabled,
                         modifier = Modifier.testTag("settings_biometric_switch")
                     )
                 }
@@ -477,90 +497,192 @@ fun SettingsSecurityScreen(
     }
 
     if (showPinDialog) {
-        var stage by remember { mutableIntStateOf(0) }
-        var firstPin by remember { mutableStateOf("") }
-        var activePin by remember { mutableStateOf("") }
-        var err by remember { mutableStateOf<String?>(null) }
-        val weakNote = if (stage == 0 && activePin.length >= 4 && CredentialVerifier.isWeakPin(activePin)) {
-            "Simple or repeated PINs are easier to guess."
-        } else null
+        val requiresCurrentVerify = securityState.pinConfigured
+        var changeStage by remember {
+            mutableStateOf(if (requiresCurrentVerify) PinChangeStage.VERIFY_CURRENT else PinChangeStage.NEW_PIN)
+        }
+        var verifiedCurrentPin by remember { mutableStateOf("") }
+        var currentPinInput by remember { mutableStateOf("") }
+        var currentPinError by remember { mutableStateOf<String?>(null) }
+        var pinSetup by remember { mutableStateOf(PinSetupState()) }
+        var lockRemainingSec by remember(securityState.lockedUntilMs) {
+            mutableIntStateOf(securityState.lockoutRemainingSeconds())
+        }
 
-        AlertDialog(
-            onDismissRequest = { showPinDialog = false },
-            title = { Text(if (stage == 0) "Set New App PIN" else "Confirm App PIN") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (weakNote != null) {
-                        Text(weakNote, style = MaterialTheme.typography.bodySmall, color = StatusLeave)
+        LaunchedEffect(securityState.lockedUntilMs) {
+            while (securityState.isLockedOut()) {
+                lockRemainingSec = securityState.lockoutRemainingSeconds()
+                if (lockRemainingSec <= 0) break
+                delay(1000L)
+            }
+            lockRemainingSec = 0
+        }
+
+        val isLockedOut = lockRemainingSec > 0
+        val currentTargetLen = securityState.pinLength ?: 6
+        val currentMinLen = securityState.pinLength ?: 4
+        val chosenLength = pinSetup.selectedLength
+
+        val modalTitle = when {
+            changeStage == PinChangeStage.VERIFY_CURRENT -> "Verify Current PIN"
+            pinSetup.stage == PinSetupStage.CREATE -> if (requiresCurrentVerify) "Choose New App PIN" else "Set New App PIN"
+            else -> "Confirm New App PIN"
+        }
+        val confirmLabel = if (changeStage == PinChangeStage.VERIFY_CURRENT) {
+            "Verify Current PIN"
+        } else {
+            pinSetup.submitLabel
+        }
+        val confirmEnabled = if (changeStage == PinChangeStage.VERIFY_CURRENT) {
+            !isLockedOut && currentPinInput.length in currentMinLen..currentTargetLen
+        } else {
+            pinSetup.canSubmit
+        }
+
+        val handleConfirm: () -> Unit = {
+            if (changeStage == PinChangeStage.VERIFY_CURRENT) {
+                if (onVerifyCurrentPin(currentPinInput)) {
+                    verifiedCurrentPin = currentPinInput
+                    currentPinInput = ""
+                    currentPinError = null
+                    pinSetup = PinSetupState()
+                    changeStage = PinChangeStage.NEW_PIN
+                } else {
+                    val waitSec = securityState.lockoutRemainingSeconds()
+                    currentPinError = if (waitSec > 0) {
+                        "Too many attempts. Try again in ${waitSec}s."
+                    } else {
+                        "Incorrect current PIN. Try again."
+                    }
+                    currentPinInput = ""
+                }
+            } else {
+                val (nextState, saved) = pinSetup.advanceOrSave { p, c, len ->
+                    if (requiresCurrentVerify) {
+                        onChangePinWithVerification(verifiedCurrentPin, p, c, len)
+                    } else {
+                        onSetupPin(p, c, len)
+                    }
+                }
+                pinSetup = nextState
+                if (saved) {
+                    verifiedCurrentPin = ""
+                    showPinDialog = false
+                }
+            }
+        }
+
+        AttendXModalDialog(
+            title = modalTitle,
+            severity = FeedbackSeverity.INFO,
+            confirmLabel = confirmLabel,
+            confirmEnabled = confirmEnabled,
+            onConfirm = handleConfirm,
+            onDismiss = {
+                verifiedCurrentPin = ""
+                currentPinInput = ""
+                showPinDialog = false
+            },
+            dismissOnClickOutside = false,
+            testTag = "security_pin_modal"
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (changeStage == PinChangeStage.VERIFY_CURRENT) {
+                    Text(
+                        text = if (securityState.pinLength != null) {
+                            "Enter your current ${securityState.pinLength}-digit PIN to continue."
+                        } else {
+                            "Enter your current PIN (4 to 6 digits) to continue."
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ext.accent,
+                        modifier = Modifier.testTag("settings_verify_current_pin_instruction")
+                    )
+                    if (isLockedOut) {
+                        Text(
+                            text = "Too many attempts. Try again in ${lockRemainingSec}s.",
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = StatusLeave
+                        )
                     }
                     PinKeypadWidget(
-                        pinValue = activePin,
-                        errorMessage = err,
-                        onPinChange = { activePin = it; err = null },
-                        onSubmit = {
-                            if (stage == 0) {
-                                if (activePin.length !in 4..6) {
-                                    err = "PIN must be 4 to 6 digits."
-                                } else {
-                                    firstPin = activePin
-                                    activePin = ""
-                                    stage = 1
-                                }
-                            } else {
-                                val res = onSetupPin(firstPin, activePin)
-                                if (res != null) {
-                                    err = res
-                                    activePin = ""
-                                    firstPin = ""
-                                    stage = 0
-                                } else {
-                                    showPinDialog = false
-                                }
-                            }
-                        },
-                        submitLabel = if (stage == 0) "Next" else "Save PIN"
+                        pinValue = currentPinInput,
+                        targetLength = currentTargetLen,
+                        minSubmitLength = currentMinLen,
+                        showIndicators = true,
+                        showSubmitButton = false,
+                        enabled = !isLockedOut,
+                        errorMessage = currentPinError,
+                        onPinChange = { currentPinInput = it; currentPinError = null },
+                        onSubmit = handleConfirm
+                    )
+                } else {
+                    PinLengthSelector(
+                        selectedLength = chosenLength,
+                        onSelectLength = { len -> pinSetup = pinSetup.selectLength(len) }
+                    )
+                    if (!pinSetup.lengthChangedNotice.isNullOrBlank()) {
+                        Text(
+                            text = pinSetup.lengthChangedNotice!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = StatusLeave,
+                            modifier = Modifier.testTag("settings_pin_length_notice")
+                        )
+                    }
+                    Text(
+                        text = pinSetup.instructionText,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (chosenLength != null) ext.accent else ext.textSecondary,
+                        modifier = Modifier.testTag("settings_pin_instruction")
+                    )
+                    if (!pinSetup.warningMessage.isNullOrBlank()) {
+                        Text(pinSetup.warningMessage!!, style = MaterialTheme.typography.bodySmall, color = StatusLeave)
+                    }
+                    PinKeypadWidget(
+                        pinValue = pinSetup.activePin,
+                        targetLength = chosenLength ?: 6,
+                        minSubmitLength = chosenLength ?: 6,
+                        showIndicators = chosenLength != null,
+                        showSubmitButton = false,
+                        enabled = chosenLength != null,
+                        errorMessage = pinSetup.errorMessage,
+                        onPinChange = { pinSetup = pinSetup.updateInput(it) },
+                        onSubmit = handleConfirm
                     )
                 }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { showPinDialog = false }) { Text("Cancel") }
             }
-        )
+        }
     }
 
     if (showPatternDialog) {
         var nodes by remember { mutableStateOf<List<Int>>(emptyList()) }
         var err by remember { mutableStateOf<String?>(null) }
-        AlertDialog(
-            onDismissRequest = { showPatternDialog = false },
-            title = { Text("Set Lock Pattern") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PatternLockPad(
-                        selectedNodes = nodes,
-                        onNodesChanged = { nodes = it; err = null },
-                        onPatternFinished = { }
-                    )
-                    if (err != null) {
-                        Text(err!!, style = MaterialTheme.typography.bodySmall, color = StatusAbsent)
-                    }
-                }
+        AttendXModalDialog(
+            title = "Set Lock Pattern",
+            severity = FeedbackSeverity.INFO,
+            confirmLabel = "Save Pattern",
+            confirmEnabled = nodes.size >= 4,
+            onConfirm = {
+                val res = onSetPattern(nodes)
+                if (res != null) err = res else showPatternDialog = false
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val res = onSetPattern(nodes)
-                        if (res != null) err = res else showPatternDialog = false
-                    },
-                    enabled = nodes.size >= 4,
-                    colors = ButtonDefaults.buttonColors(containerColor = ext.accentContainer, contentColor = Color.White)
-                ) { Text("Save Pattern") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPatternDialog = false }) { Text("Cancel") }
-            }
-        )
+            onDismiss = { showPatternDialog = false },
+            dismissOnClickOutside = false,
+            testTag = "security_pattern_modal"
+        ) {
+            PatternLockPad(
+                selectedNodes = nodes,
+                onNodesChanged = { nodes = it; err = null },
+                onPatternFinished = { }
+            )
+            AttendXInlineError(errorText = err, testTag = "security_pattern_error")
+        }
     }
 
     if (showMfaEnrollDialog) {
@@ -576,31 +698,25 @@ fun SettingsSecurityScreen(
     }
 
     factorToRemove?.let { factor ->
-        AlertDialog(
-            onDismissRequest = { factorToRemove = null },
-            title = { Text("Remove SMS 2FA?") },
-            text = {
-                Text("Remove ${factor.displayName} (${factor.phoneNumberMasked}) as a two-factor verification method?")
+        AttendXModalDialog(
+            title = "Remove SMS 2FA?",
+            severity = FeedbackSeverity.ERROR,
+            isDestructive = true,
+            confirmLabel = "Remove SMS 2FA",
+            onConfirm = {
+                val uid = factor.uid
+                factorToRemove = null
+                onUnenrollMfaFactor(uid)
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val uid = factor.uid
-                        factorToRemove = null
-                        onUnenrollMfaFactor(uid)
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = StatusAbsent, contentColor = Color.White),
-                    modifier = Modifier.height(48.dp)
-                ) {
-                    Text("Remove")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { factorToRemove = null }, modifier = Modifier.height(48.dp)) {
-                    Text("Cancel")
-                }
-            }
-        )
+            onDismiss = { factorToRemove = null },
+            testTag = "security_remove_mfa_modal"
+        ) {
+            Text(
+                "Remove ${factor.displayName} (${factor.phoneNumberMasked}) as a two-factor verification method?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textSecondary
+            )
+        }
     }
 }
 

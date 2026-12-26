@@ -29,6 +29,31 @@ val SourceCodePro = FontFamily(
     Font(R.font.source_code_pro, FontWeight.Bold)
 )
 
+/** Futuristic geometric display family bundled locally (SIL OFL 1.1) for the cinematic intro wordmark. */
+val Orbitron = FontFamily(
+    Font(R.font.orbitron, FontWeight.Bold),
+    Font(R.font.orbitron, FontWeight.ExtraBold),
+    Font(R.font.orbitron, FontWeight.Black)
+)
+
+/** Dedicated futuristic display style for the "ATTENDX" cinematic intro wordmark. */
+val IntroWordmarkStyle = TextStyle(
+    fontFamily = Orbitron,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 46.sp,
+    lineHeight = 52.sp,
+    letterSpacing = 4.sp
+)
+
+/** Simpler, widely spaced style for the "STEP INTO" intro eyebrow and subtitle. */
+val IntroEyebrowStyle = TextStyle(
+    fontFamily = InstrumentSans,
+    fontWeight = FontWeight.Medium,
+    fontSize = 13.sp,
+    lineHeight = 18.sp,
+    letterSpacing = 3.2.sp
+)
+
 val MonoNumericStyle = TextStyle(
     fontFamily = SourceCodePro,
     fontWeight = FontWeight.SemiBold,

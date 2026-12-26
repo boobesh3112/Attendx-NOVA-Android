@@ -25,15 +25,15 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.attendx.nova.ui.components.AttendXInlineError
+import com.attendx.nova.ui.components.AttendXModalDialog
+import com.attendx.nova.ui.components.FeedbackSeverity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -422,29 +422,27 @@ private fun HolidayFormDialog(
     var type by remember { mutableStateOf(existing?.type ?: HolidayType.CAMPUS) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Add Holiday" else "Edit Holiday") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (error != null) Text(error!!, color = StatusAbsent, style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Holiday Name *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = dateIso, onValueChange = { dateIso = it }, label = { Text("Date (YYYY-MM-DD) *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Note / Description") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(HolidayType.CAMPUS, HolidayType.FESTIVAL, HolidayType.NATIONAL).forEach { t ->
-                        FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
-                    }
-                }
+    AttendXModalDialog(
+        title = if (existing == null) "Add Holiday" else "Edit Holiday",
+        severity = FeedbackSeverity.INFO,
+        confirmLabel = "Save",
+        onConfirm = {
+            val h = existing?.copy(name = name.trim(), dateIso = dateIso.trim(), description = description.trim(), type = type)
+                ?: Holiday(name = name.trim(), dateIso = dateIso.trim(), description = description.trim(), type = type, isCustom = true)
+            error = onSave(h)
+        },
+        onDismiss = onDismiss,
+        dismissOnClickOutside = false,
+        testTag = "holiday_form_modal"
+    ) {
+        AttendXInlineError(errorText = error, testTag = "holiday_form_error")
+        OutlinedTextField(value = name, onValueChange = { name = it; error = null }, label = { Text("Holiday Name *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = dateIso, onValueChange = { dateIso = it; error = null }, label = { Text("Date (YYYY-MM-DD) *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Note / Description") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(HolidayType.CAMPUS, HolidayType.FESTIVAL, HolidayType.NATIONAL).forEach { t ->
+                FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
             }
-        },
-        confirmButton = {
-            Button(onClick = {
-                val h = existing?.copy(name = name.trim(), dateIso = dateIso.trim(), description = description.trim(), type = type)
-                    ?: Holiday(name = name.trim(), dateIso = dateIso.trim(), description = description.trim(), type = type, isCustom = true)
-                error = onSave(h)
-            }) { Text("Save") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
-    )
+        }
+    }
 }

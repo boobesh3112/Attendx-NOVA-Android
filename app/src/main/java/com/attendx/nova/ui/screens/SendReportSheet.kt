@@ -63,6 +63,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.attendx.nova.ui.components.AttendXBanner
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.data.AttendanceReportBuilder
 import com.attendx.nova.data.AttendanceReportPayload
 import com.attendx.nova.model.ClassProfile
@@ -371,28 +373,13 @@ fun SendReportSheet(
                 }
 
                 // Inline delivery / fallback feedback
-                feedbackMessage?.let { msg ->
-                    val color = if (feedbackIsError) StatusAbsent else StatusPresent
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(color.copy(alpha = 0.14f))
-                            .border(1.dp, color.copy(alpha = 0.42f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 12.dp, vertical = 9.dp)
-                            .testTag("send_report_feedback"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            if (feedbackIsError) Icons.Rounded.WarningAmber else Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = color,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(msg, style = MaterialTheme.typography.bodySmall, color = ext.textPrimary)
-                    }
-                }
+                AttendXBanner(
+                    visible = feedbackMessage != null,
+                    message = feedbackMessage.orEmpty(),
+                    severity = if (feedbackIsError) FeedbackSeverity.ERROR else FeedbackSeverity.SUCCESS,
+                    onDismiss = { feedbackMessage = null },
+                    testTag = "send_report_feedback"
+                )
 
                 // Primary External Draft Actions (Never auto-sends)
                 Text(

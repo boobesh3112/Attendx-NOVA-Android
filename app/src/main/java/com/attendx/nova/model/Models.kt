@@ -197,6 +197,8 @@ data class AppPreferences(
     val voiceAlertsEnabled: Boolean = false,
     val lowAttendanceThreshold: Int = 75,
     val onboardingCompleted: Boolean = false,
+    val postSetupIntroPending: Boolean = false,
+    val postSetupIntroCompleted: Boolean = false,
     val termsAccepted: Boolean = false,
     val privacyAccepted: Boolean = false,
     val onboardingStepIndex: Int = 0,
@@ -327,5 +329,6 @@ enum class SecondaryRoute {
     SETTINGS_AI_COMPANION,
     SETTINGS_DATA_BACKUP,
     SETTINGS_STORAGE,
+    SETTINGS_WIDGETS,
     SETTINGS_ABOUT
 }

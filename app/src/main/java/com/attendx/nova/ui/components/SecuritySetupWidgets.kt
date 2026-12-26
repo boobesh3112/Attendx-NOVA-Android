@@ -1,5 +1,8 @@
 package com.attendx.nova.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,16 +25,18 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Pattern
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -50,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -57,6 +64,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -65,7 +73,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.attendx.nova.model.PinRecoveryUiState
 import com.attendx.nova.model.SecuritySetupState
+import com.attendx.nova.ui.theme.AnimationMode
+import com.attendx.nova.ui.theme.LocalAnimationMode
 import com.attendx.nova.ui.theme.LocalAttendXColors
 import com.attendx.nova.ui.theme.MonoNumericStyle
 import com.attendx.nova.ui.theme.StatusAbsent
@@ -74,12 +85,115 @@ import kotlinx.coroutines.delay
 import kotlin.math.hypot
 
 /**
- * Tactile masked PIN keypad (4–6 digits) with 48dp+ touch targets and clear TalkBack labels.
+ * Accessible "Choose PIN length" control requiring an explicit choice between 4 and 6 digits.
+ * Never defaults silently; respects AttendX Nova's AnimationMode and OS reduced-motion setting.
+ */
+@Composable
+fun PinLengthSelector(
+    selectedLength: Int?,
+    onSelectLength: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val ext = LocalAttendXColors.current
+    val effectiveMode = MotionPolicy.resolveEffectiveMode(
+        LocalAnimationMode.current,
+        rememberSystemAnimatorScale()
+    )
+    val animDuration = when (effectiveMode) {
+        AnimationMode.OFF -> 0
+        AnimationMode.BALANCED -> 180
+        AnimationMode.HIGH -> 240
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "Choose PIN length",
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            color = ext.textPrimary,
+            modifier = Modifier.semantics { heading() }
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            listOf(4, 6).forEach { optionLength ->
+                val selected = selectedLength == optionLength
+                val bgColor by animateColorAsState(
+                    targetValue = if (selected) ext.accent.copy(alpha = 0.24f) else ext.subtleFill,
+                    animationSpec = tween(animDuration),
+                    label = "pin_len_bg_$optionLength"
+                )
+                val borderColor by animateColorAsState(
+                    targetValue = if (selected) ext.accent else ext.glassBorder,
+                    animationSpec = tween(animDuration),
+                    label = "pin_len_border_$optionLength"
+                )
+                val scale by animateFloatAsState(
+                    targetValue = if (selected && effectiveMode != AnimationMode.OFF) 1.02f else 1f,
+                    animationSpec = tween(animDuration),
+                    label = "pin_len_scale_$optionLength"
+                )
+                val shape = RoundedCornerShape(14.dp)
+
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .scale(scale)
+                        .clip(shape)
+                        .background(bgColor)
+                        .border(if (selected) 1.5.dp else 1.dp, borderColor, shape)
+                        .selectable(
+                            selected = selected,
+                            enabled = enabled,
+                            role = Role.RadioButton,
+                            onClick = { onSelectLength(optionLength) }
+                        )
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .testTag("pin_length_${optionLength}_button"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    if (selected) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = ext.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(
+                        text = "$optionLength digits",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = if (selected) ext.textPrimary else ext.textSecondary,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Tactile masked PIN keypad supporting exact 4-digit or 6-digit lengths (plus safe 4–6 digit
+ * compatibility only when unlocking a pre-migration legacy PIN whose length was not stored).
  */
 @Composable
 fun PinKeypadWidget(
     pinValue: String,
-    maxLength: Int = 6,
+    targetLength: Int = 6,
+    minSubmitLength: Int = targetLength,
+    showIndicators: Boolean = true,
+    showSubmitButton: Boolean = true,
     enabled: Boolean = true,
     errorMessage: String? = null,
     onPinChange: (String) -> Unit,
@@ -87,28 +201,56 @@ fun PinKeypadWidget(
     submitLabel: String = "Confirm"
 ) {
     val ext = LocalAttendXColors.current
+    val effectiveMode = MotionPolicy.resolveEffectiveMode(
+        LocalAnimationMode.current,
+        rememberSystemAnimatorScale()
+    )
+    val dotDuration = if (effectiveMode == AnimationMode.OFF) 0 else 140
+    val safeTarget = targetLength.coerceIn(4, 6)
+    val safeMinSubmit = minSubmitLength.coerceIn(4, safeTarget)
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Masked dot display
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(vertical = 6.dp)
-                .semantics { contentDescription = "${pinValue.length} digits entered" }
-        ) {
-            repeat(maxLength) { idx ->
-                val filled = idx < pinValue.length
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .clip(CircleShape)
-                        .background(if (filled) ext.accent else Color.Transparent)
-                        .border(2.dp, if (filled) ext.accent else ext.glassBorder, CircleShape)
-                )
+        if (showIndicators) {
+            // Masked dot indicators matching the chosen or configured PIN length
+            val indicatorDescription = if (safeMinSubmit == safeTarget) {
+                "${pinValue.length} of $safeTarget digits entered"
+            } else {
+                "${pinValue.length} digits entered"
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(if (safeTarget >= 6) 12.dp else 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(vertical = 6.dp)
+                    .semantics { contentDescription = indicatorDescription }
+                    .testTag("pin_indicator_row")
+            ) {
+                repeat(safeTarget) { idx ->
+                    val filled = idx < pinValue.length
+                    val dotColor by animateColorAsState(
+                        targetValue = if (filled) ext.accent else Color.Transparent,
+                        animationSpec = tween(dotDuration),
+                        label = "pin_dot_bg_$idx"
+                    )
+                    val dotScale by animateFloatAsState(
+                        targetValue = if (filled && effectiveMode != AnimationMode.OFF) 1.15f else 1f,
+                        animationSpec = tween(dotDuration),
+                        label = "pin_dot_scale_$idx"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(16.dp)
+                            .scale(dotScale)
+                            .clip(CircleShape)
+                            .background(dotColor)
+                            .border(2.dp, if (filled) ext.accent else ext.glassBorder, CircleShape)
+                            .testTag("pin_indicator_dot_$idx")
+                    )
+                }
             }
         }
 
@@ -117,7 +259,8 @@ fun PinKeypadWidget(
                 text = errorMessage,
                 style = MaterialTheme.typography.bodySmall,
                 color = StatusAbsent,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag("pin_error_text")
             )
         }
 
@@ -133,40 +276,46 @@ fun PinKeypadWidget(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 row.forEach { key ->
+                    val keyEnabled = when (key) {
+                        "CLR", "DEL" -> enabled && pinValue.isNotEmpty()
+                        else -> enabled && pinValue.length < safeTarget
+                    }
                     Surface(
                         onClick = {
-                            if (!enabled) return@Surface
+                            if (!keyEnabled) return@Surface
                             when (key) {
                                 "CLR" -> onPinChange("")
                                 "DEL" -> if (pinValue.isNotEmpty()) onPinChange(pinValue.dropLast(1))
-                                else -> if (pinValue.length < maxLength) onPinChange(pinValue + key)
+                                else -> if (pinValue.length < safeTarget) onPinChange(pinValue + key)
                             }
                         },
-                        enabled = enabled,
+                        enabled = keyEnabled,
                         shape = CircleShape,
                         color = if (key == "CLR" || key == "DEL") ext.subtleFill else ext.glassSurfaceElevated,
-                        border = BorderStroke(1.dp, ext.glassBorder),
+                        border = BorderStroke(1.dp, ext.glassBorder.copy(alpha = if (enabled) 1f else 0.45f)),
                         modifier = Modifier
                             .size(64.dp)
                             .testTag("pin_key_${key.lowercase()}")
                     ) {
                         Box(contentAlignment = Alignment.Center) {
+                            val contentAlpha = if (enabled) 1f else 0.45f
                             when (key) {
                                 "DEL" -> Icon(
                                     Icons.AutoMirrored.Rounded.Backspace,
                                     contentDescription = "Delete digit",
-                                    tint = ext.textPrimary,
+                                    tint = ext.textPrimary.copy(alpha = contentAlpha),
                                     modifier = Modifier.size(20.dp)
                                 )
                                 "CLR" -> Text(
                                     text = "C",
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = ext.textSecondary
+                                    color = ext.textSecondary.copy(alpha = contentAlpha),
+                                    modifier = Modifier.semantics { contentDescription = "Clear PIN" }
                                 )
                                 else -> Text(
                                     text = key,
                                     style = MonoNumericStyle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
-                                    color = ext.textPrimary
+                                    color = ext.textPrimary.copy(alpha = contentAlpha)
                                 )
                             }
                         }
@@ -175,17 +324,19 @@ fun PinKeypadWidget(
             }
         }
 
-        Button(
-            onClick = onSubmit,
-            enabled = enabled && pinValue.length >= 4,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = ext.accentContainer, contentColor = Color.White),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .testTag("pin_submit_button")
-        ) {
-            Text(submitLabel, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+        if (showSubmitButton) {
+            Button(
+                onClick = onSubmit,
+                enabled = enabled && pinValue.length in safeMinSubmit..safeTarget,
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = ext.accentContainer, contentColor = Color.White),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .testTag("pin_submit_button")
+            ) {
+                Text(submitLabel, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+            }
         }
     }
 }
@@ -353,9 +504,16 @@ fun AppLockScreen(
     displayName: String,
     securityState: SecuritySetupState,
     biometricAvailable: Boolean,
+    pinRecoveryState: PinRecoveryUiState = PinRecoveryUiState(),
     onVerifyPin: (String) -> Boolean,
     onVerifyPattern: (List<Int>) -> Boolean,
     onTriggerBiometric: () -> Unit,
+    onPreparePinRecovery: () -> Unit = {},
+    onStartGooglePinRecovery: () -> Unit = {},
+    onSendPhonePinRecoveryCode: (isResend: Boolean) -> Unit = {},
+    onVerifyPhonePinRecoveryCode: (smsCode: String) -> Unit = {},
+    onCompleteRecoveredPinReset: (newPin: String, confirm: String, expectedLength: Int) -> String? = { _, _, _ -> "Recovery unavailable." },
+    onCancelPinRecovery: () -> Unit = {},
     onSignOutKeepData: () -> Unit
 ) {
     val ext = LocalAttendXColors.current
@@ -453,20 +611,53 @@ fun AppLockScreen(
                         }
                     )
                 } else {
-                    PinKeypadWidget(
-                        pinValue = pinInput,
-                        enabled = remainingSec <= 0,
-                        errorMessage = errorMsg,
-                        onPinChange = { pinInput = it; errorMsg = null },
-                        onSubmit = {
-                            val ok = onVerifyPin(pinInput)
-                            if (!ok) {
-                                errorMsg = "Incorrect PIN. Try again."
-                                pinInput = ""
-                            }
-                        },
-                        submitLabel = "Unlock"
-                    )
+                    val configuredLength = securityState.pinLength
+                    val targetLength = configuredLength ?: 6
+                    val minSubmitLength = configuredLength ?: 4
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = if (configuredLength != null) {
+                                "Enter your $configuredLength-digit PIN"
+                            } else {
+                                "Enter your existing PIN (4 to 6 digits)"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = ext.accent,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.testTag("app_lock_pin_instruction")
+                        )
+                        if (securityState.isLegacyPinLengthUnknown) {
+                            Text(
+                                text = "After unlocking, AttendX Nova will remember your PIN length for next time.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ext.textSecondary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        PinKeypadWidget(
+                            pinValue = pinInput,
+                            targetLength = targetLength,
+                            minSubmitLength = minSubmitLength,
+                            enabled = remainingSec <= 0,
+                            errorMessage = errorMsg,
+                            onPinChange = { pinInput = it; errorMsg = null },
+                            onSubmit = {
+                                val ok = onVerifyPin(pinInput)
+                                if (!ok) {
+                                    errorMsg = if (remainingSec > 0) {
+                                        "Too many attempts. Try again in ${remainingSec}s."
+                                    } else {
+                                        "Incorrect PIN. Try again."
+                                    }
+                                    pinInput = ""
+                                }
+                            },
+                            submitLabel = "Unlock"
+                        )
+                    }
                 }
             }
 
@@ -498,31 +689,38 @@ fun AppLockScreen(
                 }
             }
 
-            TextButton(onClick = { showForgotPin = true }) {
+            TextButton(
+                onClick = {
+                    onPreparePinRecovery()
+                    showForgotPin = true
+                },
+                modifier = Modifier.testTag("app_lock_forgot_pin_button")
+            ) {
                 Text("Forgot PIN?", color = ext.textSecondary)
             }
         }
     }
 
     if (showForgotPin) {
-        AlertDialog(
-            onDismissRequest = { showForgotPin = false },
-            title = { Text("Forgot PIN / Recovery") },
-            text = {
-                Text(
-                    "For your security, AttendX Nova cannot bypass your PIN without verified recovery. " +
-                        "No cloud recovery service is configured in this build.\n\n" +
-                        "You can return to Sign In without deleting your saved attendance data, " +
-                        "or clear app storage in Android Settings if you are permanently locked out."
-                )
+        ForgotPinRecoveryDialog(
+            securityState = securityState,
+            recoveryState = pinRecoveryState,
+            onStartGoogleVerify = onStartGooglePinRecovery,
+            onSendPhoneCode = onSendPhonePinRecoveryCode,
+            onVerifyPhoneCode = onVerifyPhonePinRecoveryCode,
+            onCompleteReset = { newPin, confirm, expectedLength ->
+                val err = onCompleteRecoveredPinReset(newPin, confirm, expectedLength)
+                if (err == null) showForgotPin = false
+                err
             },
-            confirmButton = {
-                Button(onClick = { showForgotPin = false; onSignOutKeepData() }) {
-                    Text("Switch Account")
-                }
+            onSwitchAccountKeepData = {
+                showForgotPin = false
+                onCancelPinRecovery()
+                onSignOutKeepData()
             },
-            dismissButton = {
-                TextButton(onClick = { showForgotPin = false }) { Text("Cancel") }
+            onCancel = {
+                showForgotPin = false
+                onCancelPinRecovery()
             }
         )
     }

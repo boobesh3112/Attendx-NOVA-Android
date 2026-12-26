@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import com.attendx.nova.data.DeviceCapabilities
 import com.attendx.nova.data.NotificationCapabilityState
 import com.attendx.nova.model.AppPreferences
+import com.attendx.nova.ui.components.AttendXBanner
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.SettingsIconTile
 import com.attendx.nova.ui.components.SettingsInfoBanner
@@ -103,6 +105,27 @@ fun SettingsNotificationsScreen(
         contentPadding = contentPadding,
         testTag = "settings_notifications_screen"
     ) {
+        item {
+            AttendXBanner(
+                visible = capability == NotificationCapabilityState.PERMISSION_DENIED,
+                title = "Notification permission denied",
+                message = "AttendX Nova cannot grant Android notification permission on its own. Allow notifications in the system prompt or app settings.",
+                severity = FeedbackSeverity.WARNING,
+                actionLabel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) "Grant Permission" else "System Settings",
+                onAction = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        }
+                        runCatching { context.startActivity(intent) }
+                    }
+                },
+                testTag = "notifications_permission_banner"
+            )
+        }
+
         // Push Notifications Master Card
         item {
             GlassCard {

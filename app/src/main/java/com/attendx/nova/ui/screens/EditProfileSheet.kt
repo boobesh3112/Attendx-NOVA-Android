@@ -4,10 +4,6 @@ import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,9 +64,9 @@ import com.attendx.nova.data.PhotoDecodeResult
 import com.attendx.nova.data.ProfilePhotoStorage
 import com.attendx.nova.data.ProfileValidation
 import com.attendx.nova.model.ClassProfile
+import com.attendx.nova.ui.components.AttendXInlineError
 import com.attendx.nova.ui.components.ProfileAvatar
-import com.attendx.nova.ui.theme.AnimationMode
-import com.attendx.nova.ui.theme.LocalAnimationMode
+import com.attendx.nova.ui.components.fieldValidationSemantics
 import com.attendx.nova.ui.theme.LocalAttendXColors
 import com.attendx.nova.ui.theme.StatusAbsent
 
@@ -88,7 +84,6 @@ fun EditProfileSheet(
     onSave: (ClassProfile, avatarChanged: Boolean) -> Unit
 ) {
     val ext = LocalAttendXColors.current
-    val animMode = LocalAnimationMode.current
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -265,13 +260,10 @@ fun EditProfileSheet(
                             }
                         }
                     }
-                    AnimatedVisibility(
-                        visible = photoError != null,
-                        enter = fadeIn(tween(if (animMode == AnimationMode.OFF) 0 else 150)),
-                        exit = fadeOut(tween(if (animMode == AnimationMode.OFF) 0 else 120))
-                    ) {
-                        Text(photoError.orEmpty(), style = MaterialTheme.typography.bodySmall, color = StatusAbsent)
-                    }
+                    AttendXInlineError(
+                        errorText = photoError,
+                        testTag = "edit_profile_photo_error"
+                    )
                 }
 
                 // PERSONAL
@@ -297,32 +289,39 @@ fun EditProfileSheet(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = ProfileValidation.filterEmailInput(it) },
-                        label = { Text("Rep Email") },
-                        singleLine = true,
-                        isError = emailError != null,
-                        supportingText = emailError?.let { msg -> { Text(msg) } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = fieldColors,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = phone,
-                        onValueChange = { phone = ProfileValidation.filterPhoneInput(it) },
-                        label = { Text("Rep Phone") },
-                        singleLine = true,
-                        isError = phoneError != null,
-                        supportingText = phoneError?.let { msg -> { Text(msg) } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = fieldColors,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("edit_profile_phone_input")
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        OutlinedTextField(
+                            value = email,
+                            onValueChange = { email = ProfileValidation.filterEmailInput(it) },
+                            label = { Text("Rep Email") },
+                            singleLine = true,
+                            isError = emailError != null,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = fieldColors,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fieldValidationSemantics(emailError)
+                        )
+                        AttendXInlineError(errorText = emailError, testTag = "edit_profile_email_error")
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        OutlinedTextField(
+                            value = phone,
+                            onValueChange = { phone = ProfileValidation.filterPhoneInput(it) },
+                            label = { Text("Rep Phone") },
+                            singleLine = true,
+                            isError = phoneError != null,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = fieldColors,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fieldValidationSemantics(phoneError)
+                                .testTag("edit_profile_phone_input")
+                        )
+                        AttendXInlineError(errorText = phoneError, testTag = "edit_profile_phone_error")
+                    }
                 }
 
                 HorizontalDivider(color = ext.glassBorder.copy(alpha = 0.35f))
@@ -441,6 +440,7 @@ fun EditProfileSheet(
                             )
                             Icon(Icons.Rounded.CalendarMonth, contentDescription = "Pick academic year", tint = ext.accent, modifier = Modifier.size(18.dp))
                         }
+                        AttendXInlineError(errorText = ayError, testTag = "edit_profile_ay_error")
                     }
                 }
 
@@ -458,32 +458,39 @@ fun EditProfileSheet(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(
-                        value = tutorPhone,
-                        onValueChange = { tutorPhone = ProfileValidation.filterPhoneInput(it) },
-                        label = { Text("Tutor Phone") },
-                        singleLine = true,
-                        isError = tutorPhoneError != null,
-                        supportingText = tutorPhoneError?.let { msg -> { Text(msg) } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = fieldColors,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("edit_profile_tutor_phone_input")
-                    )
-                    OutlinedTextField(
-                        value = tutorEmail,
-                        onValueChange = { tutorEmail = ProfileValidation.filterEmailInput(it) },
-                        label = { Text("Tutor Email (opt.)") },
-                        singleLine = true,
-                        isError = tutorEmailError != null,
-                        supportingText = tutorEmailError?.let { msg -> { Text(msg) } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = fieldColors,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        OutlinedTextField(
+                            value = tutorPhone,
+                            onValueChange = { tutorPhone = ProfileValidation.filterPhoneInput(it) },
+                            label = { Text("Tutor Phone") },
+                            singleLine = true,
+                            isError = tutorPhoneError != null,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = fieldColors,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fieldValidationSemantics(tutorPhoneError)
+                                .testTag("edit_profile_tutor_phone_input")
+                        )
+                        AttendXInlineError(errorText = tutorPhoneError, testTag = "edit_profile_tutor_phone_error")
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        OutlinedTextField(
+                            value = tutorEmail,
+                            onValueChange = { tutorEmail = ProfileValidation.filterEmailInput(it) },
+                            label = { Text("Tutor Email (opt.)") },
+                            singleLine = true,
+                            isError = tutorEmailError != null,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = fieldColors,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fieldValidationSemantics(tutorEmailError)
+                        )
+                        AttendXInlineError(errorText = tutorEmailError, testTag = "edit_profile_tutor_email_error")
+                    }
                 }
                 Spacer(Modifier.height(6.dp))
             }

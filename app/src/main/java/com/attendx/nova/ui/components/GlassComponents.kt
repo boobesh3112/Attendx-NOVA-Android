@@ -1,14 +1,19 @@
 package com.attendx.nova.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -64,6 +70,8 @@ import androidx.compose.ui.unit.sp
 import com.attendx.nova.data.NavigationHelper
 import com.attendx.nova.model.AppDestination
 import com.attendx.nova.model.SecondaryRoute
+import androidx.compose.ui.graphics.graphicsLayer
+import com.attendx.nova.ui.theme.AccentPink
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.LocalAnimationMode
 import com.attendx.nova.ui.theme.LocalAttendXColors
@@ -118,11 +126,29 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
+    val interactionSource = if (onClick != null) rememberNovaInteractionSource() else null
     val baseModifier = modifier
+        .then(
+            if (interactionSource != null) {
+                Modifier.novaPressFeedback(
+                    interactionSource = interactionSource,
+                    pressedScale = 0.975f,
+                    playHapticOnPress = true
+                )
+            } else Modifier
+        )
         .clip(shape)
         .background(containerColor, shape)
         .border(1.dp, borderColor, shape)
-        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+        .then(
+            if (onClick != null && interactionSource != null) {
+                Modifier.clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = onClick
+                )
+            } else Modifier
+        )
         .padding(contentPadding)
     Column(modifier = baseModifier, content = content)
 }
@@ -238,9 +264,11 @@ fun PrimaryPillButton(
     containerColor: Color = LocalAttendXColors.current.accentContainer,
     contentColor: Color = Color.White
 ) {
+    val interactionSource = rememberNovaInteractionSource()
     Button(
         onClick = onClick,
         enabled = enabled,
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
@@ -249,7 +277,15 @@ fun PrimaryPillButton(
             disabledContentColor = contentColor.copy(alpha = 0.6f)
         ),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
-        modifier = modifier.height(48.dp)
+        modifier = modifier
+            .height(48.dp)
+            .novaPressFeedback(
+                interactionSource = interactionSource,
+                enabled = enabled,
+                pressedScale = 0.955f,
+                glowColor = containerColor,
+                playHapticOnPress = true
+            )
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -267,21 +303,13 @@ fun ProgressBarTrack(
     trackColor: Color = LocalAttendXColors.current.subtleFill,
     height: Dp = 8.dp
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(CircleShape)
-            .background(trackColor)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .height(height)
-                .clip(CircleShape)
-                .background(color)
-        )
-    }
+    GradientProgressBarTrack(
+        progress = progress,
+        color = color,
+        modifier = modifier,
+        trackColor = trackColor,
+        height = height
+    )
 }
 
 @Composable
@@ -345,7 +373,36 @@ fun AttendXBottomDock(
 ) {
     val ext = LocalAttendXColors.current
     val animMode = LocalAnimationMode.current
-    val duration = if (animMode == AnimationMode.OFF) 0 else 160
+    val duration = when (animMode) {
+        AnimationMode.OFF -> 0
+        AnimationMode.BALANCED -> 180
+        AnimationMode.HIGH -> 240
+    }
+    val entries = AppDestination.entries
+    val selectedIndex = entries.indexOfFirst { dest ->
+        when (dest) {
+            AppDestination.MORE -> NavigationHelper.isMoreDestinationHighlighted(selectedTab, secondaryRoute)
+            AppDestination.SETTINGS -> NavigationHelper.isSettingsDestinationHighlighted(selectedTab, secondaryRoute)
+            else -> secondaryRoute == SecondaryRoute.NONE && dest == selectedTab
+        }
+    }.coerceAtLeast(0)
+
+    val pillShape = RoundedCornerShape(30.dp)
+    val dockSurfaceBrush = if (ext.isDark) {
+        Brush.verticalGradient(
+            colors = listOf(
+                ext.dockSurface.copy(alpha = 0.88f),
+                ext.backgroundBottom.copy(alpha = 0.94f)
+            )
+        )
+    } else {
+        Brush.verticalGradient(
+            colors = listOf(
+                ext.dockSurface.copy(alpha = 0.95f),
+                ext.glassSurfaceElevated.copy(alpha = 0.92f)
+            )
+        )
+    }
 
     Box(
         modifier = modifier
@@ -358,83 +415,156 @@ fun AttendXBottomDock(
             modifier = Modifier
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
-                .border(1.dp, ext.glassBorder, RoundedCornerShape(26.dp)),
-            shape = RoundedCornerShape(26.dp),
-            color = ext.dockSurface,
-            shadowElevation = 10.dp
+                .border(
+                    width = 1.dp,
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = if (ext.isDark) 0.22f else 0.65f),
+                            ext.accent.copy(alpha = if (ext.isDark) 0.36f else 0.22f),
+                            ext.glassBorder
+                        )
+                    ),
+                    shape = pillShape
+                ),
+            shape = pillShape,
+            color = Color.Transparent,
+            shadowElevation = if (ext.isDark) 16.dp else 10.dp,
+            tonalElevation = 0.dp
         ) {
-            Row(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 6.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+                    .background(dockSurfaceBrush, pillShape)
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
-                AppDestination.entries.forEach { dest ->
-                    val isSelected = when (dest) {
-                        AppDestination.MORE -> NavigationHelper.isMoreDestinationHighlighted(selectedTab, secondaryRoute)
-                        AppDestination.SETTINGS -> NavigationHelper.isSettingsDestinationHighlighted(selectedTab, secondaryRoute)
-                        else -> secondaryRoute == SecondaryRoute.NONE && dest == selectedTab
-                    }
-                    val bg by animateColorAsState(
-                        targetValue = if (isSelected) ext.accentContainer else Color.Transparent,
-                        animationSpec = tween(duration),
-                        label = "dock_bg_${dest.name}"
-                    )
-                    val fg by animateColorAsState(
-                        targetValue = if (isSelected) Color.White else ext.textSecondary,
-                        animationSpec = tween(duration),
-                        label = "dock_fg_${dest.name}"
-                    )
-                    val iconScale by animateFloatAsState(
-                        targetValue = if (isSelected && animMode != AnimationMode.OFF) 1.08f else 1f,
-                        animationSpec = tween(duration),
-                        label = "dock_scale_${dest.name}"
-                    )
-                    val icon = when (dest) {
-                        AppDestination.HOME -> if (isSelected) Icons.Rounded.Home else Icons.Outlined.Home
-                        AppDestination.MARK -> if (isSelected) Icons.Rounded.CheckBox else Icons.Outlined.CheckBox
-                        AppDestination.SCHEDULE -> if (isSelected) Icons.Rounded.CalendarMonth else Icons.Outlined.CalendarMonth
-                        AppDestination.MORE -> if (isSelected) Icons.Rounded.GridView else Icons.Outlined.GridView
-                        AppDestination.SETTINGS -> if (isSelected) Icons.Rounded.Settings else Icons.Outlined.Settings
-                    }
-                    val cdText = if (dest == AppDestination.MORE) {
-                        "More. Open Students, Faculty, and Reports"
-                    } else {
-                        dest.label
-                    }
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(54.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(bg)
-                            .clickable { onSelect(dest) }
-                            .semantics {
-                                contentDescription = cdText
-                                this.selected = isSelected
-                            }
-                            .testTag("nav_${dest.name.lowercase()}"),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = fg,
+                val slotWidth = maxWidth / entries.size.coerceAtLeast(1)
+                val targetOffset = slotWidth * selectedIndex
+                val indicatorOffset by animateDpAsState(
+                    targetValue = targetOffset,
+                    animationSpec = when (animMode) {
+                        AnimationMode.OFF -> tween(0)
+                        AnimationMode.BALANCED -> spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMedium)
+                        AnimationMode.HIGH -> spring(dampingRatio = 0.78f, stiffness = 420f)
+                    },
+                    label = "dock_sliding_pill"
+                )
+
+                // Sliding violet-to-pink gradient highlight capsule
+                Box(
+                    modifier = Modifier
+                        .offset(x = indicatorOffset)
+                        .width(slotWidth)
+                        .height(54.dp)
+                        .padding(horizontal = 2.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    ext.accentContainer.copy(alpha = if (ext.isDark) 0.94f else 0.92f),
+                                    AccentPink.copy(alpha = if (ext.isDark) 0.78f else 0.82f)
+                                )
+                            )
+                        )
+                        .border(
+                            1.dp,
+                            Color.White.copy(alpha = 0.24f),
+                            RoundedCornerShape(22.dp)
+                        )
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    entries.forEachIndexed { idx, dest ->
+                        val isSelected = idx == selectedIndex
+                        val interactionSource = rememberNovaInteractionSource()
+                        val fg by animateColorAsState(
+                            targetValue = if (isSelected) Color.White else ext.textSecondary,
+                            animationSpec = tween(duration),
+                            label = "dock_fg_${dest.name}"
+                        )
+                        val iconScale by animateFloatAsState(
+                            targetValue = when {
+                                animMode == AnimationMode.OFF -> 1f
+                                isSelected && animMode == AnimationMode.HIGH -> 1.12f
+                                isSelected -> 1.06f
+                                else -> 1f
+                            },
+                            animationSpec = if (animMode == AnimationMode.OFF) tween(0)
+                            else spring(dampingRatio = 0.68f, stiffness = 460f),
+                            label = "dock_scale_${dest.name}"
+                        )
+                        val iconLift by animateDpAsState(
+                            targetValue = if (isSelected && animMode != AnimationMode.OFF) (-1.5).dp else 0.dp,
+                            animationSpec = if (animMode == AnimationMode.OFF) tween(0)
+                            else spring(dampingRatio = 0.72f, stiffness = 460f),
+                            label = "dock_lift_${dest.name}"
+                        )
+                        val labelAlpha by animateFloatAsState(
+                            targetValue = if (isSelected) 1f else 0.78f,
+                            animationSpec = tween(duration),
+                            label = "dock_label_alpha_${dest.name}"
+                        )
+                        val icon = when (dest) {
+                            AppDestination.HOME -> if (isSelected) Icons.Rounded.Home else Icons.Outlined.Home
+                            AppDestination.MARK -> if (isSelected) Icons.Rounded.CheckBox else Icons.Outlined.CheckBox
+                            AppDestination.SCHEDULE -> if (isSelected) Icons.Rounded.CalendarMonth else Icons.Outlined.CalendarMonth
+                            AppDestination.MORE -> if (isSelected) Icons.Rounded.GridView else Icons.Outlined.GridView
+                            AppDestination.SETTINGS -> if (isSelected) Icons.Rounded.Settings else Icons.Outlined.Settings
+                        }
+                        val cdText = if (dest == AppDestination.MORE) {
+                            "More. Open Students, Faculty, and Reports"
+                        } else {
+                            dest.label
+                        }
+                        Column(
                             modifier = Modifier
-                                .size(21.dp)
-                                .scale(iconScale)
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = dest.label,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                            color = fg,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                                .weight(1f)
+                                .height(54.dp)
+                                .novaPressFeedback(
+                                    interactionSource = interactionSource,
+                                    pressedScale = 0.92f,
+                                    glowColor = AccentPink,
+                                    playHapticOnPress = true
+                                )
+                                .clip(RoundedCornerShape(22.dp))
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    onClick = { onSelect(dest) }
+                                )
+                                .semantics {
+                                    contentDescription = cdText
+                                    this.selected = isSelected
+                                }
+                                .testTag("nav_${dest.name.lowercase()}"),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = fg,
+                                modifier = Modifier
+                                    .size(21.dp)
+                                    .offset(y = iconLift)
+                                    .scale(iconScale)
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = dest.label,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                ),
+                                color = fg,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.graphicsLayer { alpha = labelAlpha }
+                            )
+                        }
                     }
                 }
             }

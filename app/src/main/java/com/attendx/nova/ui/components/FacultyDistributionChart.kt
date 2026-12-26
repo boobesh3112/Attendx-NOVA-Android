@@ -1,8 +1,8 @@
 package com.attendx.nova.ui.components
 
-import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -37,10 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,16 +50,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.attendx.nova.data.FacultyDistributionResult
 import com.attendx.nova.data.PeriodPalette
+import com.attendx.nova.ui.theme.AccentPink
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.LocalAnimationMode
 import com.attendx.nova.ui.theme.LocalAttendXColors
 import com.attendx.nova.ui.theme.MonoNumericStyle
 import com.attendx.nova.ui.theme.StatusLeave
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Accessible Faculty Distribution pie/donut chart powered by [FacultyDistributionCalculator].
- * Always shows an honest empty state when no faculty period assignments exist, honors reduced
- * motion, and uses indexed color swatches + readable legend for similar-color accessibility.
+ * Features a smooth liquid-inspired fill sweep with a subtle moving wave meniscus during
+ * animation (which stops cleanly at rest), smooth dataset transitions without resetting
+ * abruptly, honest empty states, and accessible color-blind friendly legend rows.
  */
 @Composable
 fun FacultyDistributionPieChartCard(
@@ -67,33 +72,39 @@ fun FacultyDistributionPieChartCard(
     modifier: Modifier = Modifier
 ) {
     val ext = LocalAttendXColors.current
-    val context = LocalContext.current
     val appAnimMode = LocalAnimationMode.current
-    val systemAnimScale = remember(context) {
-        try {
-            Settings.Global.getFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f
-            )
-        } catch (_: Exception) {
-            1f
-        }
-    }
-    val effectiveAnimMode = if (systemAnimScale <= 0f) AnimationMode.OFF else appAnimMode
+    val systemAnimScale = rememberSystemAnimatorScale()
+    val effectiveAnimMode = MotionPolicy.resolveEffectiveMode(appAnimMode, systemAnimScale)
+    val fillDurationMs = MotionPolicy.chartFillDurationMs(effectiveAnimMode)
 
     var selectedKey by remember(result.slices) { mutableStateOf<String?>(null) }
     val selectedSlice = result.slices.firstOrNull { it.key == selectedKey }
 
-    val sweepProgress = remember { Animatable(if (effectiveAnimMode == AnimationMode.OFF) 1f else 0f) }
-    LaunchedEffect(result.totalAssignedPeriods, effectiveAnimMode) {
+    // Initial empty -> data liquid sweep; subsequent dataset updates animate ratios smoothly
+    val sweepProgress = remember {
+        Animatable(if (effectiveAnimMode == AnimationMode.OFF) 1f else 0f)
+    }
+    var hasInitialized by remember { mutableStateOf(effectiveAnimMode == AnimationMode.OFF) }
+    val dataSignature = remember(result.slices, result.totalAssignedPeriods) {
+        result.slices.joinToString("|") { "${it.key}:${it.periodCount}" }
+    }
+
+    LaunchedEffect(dataSignature, effectiveAnimMode) {
         if (effectiveAnimMode == AnimationMode.OFF) {
             sweepProgress.snapTo(1f)
-        } else {
+            hasInitialized = true
+        } else if (!hasInitialized) {
+            hasInitialized = true
             sweepProgress.snapTo(0f)
             sweepProgress.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 620, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = fillDurationMs, easing = FastOutSlowInEasing)
+            )
+        } else if (sweepProgress.value < 0.99f) {
+            // Seamlessly finish fill toward 1f when data updates mid-animation
+            sweepProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = fillDurationMs / 2, easing = FastOutSlowInEasing)
             )
         }
     }
@@ -179,7 +190,21 @@ fun FacultyDistributionPieChartCard(
                 )
             }
         } else {
-            // Centered Pie / Donut Chart
+            // Animate each slice's proportional fraction smoothly across dataset updates
+            val animatedFractions = result.slices.map { slice ->
+                val targetFrac = (slice.periodCount.toFloat() / result.totalAssignedPeriods.toFloat())
+                    .coerceIn(0f, 1f)
+                animateFloatAsState(
+                    targetValue = targetFrac,
+                    animationSpec = tween(
+                        durationMillis = if (effectiveAnimMode == AnimationMode.OFF) 0 else fillDurationMs,
+                        easing = FastOutSlowInEasing
+                    ),
+                    label = "slice_frac_${slice.key}"
+                ).value
+            }
+            val sumFractions = animatedFractions.sum().coerceAtLeast(0.0001f)
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -188,18 +213,21 @@ fun FacultyDistributionPieChartCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(182.dp)
+                        .size(188.dp)
                         .semantics { contentDescription = accessibilitySummary },
                     contentAlignment = Alignment.Center
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
-                        val strokeW = size.minDimension * 0.22f
-                        val inset = strokeW / 2f + 4f
+                        val strokeW = size.minDimension * 0.21f
+                        val inset = strokeW / 2f + 6f
                         val arcSize = Size(size.width - inset * 2f, size.height - inset * 2f)
                         val topLeft = Offset(inset, inset)
-                        val totalSweep = 360f * sweepProgress.value
+                        val fill = sweepProgress.value.coerceIn(0f, 1f)
+                        val totalSweep = 360f * fill
+                        val radius = arcSize.width / 2f
+                        val center = Offset(size.width / 2f, size.height / 2f)
 
-                        // Track ring
+                        // Neutral glass ring track
                         drawArc(
                             color = ext.subtleFill,
                             startAngle = 0f,
@@ -210,14 +238,20 @@ fun FacultyDistributionPieChartCard(
                             style = Stroke(width = strokeW)
                         )
 
+                        // Subtle liquid meniscus wave amplitude that fades out as fill completes
+                        val waveAmp = if (effectiveAnimMode == AnimationMode.HIGH && fill in 0.02f..0.97f) {
+                            sin(fill * PI * 4f).toFloat() * 4.5f
+                        } else 0f
+
                         var startAngle = -90f
                         val gapAngle = if (result.slices.size == 1) 0f else 2.2f
-                        result.slices.forEach { slice ->
-                            val rawSweep = (slice.periodCount.toFloat() / result.totalAssignedPeriods.toFloat()) * totalSweep
+                        result.slices.forEachIndexed { idx, slice ->
+                            val normFrac = animatedFractions[idx] / sumFractions
+                            val rawSweep = normFrac * totalSweep
                             val drawSweep = (rawSweep - gapAngle).coerceAtLeast(if (rawSweep > 0f) 1.5f else 0f)
                             val sliceColor = Color(PeriodPalette.toArgbLong(slice.colorHex))
                             val isSelected = slice.key == selectedKey
-                            val alpha = if (selectedKey == null || isSelected) 1f else 0.35f
+                            val alpha = if (selectedKey == null || isSelected) 1f else 0.34f
                             val widthBoost = if (isSelected) strokeW + 8f else strokeW
 
                             drawArc(
@@ -231,16 +265,40 @@ fun FacultyDistributionPieChartCard(
                             )
                             startAngle += rawSweep
                         }
+
+                        // Soft luminous liquid leading edge only while actively filling
+                        if (effectiveAnimMode != AnimationMode.OFF && fill in 0.02f..0.985f) {
+                            val leadDeg = -90f + totalSweep
+                            val leadRad = Math.toRadians(leadDeg.toDouble())
+                            val edgeOffset = Offset(
+                                x = center.x + ((radius + waveAmp) * cos(leadRad)).toFloat(),
+                                y = center.y + ((radius + waveAmp) * sin(leadRad)).toFloat()
+                            )
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        Color.White.copy(alpha = 0.85f),
+                                        AccentPink.copy(alpha = 0.5f),
+                                        Color.Transparent
+                                    ),
+                                    center = edgeOffset,
+                                    radius = strokeW * 0.65f
+                                ),
+                                radius = strokeW * 0.65f,
+                                center = edgeOffset
+                            )
+                        }
                     }
 
                     // Center Readout
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(horizontal = 32.dp)
+                        modifier = Modifier.padding(horizontal = 34.dp)
                     ) {
                         if (selectedSlice != null) {
-                            Text(
-                                text = "${selectedSlice.roundedPercent}%",
+                            AnimatedPercentageText(
+                                targetPercent = selectedSlice.roundedPercent.toFloat(),
+                                decimals = 0,
                                 style = MonoNumericStyle.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
                                 color = Color(PeriodPalette.toArgbLong(selectedSlice.colorHex))
                             )
@@ -257,8 +315,8 @@ fun FacultyDistributionPieChartCard(
                                 color = ext.textSecondary
                             )
                         } else {
-                            Text(
-                                text = "${result.totalAssignedPeriods}",
+                            AnimatedStatIntText(
+                                targetValue = result.totalAssignedPeriods,
                                 style = MonoNumericStyle.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold),
                                 color = ext.textPrimary
                             )
@@ -274,15 +332,22 @@ fun FacultyDistributionPieChartCard(
 
             Spacer(Modifier.height(10.dp))
 
-            // Accessible, color-blind friendly indexed legend
+            // Accessible, color-blind friendly indexed legend with tactile press response
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 result.slices.forEachIndexed { idx, slice ->
                     val swatchColor = Color(PeriodPalette.toArgbLong(slice.colorHex))
                     val isSelected = slice.key == selectedKey
+                    val interactionSource = rememberNovaInteractionSource()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .height(52.dp)
+                            .novaPressFeedback(
+                                interactionSource = interactionSource,
+                                pressedScale = 0.985f,
+                                glowColor = swatchColor,
+                                playHapticOnPress = true
+                            )
                             .clip(RoundedCornerShape(12.dp))
                             .background(if (isSelected) swatchColor.copy(alpha = 0.14f) else ext.subtleFill)
                             .border(
@@ -290,7 +355,10 @@ fun FacultyDistributionPieChartCard(
                                 if (isSelected) swatchColor.copy(alpha = 0.55f) else ext.glassBorder.copy(alpha = 0.45f),
                                 RoundedCornerShape(12.dp)
                             )
-                            .clickable {
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null
+                            ) {
                                 selectedKey = if (isSelected) null else slice.key
                             }
                             .padding(horizontal = 10.dp)

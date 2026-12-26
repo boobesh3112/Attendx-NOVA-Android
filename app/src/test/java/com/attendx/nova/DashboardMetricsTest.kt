@@ -173,4 +173,129 @@ class DashboardMetricsTest {
         assertTrue(details.recentDays.any { it.isSunday && it.date == LocalDate.of(2026, 3, 1) })
         assertFalse(details.recentDays.first { it.date == LocalDate.of(2026, 3, 3) }.isHoliday)
     }
+
+    @Test
+    fun scheduleSnapshot_breakOnlyDayReportsNoTimetableNotClassesEnded() {
+        val breakOnly = listOf(
+            Period(id = "b1", dayOfWeek = 1, label = "BRK", subject = "Assembly Break", startMinutes = 540, endMinutes = 570, isBreak = true)
+        )
+        val before = DashboardMetrics.computeScheduleSnapshot(breakOnly, emptyList(), monday, LocalTime.of(8, 30))
+        val during = DashboardMetrics.computeScheduleSnapshot(breakOnly, emptyList(), monday, LocalTime.of(9, 10))
+        val after = DashboardMetrics.computeScheduleSnapshot(breakOnly, emptyList(), monday, LocalTime.of(12, 0))
+
+        assertEquals(ScheduleDayStatus.NO_TIMETABLE, before.status)
+        assertEquals(ScheduleDayStatus.NO_TIMETABLE, during.status)
+        assertEquals(ScheduleDayStatus.NO_TIMETABLE, after.status)
+        assertEquals(0, after.totalClassCount)
+        assertNull(during.currentItem)
+        assertTrue(during.items.none { it.isActive })
+    }
+
+    @Test
+    fun scheduleSnapshot_handlesExactClassStartEndAndUnscheduledGap() {
+        val gappedPeriods = listOf(
+            Period(id = "p1", dayOfWeek = 1, label = "P1", subject = "Math", startMinutes = 540, endMinutes = 590),
+            Period(id = "p2", dayOfWeek = 1, label = "P2", subject = "Physics", startMinutes = 610, endMinutes = 660)
+        )
+
+        val minuteBeforeStart = DashboardMetrics.computeScheduleSnapshot(gappedPeriods, emptyList(), monday, LocalTime.of(8, 59))
+        assertEquals(ScheduleDayStatus.BEFORE_CLASS, minuteBeforeStart.status)
+
+        val exactStart = DashboardMetrics.computeScheduleSnapshot(gappedPeriods, emptyList(), monday, LocalTime.of(9, 0))
+        assertEquals(ScheduleDayStatus.IN_CLASS, exactStart.status)
+        assertEquals("p1", exactStart.currentItem?.period?.id)
+
+        val exactFirstEnd = DashboardMetrics.computeScheduleSnapshot(gappedPeriods, emptyList(), monday, LocalTime.of(9, 50))
+        assertEquals(ScheduleDayStatus.BETWEEN_CLASSES, exactFirstEnd.status)
+        assertEquals("p2", exactFirstEnd.nextClassItem?.period?.id)
+        assertEquals(1, exactFirstEnd.completedClassCount)
+        assertEquals(1, exactFirstEnd.remainingClassCount)
+
+        val exactLastStart = DashboardMetrics.computeScheduleSnapshot(gappedPeriods, emptyList(), monday, LocalTime.of(10, 10))
+        assertEquals(ScheduleDayStatus.IN_CLASS, exactLastStart.status)
+        assertEquals("p2", exactLastStart.currentItem?.period?.id)
+
+        val oneMinuteBeforeEnd = DashboardMetrics.computeScheduleSnapshot(gappedPeriods, emptyList(), monday, LocalTime.of(10, 59))
+        assertEquals(ScheduleDayStatus.IN_CLASS, oneMinuteBeforeEnd.status)
+        assertEquals(1, oneMinuteBeforeEnd.currentItem?.remainingMinutes)
+
+        val exactLastEnd = DashboardMetrics.computeScheduleSnapshot(gappedPeriods, emptyList(), monday, LocalTime.of(11, 0))
+        assertEquals(ScheduleDayStatus.AFTER_CLASS, exactLastEnd.status)
+        assertNull(exactLastEnd.currentItem)
+        assertNull(exactLastEnd.nextClassItem)
+        assertEquals(2, exactLastEnd.completedClassCount)
+        assertEquals(0, exactLastEnd.remainingClassCount)
+    }
+
+    @Test
+    fun scheduleSnapshot_trailingBreakAfterFinalClassStillReportsAfterClass() {
+        val withTrailingBreak = samplePeriods + Period(
+            id = "b_end",
+            dayOfWeek = 1,
+            label = "BRK",
+            subject = "Post-class Break",
+            startMinutes = 650,
+            endMinutes = 680,
+            isBreak = true
+        )
+        val atLastClassEnd = DashboardMetrics.computeScheduleSnapshot(withTrailingBreak, emptyList(), monday, LocalTime.of(10, 50))
+        val insideTrailingBreak = DashboardMetrics.computeScheduleSnapshot(withTrailingBreak, emptyList(), monday, LocalTime.of(11, 5))
+
+        assertEquals(ScheduleDayStatus.AFTER_CLASS, atLastClassEnd.status)
+        assertEquals(ScheduleDayStatus.AFTER_CLASS, insideTrailingBreak.status)
+        assertNull(insideTrailingBreak.currentItem)
+        assertEquals(2, insideTrailingBreak.completedClassCount)
+        assertEquals(0, insideTrailingBreak.remainingClassCount)
+    }
+
+    @Test
+    fun scheduleSnapshot_overlappingClassBeatsBreakAndUsesMaxEndTime() {
+        val overlapping = listOf(
+            Period(id = "lab", dayOfWeek = 1, label = "LAB", subject = "Networks Lab", startMinutes = 540, endMinutes = 720),
+            Period(id = "brk", dayOfWeek = 1, label = "BRK", subject = "Break", startMinutes = 585, endMinutes = 600, isBreak = true),
+            Period(id = "lec", dayOfWeek = 1, label = "LEC", subject = "Short Lec", startMinutes = 600, endMinutes = 660)
+        )
+
+        val duringOverlapBreak = DashboardMetrics.computeScheduleSnapshot(overlapping, emptyList(), monday, LocalTime.of(9, 50))
+        assertEquals(ScheduleDayStatus.IN_CLASS, duringOverlapBreak.status)
+        assertEquals("lab", duringOverlapBreak.currentItem?.period?.id)
+
+        // Short lecture ended at 11:00, but lab continues until 12:00 so classes have NOT ended.
+        val afterShorterPeriod = DashboardMetrics.computeScheduleSnapshot(overlapping, emptyList(), monday, LocalTime.of(11, 30))
+        assertEquals(ScheduleDayStatus.IN_CLASS, afterShorterPeriod.status)
+        assertEquals("lab", afterShorterPeriod.currentItem?.period?.id)
+
+        val afterAllOverlapping = DashboardMetrics.computeScheduleSnapshot(overlapping, emptyList(), monday, LocalTime.of(12, 0))
+        assertEquals(ScheduleDayStatus.AFTER_CLASS, afterAllOverlapping.status)
+    }
+
+    @Test
+    fun scheduleSnapshot_reactsImmediatelyToTimetableChanges() {
+        val time = LocalTime.of(11, 30)
+        val initial = DashboardMetrics.computeScheduleSnapshot(samplePeriods, emptyList(), monday, time)
+        assertEquals(ScheduleDayStatus.AFTER_CLASS, initial.status)
+
+        val addedAfternoon = samplePeriods + Period(
+            id = "p3",
+            dayOfWeek = 1,
+            label = "P3",
+            subject = "AI",
+            startMinutes = 840,
+            endMinutes = 900
+        )
+        val afterAdd = DashboardMetrics.computeScheduleSnapshot(addedAfternoon, emptyList(), monday, time)
+        assertEquals(ScheduleDayStatus.BETWEEN_CLASSES, afterAdd.status)
+        assertEquals("p3", afterAdd.nextClassItem?.period?.id)
+        assertEquals(1, afterAdd.remainingClassCount)
+
+        val afterRemove = DashboardMetrics.computeScheduleSnapshot(samplePeriods, emptyList(), monday, time)
+        assertEquals(ScheduleDayStatus.AFTER_CLASS, afterRemove.status)
+        assertNull(afterRemove.nextClassItem)
+
+        // Switching to a holiday overrides AFTER_CLASS too.
+        val holiday = Holiday(id = "h1", dateIso = monday.toString(), name = "Holiday", type = HolidayType.FESTIVAL)
+        val withHoliday = DashboardMetrics.computeScheduleSnapshot(samplePeriods, listOf(holiday), monday, time)
+        assertEquals(ScheduleDayStatus.HOLIDAY, withHoliday.status)
+    }
 }
+

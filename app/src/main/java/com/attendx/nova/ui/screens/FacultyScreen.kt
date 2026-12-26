@@ -2,7 +2,6 @@ package com.attendx.nova.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -33,9 +32,6 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -44,7 +40,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.attendx.nova.ui.components.AttendXInlineError
+import com.attendx.nova.ui.components.AttendXModalDialog
+import com.attendx.nova.ui.components.FeedbackSeverity
+import com.attendx.nova.ui.components.fieldValidationSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +76,7 @@ fun FacultyScreen(
     onUpsertFaculty: (Faculty) -> String?,
     onToggleFavorite: (String) -> Unit,
     onDeleteFaculty: (String) -> Unit,
+    onFeedback: (String, FeedbackSeverity) -> Unit = { _, _ -> },
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
@@ -249,55 +249,63 @@ fun FacultyScreen(
 
     viewing?.let { f ->
         val latest = state.faculty.firstOrNull { it.id == f.id } ?: return@let
-        AlertDialog(
-            onDismissRequest = { viewing = null },
-            title = { Text(latest.name) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("${latest.title} • ${latest.department.ifBlank { "General" }}")
-                    if (latest.staffCode.isNotBlank()) Text("Staff Code: ${latest.staffCode}")
-                    if (latest.subjects.isNotEmpty()) Text("Subjects: ${latest.subjects.joinToString(", ")}")
-                    if (latest.phone.isNotBlank()) Text("Phone: ${latest.phone}")
-                    if (latest.email.isNotBlank()) Text("Email: ${latest.email}")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                        if (latest.phone.isNotBlank()) {
-                            IconButton(onClick = {
-                                runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${latest.phone}"))) }
-                                    .onFailure { Toast.makeText(context, "No phone app found", Toast.LENGTH_SHORT).show() }
-                            }) { Icon(Icons.Rounded.Call, contentDescription = "Call faculty", tint = StatusPresent) }
-                        }
-                        if (latest.email.isNotBlank()) {
-                            IconButton(onClick = {
-                                runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${latest.email}"))) }
-                                    .onFailure { Toast.makeText(context, "No email app found", Toast.LENGTH_SHORT).show() }
-                            }) { Icon(Icons.Rounded.Email, contentDescription = "Email faculty", tint = ext.accent) }
-                        }
-                        IconButton(onClick = { editing = latest; viewing = null }) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Edit faculty")
-                        }
-                        IconButton(onClick = { deleteConfirm = latest; viewing = null }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Delete faculty", tint = StatusAbsent)
-                        }
-                    }
+        AttendXModalDialog(
+            title = latest.name,
+            severity = FeedbackSeverity.INFO,
+            confirmLabel = "Close",
+            onConfirm = { viewing = null },
+            onDismiss = { viewing = null },
+            onDismissAction = null,
+            testTag = "faculty_detail_modal"
+        ) {
+            Text(
+                "${latest.title} • ${latest.department.ifBlank { "General" }}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textPrimary
+            )
+            if (latest.staffCode.isNotBlank()) Text("Staff Code: ${latest.staffCode}", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+            if (latest.subjects.isNotEmpty()) Text("Subjects: ${latest.subjects.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+            if (latest.phone.isNotBlank()) Text("Phone: ${latest.phone}", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+            if (latest.email.isNotBlank()) Text("Email: ${latest.email}", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                if (latest.phone.isNotBlank()) {
+                    IconButton(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${latest.phone}"))) }
+                            .onFailure { onFeedback("No phone app found", FeedbackSeverity.WARNING) }
+                    }) { Icon(Icons.Rounded.Call, contentDescription = "Call faculty", tint = StatusPresent) }
                 }
-            },
-            confirmButton = { TextButton(onClick = { viewing = null }) { Text("Close") } }
-        )
+                if (latest.email.isNotBlank()) {
+                    IconButton(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${latest.email}"))) }
+                            .onFailure { onFeedback("No email app found", FeedbackSeverity.WARNING) }
+                    }) { Icon(Icons.Rounded.Email, contentDescription = "Email faculty", tint = ext.accent) }
+                }
+                IconButton(onClick = { editing = latest; viewing = null }) {
+                    Icon(Icons.Rounded.Edit, contentDescription = "Edit faculty", tint = ext.textPrimary)
+                }
+                IconButton(onClick = { deleteConfirm = latest; viewing = null }) {
+                    Icon(Icons.Rounded.Delete, contentDescription = "Delete faculty", tint = StatusAbsent)
+                }
+            }
+        }
     }
 
     deleteConfirm?.let { target ->
-        AlertDialog(
-            onDismissRequest = { deleteConfirm = null },
-            title = { Text("Remove Faculty?") },
-            text = { Text("Remove ${target.name} from the directory?") },
-            confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = StatusAbsent),
-                    onClick = { onDeleteFaculty(target.id); deleteConfirm = null }
-                ) { Text("Remove") }
-            },
-            dismissButton = { TextButton(onClick = { deleteConfirm = null }) { Text("Cancel") } }
-        )
+        AttendXModalDialog(
+            title = "Remove Faculty?",
+            severity = FeedbackSeverity.ERROR,
+            isDestructive = true,
+            confirmLabel = "Remove",
+            onConfirm = { onDeleteFaculty(target.id); deleteConfirm = null },
+            onDismiss = { deleteConfirm = null },
+            testTag = "faculty_delete_modal"
+        ) {
+            Text(
+                "Remove ${target.name} from the directory? Linked timetable entries stay intact and you can undo right after.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textSecondary
+            )
+        }
     }
 }
 
@@ -320,61 +328,63 @@ private fun FacultyFormDialog(
     val phoneError = if (phone.isNotBlank()) com.attendx.nova.data.ProfileValidation.validatePhone(phone, "Phone") else null
     val emailError = if (email.isNotBlank()) com.attendx.nova.data.ProfileValidation.validateEmail(email, required = false) else null
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Add Faculty" else "Edit Faculty") },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (error != null) Text(error!!, color = StatusAbsent, style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Designation") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = department, onValueChange = { department = it }, label = { Text("Department") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = staffCode, onValueChange = { staffCode = it }, label = { Text("Staff Code") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = subjects, onValueChange = { subjects = it }, label = { Text("Subjects (comma-separated)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = com.attendx.nova.data.ProfileValidation.filterPhoneInput(it) },
-                    label = { Text("Phone") },
-                    singleLine = true,
-                    isError = phoneError != null,
-                    supportingText = phoneError?.let { msg -> { Text(msg) } },
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = com.attendx.nova.data.ProfileValidation.filterEmailInput(it) },
-                    label = { Text("Email") },
-                    singleLine = true,
-                    isError = emailError != null,
-                    supportingText = emailError?.let { msg -> { Text(msg) } },
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = isActive, onCheckedChange = { isActive = it })
-                    Text("Currently Active")
-                }
+    AttendXModalDialog(
+        title = if (existing == null) "Add Faculty" else "Edit Faculty",
+        severity = FeedbackSeverity.INFO,
+        confirmLabel = "Save",
+        onConfirm = {
+            val contactErr = phoneError ?: emailError
+            if (contactErr != null) {
+                error = contactErr
+                return@AttendXModalDialog
             }
+            val list = subjects.split(",").map { it.trim() }.filter { it.isNotBlank() }
+            val f = existing?.copy(
+                name = name, title = title, department = department, staffCode = staffCode,
+                phone = phone.trim(), email = email.trim(), subjects = list, isActive = isActive
+            ) ?: Faculty(
+                name = name, title = title, department = department, staffCode = staffCode,
+                phone = phone.trim(), email = email.trim(), subjects = list, isActive = isActive
+            )
+            error = onSave(f)
         },
-        confirmButton = {
-            Button(onClick = {
-                val contactErr = phoneError ?: emailError
-                if (contactErr != null) {
-                    error = contactErr
-                    return@Button
-                }
-                val list = subjects.split(",").map { it.trim() }.filter { it.isNotBlank() }
-                val f = existing?.copy(
-                    name = name, title = title, department = department, staffCode = staffCode,
-                    phone = phone.trim(), email = email.trim(), subjects = list, isActive = isActive
-                ) ?: Faculty(
-                    name = name, title = title, department = department, staffCode = staffCode,
-                    phone = phone.trim(), email = email.trim(), subjects = list, isActive = isActive
-                )
-                error = onSave(f)
-            }) { Text("Save") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
-    )
+        onDismiss = onDismiss,
+        dismissOnClickOutside = false,
+        testTag = "faculty_form_modal"
+    ) {
+        AttendXInlineError(errorText = error, testTag = "faculty_form_error")
+        OutlinedTextField(value = name, onValueChange = { name = it; error = null }, label = { Text("Full Name *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Designation") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = department, onValueChange = { department = it }, label = { Text("Department") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = staffCode, onValueChange = { staffCode = it }, label = { Text("Staff Code") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = subjects, onValueChange = { subjects = it }, label = { Text("Subjects (comma-separated)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(
+            value = phone,
+            onValueChange = { phone = com.attendx.nova.data.ProfileValidation.filterPhoneInput(it) },
+            label = { Text("Phone") },
+            singleLine = true,
+            isError = phoneError != null,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone),
+            modifier = Modifier
+                .fillMaxWidth()
+                .fieldValidationSemantics(phoneError)
+        )
+        AttendXInlineError(errorText = phoneError, testTag = "faculty_phone_error")
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = com.attendx.nova.data.ProfileValidation.filterEmailInput(it) },
+            label = { Text("Email") },
+            singleLine = true,
+            isError = emailError != null,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+            modifier = Modifier
+                .fillMaxWidth()
+                .fieldValidationSemantics(emailError)
+        )
+        AttendXInlineError(errorText = emailError, testTag = "faculty_email_error")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = isActive, onCheckedChange = { isActive = it })
+            Text("Currently Active")
+        }
+    }
 }

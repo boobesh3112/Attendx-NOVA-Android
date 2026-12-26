@@ -1,9 +1,5 @@
 package com.attendx.nova.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,11 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,8 +40,8 @@ import com.attendx.nova.data.AttendanceAnalytics
 import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.StatusPill
-import com.attendx.nova.ui.theme.AnimationMode
-import com.attendx.nova.ui.theme.LocalAnimationMode
+import com.attendx.nova.ui.components.blurScrollReveal
+import com.attendx.nova.ui.components.rememberRevealRegistry
 import com.attendx.nova.ui.theme.LocalAttendXColors
 import com.attendx.nova.ui.theme.StatusLeave
 import com.attendx.nova.ui.theme.StatusOnDuty
@@ -68,12 +60,10 @@ fun MoreHubScreen(
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
-    val animMode = LocalAnimationMode.current
+    val reveal = rememberRevealRegistry("more_hub")
     val loggedDays = remember(state.sessions) {
         AttendanceAnalytics.computeDaySeries(state.sessions).size
     }
-    var visible by remember { mutableStateOf(animMode == AnimationMode.OFF) }
-    LaunchedEffect(Unit) { visible = true }
 
     LazyColumn(
         contentPadding = contentPadding,
@@ -82,8 +72,11 @@ fun MoreHubScreen(
             .fillMaxWidth()
             .testTag("more_hub_screen")
     ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        item(key = "more_header") {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.blurScrollReveal("more_header", 0, reveal)
+            ) {
                 Text(
                     text = "More",
                     style = MaterialTheme.typography.headlineLarge,
@@ -97,52 +90,52 @@ fun MoreHubScreen(
             }
         }
 
-        item {
-            AnimatedVisibility(
-                visible = visible,
-                enter = if (animMode == AnimationMode.OFF) fadeIn(tween(0))
-                else fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 6 }
+        item(key = "more_core") {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.blurScrollReveal("more_core", 1, reveal)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "CORE WORKSPACE",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = ext.accent
-                    )
-                    MoreDestinationCard(
-                        icon = Icons.Rounded.People,
-                        accent = ext.accent,
-                        title = "Students",
-                        subtitle = "Roster, profiles, QR & Code 128 passes",
-                        badgeText = "${state.students.size} students",
-                        testTag = "more_open_students",
-                        onClick = { onOpenSecondary(SecondaryRoute.STUDENTS) }
-                    )
-                    MoreDestinationCard(
-                        icon = Icons.Rounded.School,
-                        accent = StatusOnDuty,
-                        title = "Faculty",
-                        subtitle = "Teaching staff, departments & contact actions",
-                        badgeText = "${state.faculty.size} staff",
-                        testTag = "more_open_faculty",
-                        onClick = { onOpenSecondary(SecondaryRoute.FACULTY) }
-                    )
-                    MoreDestinationCard(
-                        icon = Icons.Rounded.BarChart,
-                        accent = StatusPresent,
-                        title = "Reports & Analytics",
-                        subtitle = "Trends, low-attendance alerts & faculty chart",
-                        badgeText = if (loggedDays > 0) "$loggedDays days" else "Ready",
-                        testTag = "more_open_reports",
-                        onClick = { onOpenSecondary(SecondaryRoute.REPORTS) }
-                    )
-                }
+                Text(
+                    text = "CORE WORKSPACE",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = ext.accent
+                )
+                MoreDestinationCard(
+                    icon = Icons.Rounded.People,
+                    accent = ext.accent,
+                    title = "Students",
+                    subtitle = "Roster, profiles, QR & Code 128 passes",
+                    badgeText = "${state.students.size} students",
+                    testTag = "more_open_students",
+                    onClick = { onOpenSecondary(SecondaryRoute.STUDENTS) }
+                )
+                MoreDestinationCard(
+                    icon = Icons.Rounded.School,
+                    accent = StatusOnDuty,
+                    title = "Faculty",
+                    subtitle = "Teaching staff, departments & contact actions",
+                    badgeText = "${state.faculty.size} staff",
+                    testTag = "more_open_faculty",
+                    onClick = { onOpenSecondary(SecondaryRoute.FACULTY) }
+                )
+                MoreDestinationCard(
+                    icon = Icons.Rounded.BarChart,
+                    accent = StatusPresent,
+                    title = "Reports & Analytics",
+                    subtitle = "Trends, low-attendance alerts & faculty chart",
+                    badgeText = if (loggedDays > 0) "$loggedDays days" else "Ready",
+                    testTag = "more_open_reports",
+                    onClick = { onOpenSecondary(SecondaryRoute.REPORTS) }
+                )
             }
         }
 
-        item {
-            Spacer(Modifier.height(4.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item(key = "more_utilities") {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.blurScrollReveal("more_utilities", 2, reveal)
+            ) {
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = "UTILITIES",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),

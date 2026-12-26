@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import com.attendx.nova.data.AttendXDefaults
 import com.attendx.nova.data.AttendXRepository
@@ -26,6 +25,7 @@ import com.attendx.nova.data.NetworkMonitor
 import com.attendx.nova.data.NetworkStatusState
 import com.attendx.nova.data.NovaChatRepository
 import com.attendx.nova.data.NovaChatUiState
+import com.attendx.nova.data.OnboardingValidation
 import com.attendx.nova.data.SmsCodeDispatchEvent
 import com.attendx.nova.data.PeriodPalette
 import com.attendx.nova.data.PersistedData
@@ -56,12 +56,27 @@ import com.attendx.nova.model.PasswordResetResult
 import com.attendx.nova.model.PendingMfaChallengeState
 import com.attendx.nova.model.Period
 import com.attendx.nova.model.PhoneAuthUiState
+import com.attendx.nova.model.PinRecoveryAuthResult
+import com.attendx.nova.model.PinRecoveryMethod
+import com.attendx.nova.model.PinRecoveryUiState
 import com.attendx.nova.model.SecondaryRoute
 import com.attendx.nova.model.SecuritySetupState
 import com.attendx.nova.model.Student
+import com.attendx.nova.data.PinRecoveryPolicy
+import com.attendx.nova.ui.components.DismissedBannersState
+import com.attendx.nova.ui.components.FeedbackActionType
+import com.attendx.nova.ui.components.FeedbackMessage
+import com.attendx.nova.ui.components.FeedbackPresentation
+import com.attendx.nova.ui.components.FeedbackQueuePolicy
+import com.attendx.nova.ui.components.FeedbackSeverity
+import com.attendx.nova.ui.components.FeedbackSeverityMapper
 import com.attendx.nova.ui.theme.AccentOption
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.ThemeMode
+import com.attendx.nova.widget.WidgetDeepLink
+import com.attendx.nova.widget.WidgetDeepLinkRoute
+import com.attendx.nova.widget.WidgetPreferencesStore
+import com.attendx.nova.widget.WidgetScheduler
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -103,6 +118,11 @@ data class AttendXUiState(
     val hasUnsavedDraft: Boolean = false,
     val snackbarMessage: String? = null,
     val lastDeletedHoliday: Holiday? = null,
+    val lastDeletedStudent: Student? = null,
+    val lastDeletedFaculty: Faculty? = null,
+    val lastUnlinkedFacultyPeriodIds: List<String> = emptyList(),
+    val lastSavedSessionKey: String? = null,
+    val lastSavedSessionBackup: AttendanceSession? = null,
     val pendingRestoreData: PersistedData? = null,
     val isSampleLoaded: Boolean = false,
     val avatarVersion: Int = 0
@@ -179,18 +199,33 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
     private val _mfaEnrollState = MutableStateFlow(MfaEnrollUiState())
     val mfaEnrollState: StateFlow<MfaEnrollUiState> = _mfaEnrollState.asStateFlow()
 
+    private val _pinRecoveryState = MutableStateFlow(PinRecoveryUiState())
+    val pinRecoveryState: StateFlow<PinRecoveryUiState> = _pinRecoveryState.asStateFlow()
+
     private val _enrolledMfaFactors = MutableStateFlow<List<MfaFactorInfo>>(emptyList())
     val enrolledMfaFactors: StateFlow<List<MfaFactorInfo>> = _enrolledMfaFactors.asStateFlow()
 
     private val _firebaseUserSignedIn = MutableStateFlow(false)
     val firebaseUserSignedIn: StateFlow<Boolean> = _firebaseUserSignedIn.asStateFlow()
 
+    private val feedbackQueue = FeedbackQueuePolicy(maxPending = 3)
+    private val _currentFeedback = MutableStateFlow<FeedbackMessage?>(null)
+    val currentFeedback: StateFlow<FeedbackMessage?> = _currentFeedback.asStateFlow()
+
+    private val dismissedBanners = DismissedBannersState()
+    private val _bannerRevision = MutableStateFlow(0)
+    val bannerRevision: StateFlow<Int> = _bannerRevision.asStateFlow()
+
     private var phoneCountdownJob: Job? = null
     private var mfaChallengeCountdownJob: Job? = null
     private var mfaEnrollCountdownJob: Job? = null
+    private var pinRecoveryCountdownJob: Job? = null
 
     @Volatile
     private var authChangedSinceInit = false
+
+    private val widgetPrefs: WidgetPreferencesStore by lazy { WidgetPreferencesStore(getApplication<Application>()) }
+    private var pendingWidgetDeepLink: WidgetDeepLink? = null
 
     init {
         val loaded = repo.loadAll()
@@ -264,6 +299,52 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 novaChatRepo.updateConnectivity(net.isOnline)
             }
         }
+        // Keep home-screen widgets locked on cold start whenever PIN protection is configured.
+        widgetPrefs.setSessionUnlocked(_state.value.entryStage == AppEntryStage.DASHBOARD && !security.pinConfigured)
+        WidgetScheduler.ensurePeriodicSync(application)
+        WidgetScheduler.notifyDataChanged(application)
+    }
+
+    fun handleWidgetDeepLink(deepLink: WidgetDeepLink) {
+        if (_state.value.entryStage == AppEntryStage.DASHBOARD) {
+            applyWidgetDeepLink(deepLink)
+        } else {
+            // Never bypass PIN / biometric lock — defer navigation until DASHBOARD is active.
+            pendingWidgetDeepLink = deepLink
+        }
+    }
+
+    private fun flushPendingWidgetDeepLinkIfDashboard() {
+        val pending = pendingWidgetDeepLink ?: return
+        if (_state.value.entryStage == AppEntryStage.DASHBOARD) {
+            applyWidgetDeepLink(pending)
+        }
+    }
+
+    private fun applyWidgetDeepLink(link: WidgetDeepLink) {
+        pendingWidgetDeepLink = null
+        when (link.route) {
+            WidgetDeepLinkRoute.HOME -> selectTab(AppDestination.HOME)
+            WidgetDeepLinkRoute.MARK -> {
+                if (link.dateIso.isNotBlank()) {
+                    runCatching { LocalDate.parse(link.dateIso) }.getOrNull()?.let(::selectAttendanceDate)
+                }
+                if (link.periodId.isNotBlank()) {
+                    selectAttendancePeriod(link.periodId)
+                }
+                selectTab(AppDestination.MARK)
+            }
+            WidgetDeepLinkRoute.SCHEDULE -> selectTab(AppDestination.SCHEDULE)
+            WidgetDeepLinkRoute.REPORTS_WEEKLY,
+            WidgetDeepLinkRoute.REPORTS_MONTHLY -> openSecondary(SecondaryRoute.REPORTS)
+            WidgetDeepLinkRoute.WIDGET_SETTINGS -> openSecondary(SecondaryRoute.SETTINGS_WIDGETS)
+        }
+    }
+
+    private fun notifyWidgetsChanged(sessionUnlockedOverride: Boolean? = null) {
+        val unlocked = sessionUnlockedOverride ?: (_state.value.entryStage == AppEntryStage.DASHBOARD || _state.value.sessionUnlockedInMemory)
+        widgetPrefs.setSessionUnlocked(unlocked)
+        WidgetScheduler.notifyDataChanged(getApplication())
     }
 
     internal fun overrideAuthServiceForTesting(service: AuthService) {
@@ -329,7 +410,8 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             migrationConfirmed = s.migrationConfirmed,
             security = s.securityState,
             biometricReadyOnDevice = bio == BiometricHardwareStatus.READY,
-            sessionUnlockedInMemory = s.sessionUnlockedInMemory
+            sessionUnlockedInMemory = s.sessionUnlockedInMemory,
+            postSetupIntroPending = s.preferences.postSetupIntroPending && !s.preferences.postSetupIntroCompleted
         )
         _state.update { it.copy(entryStage = next, biometricStatus = bio) }
     }
@@ -740,7 +822,8 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             migrationConfirmed = s.migrationConfirmed,
             security = s.securityState,
             biometricReadyOnDevice = bio == BiometricHardwareStatus.READY,
-            sessionUnlockedInMemory = true
+            sessionUnlockedInMemory = true,
+            postSetupIntroPending = s.preferences.postSetupIntroPending && !s.preferences.postSetupIntroCompleted
         )
         _firebaseUserSignedIn.value = phoneMfaService.isFirebaseUserSignedIn()
         _enrolledMfaFactors.value = if (_firebaseUserSignedIn.value) {
@@ -771,7 +854,8 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             migrationConfirmed = true,
             security = s.securityState,
             biometricReadyOnDevice = bio == BiometricHardwareStatus.READY,
-            sessionUnlockedInMemory = s.sessionUnlockedInMemory
+            sessionUnlockedInMemory = s.sessionUnlockedInMemory,
+            postSetupIntroPending = s.preferences.postSetupIntroPending && !s.preferences.postSetupIntroCompleted
         )
         _state.update { it.copy(migrationConfirmed = true, biometricStatus = bio, entryStage = next) }
         recordActivity("Confirmed local workspace", "${s.students.size} students • ${s.sessions.size} sessions preserved")
@@ -810,12 +894,20 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         _state.update { it.copy(preferences = merged) }
     }
 
-    fun setupPin(pin: String, confirm: String): String? {
-        val err = securityManager.setPin(pin, confirm)
+    fun setupPin(pin: String, confirm: String): String? =
+        setupPin(pin, confirm, expectedLength = null)
+
+    fun setupPin(pin: String, confirm: String, expectedLength: Int?): String? {
+        val err = securityManager.setPin(pin, confirm, expectedLength = expectedLength)
         if (err == null) {
             val updated = securityManager.loadState()
+            val lengthLabel = updated.pinLength?.let { "$it-digit " } ?: ""
             val history = repo.appendLoginHistory(
-                LoginHistoryEntry(method = "App PIN", status = "Updated", detail = "Salted PBKDF2 verifier saved")
+                LoginHistoryEntry(
+                    method = "App PIN",
+                    status = "Updated",
+                    detail = "${lengthLabel}salted PBKDF2 verifier saved"
+                )
             )
             _state.update {
                 it.copy(
@@ -825,6 +917,260 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                     snackbarMessage = "App PIN saved securely"
                 )
             }
+        }
+        return err
+    }
+
+    /** Verifies the user's current PIN before allowing length/value changes in Settings. */
+    fun verifyCurrentPinForChange(currentPin: String): Boolean {
+        val (ok, updated) = securityManager.verifyPin(currentPin)
+        val detail = when {
+            ok -> "Current PIN verified"
+            updated.isLockedOut() -> "Lockout active (${updated.lockoutRemainingSeconds()}s)"
+            else -> "Incorrect current PIN"
+        }
+        val history = repo.appendLoginHistory(
+            LoginHistoryEntry(method = "App PIN", status = if (ok) "Verified" else "Failed", detail = detail)
+        )
+        _state.update { it.copy(securityState = updated, loginHistory = history) }
+        return ok
+    }
+
+    /** Atomically replaces an existing PIN after re-verifying the current PIN. */
+    fun changePinWithVerification(
+        currentPin: String,
+        newPin: String,
+        confirm: String,
+        expectedLength: Int
+    ): String? {
+        val err = securityManager.changePinWithVerification(
+            currentPin = currentPin,
+            newPin = newPin,
+            confirm = confirm,
+            expectedLength = expectedLength
+        )
+        val updated = securityManager.loadState()
+        if (err == null) {
+            val history = repo.appendLoginHistory(
+                LoginHistoryEntry(
+                    method = "App PIN",
+                    status = "Changed",
+                    detail = "${updated.pinLength ?: expectedLength}-digit salted PBKDF2 verifier saved"
+                )
+            )
+            _state.update {
+                it.copy(
+                    securityState = updated,
+                    loginHistory = history,
+                    snackbarMessage = "App PIN updated securely"
+                )
+            }
+        } else {
+            _state.update { it.copy(securityState = updated) }
+        }
+        return err
+    }
+
+    fun preparePinRecovery() {
+        pinRecoveryCountdownJob?.cancel()
+        val s = _state.value
+        val availability = PinRecoveryPolicy.resolve(s.authSession, s.authConfigStatus)
+        val refreshedSec = securityManager.loadState()
+        _state.update { it.copy(securityState = refreshedSec) }
+        val throttleMsg = if (refreshedSec.isRecoveryLockedOut()) {
+            "Too many failed recovery attempts. Try again in ${refreshedSec.recoveryLockoutRemainingSeconds()}s."
+        } else null
+        _pinRecoveryState.value = PinRecoveryUiState(
+            availability = availability,
+            isIdentityVerified = false,
+            errorMessage = throttleMsg
+        )
+    }
+
+    fun cancelPinRecovery() {
+        pinRecoveryCountdownJob?.cancel()
+        phoneMfaService.clearTransientTokens()
+        _pinRecoveryState.value = PinRecoveryUiState(
+            availability = PinRecoveryPolicy.resolve(_state.value.authSession, _state.value.authConfigStatus)
+        )
+    }
+
+    fun startGooglePinRecovery(context: Context) {
+        val sec = securityManager.loadState()
+        if (sec.isRecoveryLockedOut()) {
+            _state.update { it.copy(securityState = sec) }
+            _pinRecoveryState.update {
+                it.copy(errorMessage = "Too many failed verification attempts. Try again in ${sec.recoveryLockoutRemainingSeconds()}s.")
+            }
+            return
+        }
+        val uid = _state.value.authSession.userId
+        _pinRecoveryState.update { it.copy(isBusy = true, errorMessage = null, infoMessage = null) }
+        viewModelScope.launch {
+            val result = firebaseGoogleAuthService.reauthenticateGoogleForRecovery(context, uid)
+            handleRecoveryAuthResult(result, "Google")
+        }
+    }
+
+    fun sendPhonePinRecoveryCode(context: Context, isResend: Boolean) {
+        val sec = securityManager.loadState()
+        if (sec.isRecoveryLockedOut()) {
+            _state.update { it.copy(securityState = sec) }
+            _pinRecoveryState.update {
+                it.copy(errorMessage = "Too many failed verification attempts. Try again in ${sec.recoveryLockoutRemainingSeconds()}s.")
+            }
+            return
+        }
+        val uid = _state.value.authSession.userId
+        _pinRecoveryState.update { it.copy(isBusy = true, errorMessage = null, infoMessage = null) }
+        phoneMfaService.sendRecoveryVerificationCode(
+            context = context,
+            expectedUid = uid,
+            isResend = isResend,
+            onEvent = { event ->
+                when (event) {
+                    is SmsCodeDispatchEvent.CodeSent -> {
+                        _pinRecoveryState.update {
+                            it.copy(
+                                isBusy = false,
+                                codeSent = true,
+                                verificationId = event.verificationId,
+                                infoMessage = "Verification code sent to your linked phone number.",
+                                errorMessage = null,
+                                resendSecondsLeft = 60
+                            )
+                        }
+                        pinRecoveryCountdownJob?.cancel()
+                        pinRecoveryCountdownJob = viewModelScope.launch {
+                            for (secLeft in 59 downTo 0) {
+                                delay(1000L)
+                                _pinRecoveryState.update { it.copy(resendSecondsLeft = secLeft) }
+                            }
+                        }
+                    }
+                    is SmsCodeDispatchEvent.Failed -> {
+                        _pinRecoveryState.update { it.copy(isBusy = false, errorMessage = event.message) }
+                    }
+                    is SmsCodeDispatchEvent.AutoVerified -> Unit
+                }
+            }
+        )
+    }
+
+    fun verifyPhonePinRecoveryCode(smsCode: String) {
+        val sec = securityManager.loadState()
+        if (sec.isRecoveryLockedOut()) {
+            _state.update { it.copy(securityState = sec) }
+            _pinRecoveryState.update {
+                it.copy(errorMessage = "Too many failed verification attempts. Try again in ${sec.recoveryLockoutRemainingSeconds()}s.")
+            }
+            return
+        }
+        val uid = _state.value.authSession.userId
+        val vid = _pinRecoveryState.value.verificationId
+        _pinRecoveryState.update { it.copy(isBusy = true, errorMessage = null) }
+        viewModelScope.launch {
+            val result = phoneMfaService.verifyRecoverySmsCode(uid, vid, smsCode)
+            handleRecoveryAuthResult(result, "SMS")
+        }
+    }
+
+    private fun handleRecoveryAuthResult(result: PinRecoveryAuthResult, providerLabel: String) {
+        when (result) {
+            is PinRecoveryAuthResult.Verified -> {
+                val updatedSec = securityManager.recordRecoveryAttemptResult(verified = true)
+                val history = repo.appendLoginHistory(
+                    LoginHistoryEntry(method = "PIN Recovery", status = "Verified", detail = "$providerLabel identity confirmed")
+                )
+                _state.update { it.copy(securityState = updatedSec, loginHistory = history) }
+                _pinRecoveryState.update {
+                    it.copy(
+                        isBusy = false,
+                        isIdentityVerified = true,
+                        errorMessage = null,
+                        infoMessage = "Identity verified. Choose your new 4-digit or 6-digit PIN."
+                    )
+                }
+            }
+            PinRecoveryAuthResult.Cancelled -> {
+                _pinRecoveryState.update {
+                    it.copy(isBusy = false, infoMessage = "Verification cancelled. Your existing PIN is unchanged.")
+                }
+            }
+            is PinRecoveryAuthResult.Offline -> {
+                _pinRecoveryState.update { it.copy(isBusy = false, errorMessage = result.message) }
+            }
+            is PinRecoveryAuthResult.SessionExpired -> {
+                val history = repo.appendLoginHistory(
+                    LoginHistoryEntry(method = "PIN Recovery", status = "Expired", detail = "$providerLabel session expired")
+                )
+                _state.update { it.copy(loginHistory = history) }
+                _pinRecoveryState.update { it.copy(isBusy = false, errorMessage = result.message) }
+            }
+            is PinRecoveryAuthResult.Unavailable -> {
+                _pinRecoveryState.update { it.copy(isBusy = false, errorMessage = result.message) }
+            }
+            is PinRecoveryAuthResult.Throttled -> {
+                val updatedSec = securityManager.recordRecoveryAttemptResult(verified = false)
+                _state.update { it.copy(securityState = updatedSec) }
+                _pinRecoveryState.update { it.copy(isBusy = false, errorMessage = result.message) }
+            }
+            is PinRecoveryAuthResult.Failed -> {
+                val updatedSec = securityManager.recordRecoveryAttemptResult(verified = false)
+                val lockSuffix = if (updatedSec.isRecoveryLockedOut()) {
+                    " Try again in ${updatedSec.recoveryLockoutRemainingSeconds()}s."
+                } else ""
+                val history = repo.appendLoginHistory(
+                    LoginHistoryEntry(method = "PIN Recovery", status = "Failed", detail = "$providerLabel verification failed")
+                )
+                _state.update { it.copy(securityState = updatedSec, loginHistory = history) }
+                _pinRecoveryState.update { it.copy(isBusy = false, errorMessage = result.message + lockSuffix) }
+            }
+        }
+    }
+
+    /** Completes local PIN reset strictly after verified in-memory identity reauthentication. */
+    fun completeRecoveredPinReset(newPin: String, confirm: String, expectedLength: Int): String? {
+        val recovery = _pinRecoveryState.value
+        if (!recovery.isIdentityVerified) {
+            return "Verify your identity before resetting your PIN."
+        }
+        val err = securityManager.resetPinAfterRecovery(
+            newPin = newPin,
+            confirm = confirm,
+            expectedLength = expectedLength
+        )
+        val updated = securityManager.loadState()
+        if (err == null) {
+            val providerLabel = when (recovery.availability.method) {
+                PinRecoveryMethod.GOOGLE_REAUTH -> "Google"
+                PinRecoveryMethod.PHONE_SMS_REAUTH -> "SMS"
+                PinRecoveryMethod.NONE -> "Verified Provider"
+            }
+            pinRecoveryCountdownJob?.cancel()
+            phoneMfaService.clearTransientTokens()
+            _pinRecoveryState.value = PinRecoveryUiState(
+                availability = PinRecoveryPolicy.resolve(_state.value.authSession, _state.value.authConfigStatus)
+            )
+            val history = repo.appendLoginHistory(
+                LoginHistoryEntry(
+                    method = "PIN Recovery",
+                    status = "Reset",
+                    detail = "${updated.pinLength ?: expectedLength}-digit PIN updated via $providerLabel"
+                )
+            )
+            val next = nextStageAfterUnlock(_state.value.preferences)
+            _state.update {
+                it.copy(
+                    securityState = updated,
+                    loginHistory = history,
+                    sessionUnlockedInMemory = true,
+                    entryStage = next,
+                    snackbarMessage = "App PIN reset securely. Your attendance data is unchanged."
+                )
+            }
+        } else {
+            _state.update { it.copy(securityState = updated) }
         }
         return err
     }
@@ -844,6 +1190,16 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun setBiometricEnabled(enabled: Boolean) {
+        val currentBio = LocalSecurityManager.checkStrongBiometric(getApplication())
+        if (enabled && currentBio != BiometricHardwareStatus.READY) {
+            _state.update {
+                it.copy(
+                    biometricStatus = currentBio,
+                    snackbarMessage = OnboardingValidation.BIOMETRICS_UNAVAILABLE_MESSAGE
+                )
+            }
+            return
+        }
         val updated = securityManager.setBiometricEnabled(enabled)
         val history = repo.appendLoginHistory(
             LoginHistoryEntry(
@@ -854,6 +1210,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         )
         _state.update {
             it.copy(
+                biometricStatus = currentBio,
                 securityState = updated,
                 loginHistory = history,
                 snackbarMessage = if (enabled) "Biometric unlock enabled" else "Biometric unlock disabled"
@@ -873,7 +1230,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 LoginHistoryEntry(method = "PIN Unlock", status = "Unlocked")
             )
             val s = _state.value
-            val next = if (!s.preferences.onboardingCompleted) AppEntryStage.ONBOARDING else AppEntryStage.DASHBOARD
+            val next = nextStageAfterUnlock(s.preferences)
             _state.update {
                 it.copy(
                     securityState = updated,
@@ -882,6 +1239,8 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                     entryStage = next
                 )
             }
+            notifyWidgetsChanged(sessionUnlockedOverride = true)
+            flushPendingWidgetDeepLinkIfDashboard()
         } else {
             val detail = if (updated.isLockedOut()) "Lockout active (${updated.lockoutRemainingSeconds()}s)" else "Incorrect attempt"
             val history = repo.appendLoginHistory(
@@ -899,7 +1258,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 LoginHistoryEntry(method = "Pattern Unlock", status = "Unlocked")
             )
             val s = _state.value
-            val next = if (!s.preferences.onboardingCompleted) AppEntryStage.ONBOARDING else AppEntryStage.DASHBOARD
+            val next = nextStageAfterUnlock(s.preferences)
             _state.update {
                 it.copy(
                     securityState = updated,
@@ -908,6 +1267,8 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                     entryStage = next
                 )
             }
+            notifyWidgetsChanged(sessionUnlockedOverride = true)
+            flushPendingWidgetDeepLinkIfDashboard()
         } else {
             val history = repo.appendLoginHistory(
                 LoginHistoryEntry(method = "Pattern Unlock", status = "Failed")
@@ -922,7 +1283,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             LoginHistoryEntry(method = "Biometric Unlock", status = "Unlocked")
         )
         val s = _state.value
-        val next = if (!s.preferences.onboardingCompleted) AppEntryStage.ONBOARDING else AppEntryStage.DASHBOARD
+        val next = nextStageAfterUnlock(s.preferences)
         _state.update {
             it.copy(
                 loginHistory = history,
@@ -930,6 +1291,14 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 entryStage = next
             )
         }
+        notifyWidgetsChanged(sessionUnlockedOverride = true)
+        flushPendingWidgetDeepLinkIfDashboard()
+    }
+
+    private fun nextStageAfterUnlock(preferences: AppPreferences): AppEntryStage = when {
+        !preferences.onboardingCompleted -> AppEntryStage.ONBOARDING
+        preferences.postSetupIntroPending && !preferences.postSetupIntroCompleted -> AppEntryStage.POST_SETUP_INTRO
+        else -> AppEntryStage.DASHBOARD
     }
 
     fun signOutKeepLocalData() {
@@ -948,10 +1317,12 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         phoneCountdownJob?.cancel()
         mfaChallengeCountdownJob?.cancel()
         mfaEnrollCountdownJob?.cancel()
+        pinRecoveryCountdownJob?.cancel()
         phoneMfaService.clearTransientTokens()
         _phoneAuthState.value = PhoneAuthUiState()
         _mfaChallengeState.value = null
         _mfaEnrollState.value = MfaEnrollUiState()
+        _pinRecoveryState.value = PinRecoveryUiState()
         _enrolledMfaFactors.value = emptyList()
         _firebaseUserSignedIn.value = false
         repo.clearAuthSession()
@@ -970,25 +1341,61 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 snackbarMessage = "Signed out. Local records remain saved on this device."
             )
         }
+        pendingWidgetDeepLink = null
+        notifyWidgetsChanged(sessionUnlockedOverride = false)
     }
+
+    fun finalizeOnboarding(
+        profile: ClassProfile,
+        preferences: AppPreferences,
+        useDefaultTimetable: Boolean
+    ): Boolean = persistOnboardingCompletion(
+        profile = profile,
+        preferences = preferences,
+        useDefaultTimetable = useDefaultTimetable,
+        advanceToDashboard = false
+    )
 
     fun completeOnboarding(
         profile: ClassProfile,
         preferences: AppPreferences,
         useDefaultTimetable: Boolean
     ) {
+        persistOnboardingCompletion(
+            profile = profile,
+            preferences = preferences,
+            useDefaultTimetable = useDefaultTimetable,
+            advanceToDashboard = true
+        )
+    }
+
+    private fun persistOnboardingCompletion(
+        profile: ClassProfile,
+        preferences: AppPreferences,
+        useDefaultTimetable: Boolean,
+        advanceToDashboard: Boolean
+    ): Boolean {
         val s = _state.value
-        val bioReady = s.biometricStatus == BiometricHardwareStatus.READY
-        if (!preferences.termsAccepted || !preferences.privacyAccepted) {
-            _state.update { it.copy(snackbarMessage = "Please accept Terms & Privacy Policy before finishing.") }
-            return
-        }
-        if (!s.securityState.isMandatoryRequirementSatisfied(bioReady)) {
-            _state.update { it.copy(snackbarMessage = "Complete required PIN and biometric setup first.") }
-            return
+        val missing = OnboardingValidation.missingRequirementsForCompletion(
+            profile = profile,
+            termsAccepted = preferences.termsAccepted,
+            privacyAccepted = preferences.privacyAccepted,
+            security = s.securityState,
+            biometricStatus = s.biometricStatus
+        )
+        if (missing.isNotEmpty()) {
+            _state.update { it.copy(snackbarMessage = missing.first().message) }
+            return false
         }
         repo.saveProfile(profile)
-        val newPrefs = preferences.copy(onboardingCompleted = true, onboardingStepIndex = 6)
+        val introAlreadyCompleted = s.preferences.postSetupIntroCompleted
+        val introPending = !introAlreadyCompleted
+        val newPrefs = preferences.copy(
+            onboardingCompleted = true,
+            onboardingStepIndex = 6,
+            postSetupIntroPending = introPending,
+            postSetupIntroCompleted = introAlreadyCompleted
+        )
         repo.savePreferences(newPrefs)
         repo.setMigrationConfirmed(true)
         val newPeriods = if (useDefaultTimetable && s.periods.isEmpty()) {
@@ -996,18 +1403,61 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         } else {
             s.periods
         }
+        val nextStage = when {
+            !advanceToDashboard -> s.entryStage
+            introPending -> AppEntryStage.POST_SETUP_INTRO
+            else -> AppEntryStage.DASHBOARD
+        }
         _state.update {
             it.copy(
-                entryStage = AppEntryStage.DASHBOARD,
+                entryStage = nextStage,
                 migrationConfirmed = true,
                 sessionUnlockedInMemory = true,
                 profile = profile,
                 preferences = newPrefs,
                 periods = newPeriods,
-                snackbarMessage = "Workspace ready for ${profile.classLabel}"
+                snackbarMessage = if (nextStage == AppEntryStage.DASHBOARD) {
+                    "Workspace ready for ${profile.classLabel}"
+                } else {
+                    it.snackbarMessage
+                }
             )
         }
-        recordActivity("Completed setup", "${profile.classLabel}${if (useDefaultTimetable && s.periods.isEmpty()) " • 8-period template" else ""}")
+        if (nextStage == AppEntryStage.DASHBOARD) {
+            recordActivity("Completed setup", "${profile.classLabel}${if (useDefaultTimetable && s.periods.isEmpty()) " • 8-period template" else ""}")
+        }
+        return true
+    }
+
+    /**
+     * Completes the one-time post-setup intro experience and enters the Home dashboard.
+     * Idempotent so repeated taps or process recreation never duplicate activity logs or re-run setup.
+     */
+    fun completePostSetupIntro() {
+        val s = _state.value
+        if (s.entryStage == AppEntryStage.DASHBOARD && s.preferences.postSetupIntroCompleted) {
+            return
+        }
+        val updatedPrefs = s.preferences.copy(
+            onboardingCompleted = true,
+            onboardingStepIndex = 6,
+            postSetupIntroPending = false,
+            postSetupIntroCompleted = true
+        )
+        repo.savePreferences(updatedPrefs)
+        _state.update {
+            it.copy(
+                entryStage = AppEntryStage.DASHBOARD,
+                sessionUnlockedInMemory = true,
+                preferences = updatedPrefs,
+                snackbarMessage = "Workspace ready for ${s.profile.classLabel}"
+            )
+        }
+        if (!s.preferences.postSetupIntroCompleted) {
+            recordActivity("Completed setup", s.profile.classLabel)
+        }
+        notifyWidgetsChanged(sessionUnlockedOverride = true)
+        flushPendingWidgetDeepLinkIfDashboard()
     }
 
     fun loadSampleClass() {
@@ -1039,6 +1489,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             )
         }
         recordActivity("Loaded sample class", "12 students • 6 faculty • 18 days")
+        notifyWidgetsChanged()
     }
 
     fun selectTab(tab: AppDestination) {
@@ -1060,29 +1511,80 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         _state.update { it.copy(snackbarMessage = null) }
     }
 
+    fun emitFeedback(
+        text: String,
+        severity: FeedbackSeverity = FeedbackSeverityMapper.fromMessageText(text),
+        presentation: FeedbackPresentation = FeedbackPresentation.TOAST,
+        actionLabel: String? = null,
+        actionType: FeedbackActionType = FeedbackActionType.NONE,
+        dedupeKey: String = ""
+    ) {
+        val msg = FeedbackMessage(
+            text = text,
+            severity = severity,
+            presentation = presentation,
+            actionLabel = actionLabel,
+            actionType = actionType,
+            dedupeKey = dedupeKey
+        )
+        val shown = feedbackQueue.enqueue(msg)
+        _currentFeedback.value = shown
+    }
+
+    fun dismissCurrentFeedback() {
+        _currentFeedback.value = feedbackQueue.dismissCurrent()
+    }
+
+    fun performFeedbackAction(actionType: FeedbackActionType) {
+        dismissCurrentFeedback()
+        when (actionType) {
+            FeedbackActionType.UNDO_HOLIDAY -> undoDeleteHoliday()
+            FeedbackActionType.UNDO_STUDENT -> undoDeleteStudent()
+            FeedbackActionType.UNDO_FACULTY -> undoDeleteFaculty()
+            FeedbackActionType.UNDO_ATTENDANCE -> undoLastAttendanceSave()
+            FeedbackActionType.RETRY_NETWORK -> {
+                refreshNetworkStatus()
+                emitFeedback("Checking network connection…", FeedbackSeverity.INFO, dedupeKey = "net_check")
+            }
+            FeedbackActionType.OPEN_EXPORT -> openSecondary(SecondaryRoute.EXPORT)
+            FeedbackActionType.NONE -> Unit
+        }
+    }
+
+    fun isBannerVisible(bannerId: String, conditionActive: Boolean, conditionSignature: String): Boolean =
+        dismissedBanners.isVisible(bannerId, conditionActive, conditionSignature)
+
+    fun dismissBanner(bannerId: String, conditionSignature: String) {
+        dismissedBanners.dismiss(bannerId, conditionSignature)
+        _bannerRevision.update { it + 1 }
+    }
+
     // --- Profile & Preferences ---
     fun updateProfile(profile: ClassProfile, avatarChanged: Boolean = false) {
         repo.saveProfile(profile)
         _state.update {
             it.copy(
                 profile = profile,
-                avatarVersion = if (avatarChanged) it.avatarVersion + 1 else it.avatarVersion,
-                snackbarMessage = "Profile updated"
+                avatarVersion = if (avatarChanged) it.avatarVersion + 1 else it.avatarVersion
             )
         }
+        emitFeedback("Profile updated", FeedbackSeverity.SUCCESS, dedupeKey = "profile_updated")
         recordActivity("Updated class profile", profile.classLabel)
+        notifyWidgetsChanged()
     }
 
     fun setThemeMode(mode: ThemeMode) {
         val updated = _state.value.preferences.copy(themeModeName = mode.name)
         repo.savePreferences(updated)
         _state.update { it.copy(preferences = updated) }
+        notifyWidgetsChanged()
     }
 
     fun setAccentOption(accent: AccentOption) {
         val updated = _state.value.preferences.copy(accentName = accent.name)
         repo.savePreferences(updated)
         _state.update { it.copy(preferences = updated) }
+        notifyWidgetsChanged()
     }
 
     fun setAnimationMode(mode: AnimationMode) {
@@ -1113,27 +1615,33 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         val updated = _state.value.preferences.copy(lowAttendanceThreshold = threshold.coerceIn(50, 95))
         repo.savePreferences(updated)
         _state.update { it.copy(preferences = updated) }
+        notifyWidgetsChanged()
     }
 
     fun updatePreferences(transform: AppPreferences.() -> AppPreferences) {
         val updated = _state.value.preferences.transform()
         repo.savePreferences(updated)
         _state.update { it.copy(preferences = updated) }
+        notifyWidgetsChanged()
     }
 
     fun setAiCompanion(style: CompanionStyle) {
         updatePreferences { copy(aiCompanionId = style.id) }
-        _state.update {
-            it.copy(
-                snackbarMessage = if (style.isEnabled) "${style.displayName} selected as companion"
-                else "Floating assistant hidden"
-            )
-        }
+        emitFeedback(
+            text = if (style.isEnabled) "${style.displayName} selected as companion"
+            else "Floating assistant hidden",
+            severity = FeedbackSeverity.INFO,
+            dedupeKey = "ai_companion"
+        )
     }
 
     fun setBackupReminder(frequency: BackupReminderFrequency) {
         updatePreferences { copy(backupReminderFrequency = frequency.id) }
-        _state.update { it.copy(snackbarMessage = "Backup reminder set to ${frequency.label}") }
+        emitFeedback(
+            text = "Backup reminder set to ${frequency.label}",
+            severity = FeedbackSeverity.INFO,
+            dedupeKey = "backup_reminder"
+        )
     }
 
     fun refreshStorage() {
@@ -1145,12 +1653,12 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         val freed = repo.clearExportCache(getApplication())
         val updated = repo.measureStorage(getApplication())
         val formatted = com.attendx.nova.data.StorageCalculator.formatByteSize(freed)
-        _state.update {
-            it.copy(
-                storageBreakdown = updated,
-                snackbarMessage = "Cleared export cache ($formatted freed)"
-            )
-        }
+        _state.update { it.copy(storageBreakdown = updated) }
+        emitFeedback(
+            text = "Cleared export cache ($formatted freed)",
+            severity = FeedbackSeverity.SUCCESS,
+            dedupeKey = "cache_clear"
+        )
     }
 
     // --- Attendance Marking ---
@@ -1181,7 +1689,11 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
     fun markStudent(studentId: String, status: AttendanceStatus) {
         val current = _state.value
         if (current.activeSession.isLocked) {
-            _state.update { it.copy(snackbarMessage = "Session is locked. Unlock to edit.") }
+            emitFeedback(
+                text = "Session is locked. Unlock to edit.",
+                severity = FeedbackSeverity.WARNING,
+                dedupeKey = "session_locked"
+            )
             return
         }
         val base = (if (current.hasUnsavedDraft) current.draftEntries else current.activeSession.entries).toMutableMap()
@@ -1191,20 +1703,28 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
 
     fun markAll(status: AttendanceStatus) {
         val current = _state.value
-        if (current.activeSession.isLocked) return
+        if (current.activeSession.isLocked) {
+            emitFeedback("Session is locked. Unlock to edit.", FeedbackSeverity.WARNING, dedupeKey = "session_locked")
+            return
+        }
         val updated = current.students.associate { it.id to status }
         _state.update {
             it.copy(
                 draftEntries = updated,
-                hasUnsavedDraft = true,
-                snackbarMessage = "Marked all ${current.students.size} as ${status.label}"
+                hasUnsavedDraft = true
             )
         }
+        emitFeedback(
+            text = "Marked all ${current.students.size} as ${status.label}",
+            severity = FeedbackSeverity.INFO,
+            dedupeKey = "mark_all"
+        )
     }
 
     fun saveAttendanceSession(lock: Boolean) {
         val current = _state.value
         val key = "${current.selectedDate}|${current.selectedPeriodId}"
+        val previous = current.sessions.firstOrNull { it.sessionKey == key }
         val entries = (if (current.hasUnsavedDraft) current.draftEntries else current.activeSession.entries)
             .filterValues { it != AttendanceStatus.UNMARKED }
         val newSession = AttendanceSession(
@@ -1221,13 +1741,43 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 sessions = updatedSessions,
                 draftEntries = entries,
                 hasUnsavedDraft = false,
-                snackbarMessage = if (lock) "Attendance saved & locked" else "Draft saved (${entries.size} marked)"
+                lastSavedSessionKey = key,
+                lastSavedSessionBackup = previous
             )
         }
+        emitFeedback(
+            text = if (lock) "Attendance saved & locked" else "Draft saved (${entries.size} marked)",
+            severity = FeedbackSeverity.SUCCESS,
+            presentation = FeedbackPresentation.SNACKBAR,
+            actionLabel = "Undo",
+            actionType = FeedbackActionType.UNDO_ATTENDANCE,
+            dedupeKey = "att_save"
+        )
         recordActivity(
             title = if (lock) "Locked attendance" else "Saved attendance",
             subtitle = "${current.selectedDate} • ${newSession.presentCount}P ${newSession.absentCount}A ${newSession.onDutyCount}OD"
         )
+        notifyWidgetsChanged()
+    }
+
+    fun undoLastAttendanceSave() {
+        val current = _state.value
+        val key = current.lastSavedSessionKey ?: return
+        val backup = current.lastSavedSessionBackup
+        val restoredSessions = current.sessions.filterNot { it.sessionKey == key } +
+            listOfNotNull(backup)
+        repo.saveSessions(restoredSessions)
+        _state.update {
+            it.copy(
+                sessions = restoredSessions,
+                draftEntries = backup?.entries ?: emptyMap(),
+                hasUnsavedDraft = false,
+                lastSavedSessionKey = null,
+                lastSavedSessionBackup = null
+            )
+        }
+        emitFeedback("Reverted last attendance save", FeedbackSeverity.INFO, dedupeKey = "att_undo")
+        notifyWidgetsChanged()
     }
 
     fun unlockAttendanceSession() {
@@ -1241,10 +1791,11 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             it.copy(
                 sessions = updatedSessions,
                 draftEntries = unlocked.entries,
-                hasUnsavedDraft = false,
-                snackbarMessage = "Session unlocked for editing"
+                hasUnsavedDraft = false
             )
         }
+        emitFeedback("Session unlocked for editing", FeedbackSeverity.INFO, dedupeKey = "att_unlock")
+        notifyWidgetsChanged()
     }
 
     // --- Students CRUD ---
@@ -1275,12 +1826,12 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             _state.value.students + cleaned
         }.sortedBy { it.rollNumber }
         repo.saveStudents(updated)
-        _state.update {
-            it.copy(
-                students = updated,
-                snackbarMessage = if (exists) "Updated ${cleaned.name}" else "Added ${cleaned.name}"
-            )
-        }
+        _state.update { it.copy(students = updated) }
+        emitFeedback(
+            text = if (exists) "Updated ${cleaned.name}" else "Added ${cleaned.name}",
+            severity = FeedbackSeverity.SUCCESS,
+            dedupeKey = "student_save"
+        )
         recordActivity(if (exists) "Updated student" else "Added student", "${cleaned.name} (${cleaned.rollNumber})")
         return null
     }
@@ -1297,8 +1848,25 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         val target = _state.value.students.firstOrNull { it.id == studentId } ?: return
         val updated = _state.value.students.filterNot { it.id == studentId }
         repo.saveStudents(updated)
-        _state.update { it.copy(students = updated, snackbarMessage = "Removed ${target.name} from roster") }
+        _state.update { it.copy(students = updated, lastDeletedStudent = target) }
+        emitFeedback(
+            text = "Removed ${target.name} from roster",
+            severity = FeedbackSeverity.WARNING,
+            presentation = FeedbackPresentation.SNACKBAR,
+            actionLabel = "Undo",
+            actionType = FeedbackActionType.UNDO_STUDENT,
+            dedupeKey = "student_delete"
+        )
         recordActivity("Removed student", target.rollNumber)
+    }
+
+    fun undoDeleteStudent() {
+        val s = _state.value.lastDeletedStudent ?: return
+        if (_state.value.students.any { it.id == s.id }) return
+        val updated = (_state.value.students + s).sortedBy { it.rollNumber }
+        repo.saveStudents(updated)
+        _state.update { it.copy(students = updated, lastDeletedStudent = null) }
+        emitFeedback("Restored ${s.name}", FeedbackSeverity.SUCCESS, dedupeKey = "student_restore")
     }
 
     // --- Faculty CRUD ---
@@ -1331,7 +1899,8 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             exists -> "Updated ${cleaned.name}"
             else -> "Added ${cleaned.name}"
         }
-        _state.update { it.copy(faculty = updated, periods = updatedPeriods, snackbarMessage = msg) }
+        _state.update { it.copy(faculty = updated, periods = updatedPeriods) }
+        emitFeedback(msg, FeedbackSeverity.SUCCESS, dedupeKey = "faculty_save")
         return null
     }
 
@@ -1345,6 +1914,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
 
     fun deleteFaculty(facultyId: String) {
         val target = _state.value.faculty.firstOrNull { it.id == facultyId } ?: return
+        val linkedIds = _state.value.periods.filter { it.facultyId == facultyId }.map { it.id }
         val updated = _state.value.faculty.filterNot { it.id == facultyId }
         repo.saveFaculty(updated)
         val unlinkResult = FacultyLinkSync.unlinkOnFacultyDeleted(_state.value.periods, facultyId)
@@ -1355,11 +1925,51 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             _state.value.periods
         }
         val msg = if (unlinkResult.affectedCount > 0) {
-            "Removed ${target.name} • Kept ${unlinkResult.affectedCount} period(s) with saved name"
+            "Removed ${target.name} • Kept ${unlinkResult.affectedCount} period(s)"
         } else {
             "Removed ${target.name}"
         }
-        _state.update { it.copy(faculty = updated, periods = updatedPeriods, snackbarMessage = msg) }
+        _state.update {
+            it.copy(
+                faculty = updated,
+                periods = updatedPeriods,
+                lastDeletedFaculty = target,
+                lastUnlinkedFacultyPeriodIds = linkedIds
+            )
+        }
+        emitFeedback(
+            text = msg,
+            severity = FeedbackSeverity.WARNING,
+            presentation = FeedbackPresentation.SNACKBAR,
+            actionLabel = "Undo",
+            actionType = FeedbackActionType.UNDO_FACULTY,
+            dedupeKey = "faculty_delete"
+        )
+    }
+
+    fun undoDeleteFaculty() {
+        val target = _state.value.lastDeletedFaculty ?: return
+        val relinkIds = _state.value.lastUnlinkedFacultyPeriodIds.toSet()
+        val updatedFaculty = (_state.value.faculty + target).sortedBy { it.name }
+        repo.saveFaculty(updatedFaculty)
+        val updatedPeriods = if (relinkIds.isNotEmpty()) {
+            val relinked = _state.value.periods.map { p ->
+                if (p.id in relinkIds) p.copy(facultyId = target.id, facultyName = target.name) else p
+            }
+            repo.savePeriods(relinked)
+            relinked
+        } else {
+            _state.value.periods
+        }
+        _state.update {
+            it.copy(
+                faculty = updatedFaculty,
+                periods = updatedPeriods,
+                lastDeletedFaculty = null,
+                lastUnlinkedFacultyPeriodIds = emptyList()
+            )
+        }
+        emitFeedback("Restored ${target.name}", FeedbackSeverity.SUCCESS, dedupeKey = "faculty_restore")
     }
 
     // --- Timetable Periods CRUD ---
@@ -1389,14 +1999,22 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             _state.value.periods + cleanedPeriod
         }).sortedWith(compareBy({ it.dayOfWeek }, { it.startMinutes }))
         repo.savePeriods(updated)
-        _state.update { it.copy(periods = updated, snackbarMessage = if (exists) "Updated ${cleanedPeriod.subject}" else "Added ${cleanedPeriod.subject}") }
+        _state.update { it.copy(periods = updated) }
+        emitFeedback(
+            text = if (exists) "Updated ${cleanedPeriod.subject}" else "Added ${cleanedPeriod.subject}",
+            severity = FeedbackSeverity.SUCCESS,
+            dedupeKey = "period_save"
+        )
+        notifyWidgetsChanged()
         return null
     }
 
     fun deletePeriod(periodId: String) {
         val updated = _state.value.periods.filterNot { it.id == periodId }
         repo.savePeriods(updated)
-        _state.update { it.copy(periods = updated, snackbarMessage = "Period removed") }
+        _state.update { it.copy(periods = updated) }
+        emitFeedback("Period removed", FeedbackSeverity.INFO, dedupeKey = "period_delete")
+        notifyWidgetsChanged()
     }
 
     // --- Holidays CRUD ---
@@ -1410,7 +2028,13 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             _state.value.holidays + holiday
         }).sortedBy { it.dateIso }
         repo.saveHolidays(updated)
-        _state.update { it.copy(holidays = updated, snackbarMessage = if (exists) "Updated holiday" else "Added ${holiday.name}") }
+        _state.update { it.copy(holidays = updated) }
+        emitFeedback(
+            text = if (exists) "Updated holiday" else "Added ${holiday.name}",
+            severity = FeedbackSeverity.SUCCESS,
+            dedupeKey = "holiday_save"
+        )
+        notifyWidgetsChanged()
         return null
     }
 
@@ -1421,17 +2045,27 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         _state.update {
             it.copy(
                 holidays = updated,
-                lastDeletedHoliday = target,
-                snackbarMessage = "Deleted ${target.name}"
+                lastDeletedHoliday = target
             )
         }
+        emitFeedback(
+            text = "Deleted ${target.name}",
+            severity = FeedbackSeverity.WARNING,
+            presentation = FeedbackPresentation.SNACKBAR,
+            actionLabel = "Undo",
+            actionType = FeedbackActionType.UNDO_HOLIDAY,
+            dedupeKey = "holiday_delete"
+        )
+        notifyWidgetsChanged()
     }
 
     fun undoDeleteHoliday() {
         val h = _state.value.lastDeletedHoliday ?: return
         val updated = (_state.value.holidays + h).sortedBy { it.dateIso }
         repo.saveHolidays(updated)
-        _state.update { it.copy(holidays = updated, lastDeletedHoliday = null, snackbarMessage = "Restored ${h.name}") }
+        _state.update { it.copy(holidays = updated, lastDeletedHoliday = null) }
+        emitFeedback("Restored ${h.name}", FeedbackSeverity.SUCCESS, dedupeKey = "holiday_restore")
+        notifyWidgetsChanged()
     }
 
     // --- Export, Backup & Restore ---
@@ -1443,7 +2077,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         )
         val cm = getApplication<Application>().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("AttendX Report", text))
-        _state.update { it.copy(snackbarMessage = "${format.label} report copied to clipboard") }
+        emitFeedback("${format.label} report copied to clipboard", FeedbackSeverity.INFO, dedupeKey = "report_copy")
     }
 
     fun shareExportReport(format: ExportFormat, scope: ExportScope, note: String) {
@@ -1453,12 +2087,21 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             val file = ReportExporter.exportToFile(ctx, format, scope, s.profile, s.students, s.sessions, note)
             val shared = ReportExporter.shareFile(ctx, file, format.mimeType, "AttendX Nova Report (${scope.label})")
             if (!shared) {
-                Toast.makeText(ctx, "No app available to share ${format.label}", Toast.LENGTH_SHORT).show()
+                emitFeedback(
+                    text = "No app available to open ${format.label} report",
+                    severity = FeedbackSeverity.WARNING,
+                    dedupeKey = "export_no_app"
+                )
             } else {
+                emitFeedback("${format.label} report ready to share", FeedbackSeverity.SUCCESS, dedupeKey = "export_ready")
                 recordActivity("Exported ${format.label} report", scope.label)
             }
         } catch (e: Exception) {
-            _state.update { it.copy(snackbarMessage = "Export failed: ${e.message ?: "unknown error"}") }
+            emitFeedback(
+                text = "Export failed: ${e.message ?: "unknown error"}",
+                severity = FeedbackSeverity.ERROR,
+                dedupeKey = "export_fail"
+            )
         }
     }
 
@@ -1500,11 +2143,17 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
             refreshStorage()
             val shared = ReportExporter.shareFile(ctx, file, "application/json", "AttendX Nova Backup")
             if (!shared) {
-                _state.update { it.copy(snackbarMessage = "Backup saved locally (${file.name}), no share app found") }
+                emitFeedback(
+                    text = "Backup saved locally (${file.name}), no share app found",
+                    severity = FeedbackSeverity.WARNING,
+                    dedupeKey = "backup_no_app"
+                )
+            } else {
+                emitFeedback("Backup exported (${file.name})", FeedbackSeverity.SUCCESS, dedupeKey = "backup_ok")
             }
             recordActivity("Created backup", "${_state.value.students.size} students • ${_state.value.sessions.size} sessions")
         } catch (e: Exception) {
-            _state.update { it.copy(snackbarMessage = "Backup failed: ${e.message}") }
+            emitFeedback("Backup failed: ${e.message ?: "unknown error"}", FeedbackSeverity.ERROR, dedupeKey = "backup_fail")
         }
     }
 
@@ -1527,12 +2176,12 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         val data = _state.value.pendingRestoreData ?: return
         val committed = repo.saveAllForRestore(data)
         if (!committed) {
-            _state.update {
-                it.copy(
-                    pendingRestoreData = null,
-                    snackbarMessage = "Restore failed while writing local storage. Current data unchanged."
-                )
-            }
+            _state.update { it.copy(pendingRestoreData = null) }
+            emitFeedback(
+                text = "Restore failed while writing local storage. Current data unchanged.",
+                severity = FeedbackSeverity.ERROR,
+                dedupeKey = "restore_fail"
+            )
             return
         }
         val today = LocalDate.now()
@@ -1549,10 +2198,14 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 selectedDate = today,
                 selectedPeriodId = "daily",
                 draftEntries = todayEntries,
-                hasUnsavedDraft = false,
-                snackbarMessage = "Restored ${data.students.size} students & ${data.sessions.size} sessions"
+                hasUnsavedDraft = false
             )
         }
+        emitFeedback(
+            text = "Restored ${data.students.size} students & ${data.sessions.size} sessions",
+            severity = FeedbackSeverity.SUCCESS,
+            dedupeKey = "restore_ok"
+        )
         recordBackupEvent(
             action = "RESTORE",
             studentsCount = data.students.size,
@@ -1561,6 +2214,7 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
         )
         refreshStorage()
         recordActivity("Restored backup", "${data.students.size} students • ${data.sessions.size} sessions")
+        notifyWidgetsChanged()
     }
 
     fun endSemesterResetSessions() {
@@ -1570,10 +2224,11 @@ class AttendXViewModel(application: Application) : AndroidViewModel(application)
                 sessions = emptyList(),
                 draftEntries = emptyMap(),
                 hasUnsavedDraft = false,
-                activities = listOf(ActivityEntry(title = "Started new semester", subtitle = "Attendance logs archived/cleared")),
-                snackbarMessage = "Attendance sessions cleared for new semester"
+                activities = listOf(ActivityEntry(title = "Started new semester", subtitle = "Attendance logs archived/cleared"))
             )
         }
+        notifyWidgetsChanged()
+        emitFeedback("Attendance sessions cleared for new semester", FeedbackSeverity.SUCCESS, dedupeKey = "end_semester")
         refreshStorage()
     }
 

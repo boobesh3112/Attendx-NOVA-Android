@@ -6,6 +6,8 @@ import com.attendx.nova.model.AuthMode
 import com.attendx.nova.model.AuthResult
 import com.attendx.nova.model.AuthSession
 import com.attendx.nova.model.MfaFactorInfo
+import com.attendx.nova.model.PinRecoveryAuthResult
+import com.attendx.nova.model.PinRecoveryMethod
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseException
@@ -104,6 +106,9 @@ class FirebasePhoneAndMfaService(
     @Volatile
     private var mfaEnrollResendToken: PhoneAuthProvider.ForceResendingToken? = null
 
+    @Volatile
+    private var recoveryResendToken: PhoneAuthProvider.ForceResendingToken? = null
+
     private fun resolveAuth(): FirebaseAuth? {
         return try {
             if (FirebaseApp.getApps(appContext).isEmpty()) {
@@ -143,6 +148,7 @@ class FirebasePhoneAndMfaService(
         phoneResendToken = null
         mfaChallengeResendToken = null
         mfaEnrollResendToken = null
+        recoveryResendToken = null
         pendingResolver = null
     }
 
@@ -190,6 +196,10 @@ class FirebasePhoneAndMfaService(
             ) {
                 phoneResendToken = token
                 onEvent(SmsCodeDispatchEvent.CodeSent(verificationId))
+            }
+
+            override fun onCodeAutoRetrievalTimeOut(verificationId: String) {
+                Log.i(TAG, "SMS auto-retrieval timed out; manual 6-digit code entry remains available.")
             }
         }
 
@@ -491,6 +501,125 @@ class FirebasePhoneAndMfaService(
         }
     }
 
+    /**
+     * Sends an SMS verification code strictly to the signed-in user's linked phone number
+     * for local Forgot-PIN recovery reauthentication. Never logs phone numbers or codes.
+     */
+    fun sendRecoveryVerificationCode(
+        context: Context,
+        expectedUid: String,
+        isResend: Boolean,
+        onEvent: (SmsCodeDispatchEvent) -> Unit
+    ) {
+        if (!isOnlineProvider()) {
+            onEvent(SmsCodeDispatchEvent.Failed("You appear to be offline. Connect to the internet to receive an SMS code."))
+            return
+        }
+        val activity = context.findActivity()
+        if (activity == null) {
+            onEvent(SmsCodeDispatchEvent.Failed("Unable to launch SMS verification right now."))
+            return
+        }
+        val auth = resolveAuth()
+        if (auth == null) {
+            onEvent(SmsCodeDispatchEvent.Failed("Phone verification is not configured on this device."))
+            return
+        }
+        val currentUser = auth.currentUser
+        if (currentUser == null || expectedUid.isBlank() || currentUser.uid != expectedUid) {
+            onEvent(SmsCodeDispatchEvent.Failed("Your phone session expired. Sign in again to verify your identity."))
+            return
+        }
+        val linkedPhone = currentUser.phoneNumber?.trim().orEmpty()
+        if (linkedPhone.isBlank()) {
+            onEvent(SmsCodeDispatchEvent.Failed("No verified phone number is linked to this account."))
+            return
+        }
+
+        val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+            override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+                // Require explicit OTP or manual confirmation without leaking tokens
+                Log.i(TAG, "Recovery SMS auto-retrieval available; awaiting confirmation.")
+            }
+
+            override fun onVerificationFailed(e: FirebaseException) {
+                Log.w(TAG, "Recovery SMS dispatch failed: ${e::class.java.simpleName}")
+                onEvent(SmsCodeDispatchEvent.Failed(friendlyPhoneError(e)))
+            }
+
+            override fun onCodeSent(
+                verificationId: String,
+                token: PhoneAuthProvider.ForceResendingToken
+            ) {
+                recoveryResendToken = token
+                onEvent(SmsCodeDispatchEvent.CodeSent(verificationId))
+            }
+
+            override fun onCodeAutoRetrievalTimeOut(verificationId: String) {
+                Log.i(TAG, "Recovery SMS auto-retrieval timed out; manual entry remains available.")
+            }
+        }
+
+        val builder = PhoneAuthOptions.newBuilder(auth)
+            .setPhoneNumber(linkedPhone)
+            .setTimeout(SMS_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .setActivity(activity)
+            .setCallbacks(callbacks)
+        if (isResend) {
+            recoveryResendToken?.let { builder.setForceResendingToken(it) }
+        }
+        PhoneAuthProvider.verifyPhoneNumber(builder.build())
+    }
+
+    /** Reauthenticates the linked phone Firebase user via SMS OTP for Forgot-PIN recovery. */
+    suspend fun verifyRecoverySmsCode(
+        expectedUid: String,
+        verificationId: String,
+        smsCode: String
+    ): PinRecoveryAuthResult {
+        val codeErr = ProfileValidation.validateOtpCode(smsCode)
+        if (codeErr != null) return PinRecoveryAuthResult.Failed(codeErr)
+        if (verificationId.isBlank()) {
+            return PinRecoveryAuthResult.Failed("Request an SMS verification code first.")
+        }
+        if (!isOnlineProvider()) return PinRecoveryAuthResult.Offline()
+        val auth = resolveAuth()
+            ?: return PinRecoveryAuthResult.Unavailable("Authentication service is unavailable on this device.")
+        val currentUser = auth.currentUser
+            ?: return PinRecoveryAuthResult.SessionExpired("Your phone session expired. Sign in again to verify your identity.")
+        if (expectedUid.isBlank() || currentUser.uid != expectedUid) {
+            return PinRecoveryAuthResult.Failed("The active phone session does not match this workspace account.")
+        }
+        return try {
+            val credential = PhoneAuthProvider.getCredential(verificationId, smsCode.trim())
+            val res = currentUser.reauthenticateAndRetrieveData(credential).await()
+            recoveryResendToken = null
+            if (res.user?.uid != expectedUid) {
+                PinRecoveryAuthResult.Failed("Verification did not match this workspace account.")
+            } else {
+                PinRecoveryAuthResult.Verified(PinRecoveryMethod.PHONE_SMS_REAUTH)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: FirebaseTooManyRequestsException) {
+            PinRecoveryAuthResult.Throttled()
+        } catch (_: FirebaseNetworkException) {
+            PinRecoveryAuthResult.Offline()
+        } catch (_: FirebaseAuthInvalidCredentialsException) {
+            PinRecoveryAuthResult.Failed("Invalid or expired SMS code. Please check the code and try again.")
+        } catch (e: FirebaseAuthException) {
+            Log.w(TAG, "Recovery SMS reauth error (${e.errorCode})")
+            when (e.errorCode) {
+                "ERROR_USER_TOKEN_EXPIRED", "ERROR_INVALID_USER_TOKEN" ->
+                    PinRecoveryAuthResult.SessionExpired("Your phone session expired. Sign in again to verify your identity.")
+                "ERROR_TOO_MANY_REQUESTS" -> PinRecoveryAuthResult.Throttled()
+                else -> PinRecoveryAuthResult.Failed(friendlyPhoneError(e))
+            }
+        } catch (_: Exception) {
+            PinRecoveryAuthResult.Failed("SMS verification failed. Please try again.")
+        }
+    }
+
     private fun FirebaseUser.extractSmsFactors(): List<MfaFactorInfo> {
         return multiFactor.enrolledFactors.mapNotNull { info ->
             val phone = info as? PhoneMultiFactorInfo ?: return@mapNotNull null
@@ -535,7 +664,7 @@ class FirebasePhoneAndMfaService(
         describePhoneServerError(rawMsg, projectId)?.let { return it }
         if (e is FirebaseAuthException) {
             return when (e.errorCode) {
-                "ERROR_INVALID_PHONE_NUMBER" -> "Enter a valid phone number with country code (e.g., +919876543210)."
+                "ERROR_INVALID_PHONE_NUMBER" -> "Enter a valid phone number for the selected country."
                 "ERROR_INVALID_VERIFICATION_CODE" -> "That 6-digit SMS code is incorrect. Please check and try again."
                 "ERROR_SESSION_EXPIRED" -> "The verification code expired. Request a new SMS code."
                 "ERROR_QUOTA_EXCEEDED" -> "SMS verification quota exceeded for this project. Try again later."

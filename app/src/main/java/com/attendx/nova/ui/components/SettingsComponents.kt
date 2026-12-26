@@ -84,9 +84,7 @@ fun SettingsSubpageScaffold(
     content: LazyListScope.() -> Unit
 ) {
     val ext = LocalAttendXColors.current
-    val animMode = LocalAnimationMode.current
-    var visible by remember { mutableStateOf(animMode == AnimationMode.OFF) }
-    LaunchedEffect(Unit) { visible = true }
+    val reveal = rememberRevealRegistry(testTag)
 
     Column(
         modifier = Modifier
@@ -138,18 +136,14 @@ fun SettingsSubpageScaffold(
             }
         }
 
-        AnimatedVisibility(
-            visible = visible,
-            enter = if (animMode == AnimationMode.OFF) fadeIn(tween(0))
-            else fadeIn(tween(200)) + slideInVertically(tween(220)) { it / 18 }
-        ) {
-            LazyColumn(
-                contentPadding = contentPadding,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-                content = content
-            )
-        }
+        LazyColumn(
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .blurScrollReveal("${testTag}_body", 0, reveal),
+            content = content
+        )
     }
 }
 
@@ -210,14 +204,15 @@ fun SettingsHubRowCard(
     statusText: String? = null,
     statusColor: Color = accent,
     testTag: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val ext = LocalAttendXColors.current
     GlassCard(
         cornerRadius = 18.dp,
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         onClick = onClick,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .testTag(testTag)
             .semantics { contentDescription = "$title. $subtitle${if (statusText != null) ". $statusText" else ""}" }

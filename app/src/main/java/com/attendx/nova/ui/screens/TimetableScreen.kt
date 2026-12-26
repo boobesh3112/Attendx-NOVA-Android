@@ -51,6 +51,10 @@ import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.PrimaryPillButton
 import com.attendx.nova.ui.components.ProgressBarTrack
 import com.attendx.nova.ui.components.StatusPill
+import com.attendx.nova.ui.components.blurScrollReveal
+import com.attendx.nova.ui.components.novaPressFeedback
+import com.attendx.nova.ui.components.rememberNovaInteractionSource
+import com.attendx.nova.ui.components.rememberRevealRegistry
 import com.attendx.nova.ui.theme.LocalAttendXColors
 import com.attendx.nova.ui.theme.MonoNumericStyle
 import com.attendx.nova.ui.theme.StatusLeave
@@ -69,6 +73,7 @@ fun TimetableScreen(
     contentPadding: PaddingValues
 ) {
     val ext = LocalAttendXColors.current
+    val reveal = rememberRevealRegistry("timetable_screen")
     val today = remember { LocalDate.now() }
     val nowTime = remember { LocalTime.now() }
     var selectedDay by remember { mutableIntStateOf(today.dayOfWeek.value.coerceIn(1, 6)) }
@@ -95,9 +100,11 @@ fun TimetableScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        item {
+        item(key = "tt_header") {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .blurScrollReveal("tt_header", 0, reveal),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -120,18 +127,27 @@ fun TimetableScreen(
         }
 
         // Day selector strip
-        item {
+        item(key = "tt_day_strip") {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .blurScrollReveal("tt_day_strip", 1, reveal),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 days.forEach { (value, label) ->
                     val selected = selectedDay == value
                     val isToday = value == today.dayOfWeek.value
+                    val dayInteraction = rememberNovaInteractionSource()
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .height(54.dp)
+                            .novaPressFeedback(
+                                interactionSource = dayInteraction,
+                                pressedScale = 0.94f,
+                                glowColor = ext.accent,
+                                playHapticOnPress = true
+                            )
                             .clip(RoundedCornerShape(14.dp))
                             .background(if (selected) ext.accentContainer else ext.glassSurface)
                             .border(
@@ -143,7 +159,10 @@ fun TimetableScreen(
                                 },
                                 RoundedCornerShape(14.dp)
                             )
-                            .clickable { selectedDay = value },
+                            .clickable(
+                                interactionSource = dayInteraction,
+                                indication = null
+                            ) { selectedDay = value },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -165,27 +184,31 @@ fun TimetableScreen(
         }
 
         if (dayPeriods.isEmpty()) {
-            item {
-                EmptyStateCard(
-                    icon = Icons.Rounded.CalendarMonth,
-                    title = "No periods scheduled",
-                    message = "Add periods or breaks for this day to enable live current-class tracking on your dashboard.",
-                    actionLabel = "Add Period",
-                    onAction = { showAddForm = true }
-                )
+            item(key = "tt_empty_$selectedDay") {
+                Box(modifier = Modifier.blurScrollReveal("tt_empty_$selectedDay", 2, reveal)) {
+                    EmptyStateCard(
+                        icon = Icons.Rounded.CalendarMonth,
+                        title = "No periods scheduled",
+                        message = "Add periods or breaks for this day to enable live current-class tracking on your dashboard.",
+                        actionLabel = "Add Period",
+                        onAction = { showAddForm = true }
+                    )
+                }
             }
         } else {
             items(dayPeriods, key = { it.id }) { period ->
                 val isTodaySelected = selectedDay == today.dayOfWeek.value
                 val isLive = isTodaySelected && !period.isBreak && period.isActiveNow(nowTime)
                 val isDone = isTodaySelected && !period.isBreak && period.isCompleted(nowTime)
+                val periodIdx = dayPeriods.indexOf(period).coerceAtLeast(0)
 
                 if (period.isBreak) {
                     GlassCard(
                         cornerRadius = 14.dp,
                         containerColor = ext.subtleFill,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                        onClick = { editingPeriod = period }
+                        onClick = { editingPeriod = period },
+                        modifier = Modifier.blurScrollReveal("tt_period_${period.id}", periodIdx + 2, reveal)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -208,7 +231,8 @@ fun TimetableScreen(
                     GlassCard(
                         borderColor = if (isLive) periodColor else periodColor.copy(alpha = 0.35f),
                         containerColor = if (isLive) ext.glassSurfaceElevated else ext.glassSurface,
-                        contentPadding = PaddingValues(14.dp)
+                        contentPadding = PaddingValues(14.dp),
+                        modifier = Modifier.blurScrollReveal("tt_period_${period.id}", periodIdx + 2, reveal)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

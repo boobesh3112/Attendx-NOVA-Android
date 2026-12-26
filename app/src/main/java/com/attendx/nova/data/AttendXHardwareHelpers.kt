@@ -32,20 +32,20 @@ import java.util.Locale
 
 enum class BiometricHardwareStatus(val label: String, val detail: String) {
     READY(
-        label = "Hardware Ready",
-        detail = "Android reports enrolled biometrics, though app-lock integration is deferred."
+        label = "Ready",
+        detail = "Biometric unlock is supported and enrolled on this device. Your app PIN remains the fallback."
     ),
     NOT_ENROLLED(
         label = "Not Enrolled",
-        detail = "No fingerprint or face template is enrolled in Android Settings."
+        detail = "Biometric hardware is available, but no fingerprint or face is enrolled yet. You can continue using your app PIN and enable biometrics later in Security settings."
     ),
     UNSUPPORTED(
         label = "Unavailable",
-        detail = "This device does not report biometric authentication hardware."
+        detail = "Biometrics aren’t available on this device. You can continue using your app PIN."
     ),
     UNKNOWN(
-        label = "Not Verified",
-        detail = "Biometric hardware status requires Android 10 (API 29) or newer."
+        label = "Unavailable",
+        detail = "Biometrics aren’t available on this device. You can continue using your app PIN."
     )
 }
 
@@ -93,7 +93,8 @@ object DeviceCapabilities {
                     BiometricManager.BIOMETRIC_SUCCESS -> BiometricHardwareStatus.READY
                     BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> BiometricHardwareStatus.NOT_ENROLLED
                     BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE,
-                    BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> BiometricHardwareStatus.UNSUPPORTED
+                    BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE,
+                    BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED -> BiometricHardwareStatus.UNSUPPORTED
                     else -> BiometricHardwareStatus.UNKNOWN
                 }
             } catch (_: Exception) {

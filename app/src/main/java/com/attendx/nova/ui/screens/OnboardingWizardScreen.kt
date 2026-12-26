@@ -41,7 +41,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -79,13 +78,19 @@ import androidx.compose.ui.unit.sp
 import com.attendx.nova.data.AuthProfilePrefillHelper
 import com.attendx.nova.data.BiometricHardwareStatus
 import com.attendx.nova.data.CompanionStyle
+import com.attendx.nova.data.OnboardingMissingRequirement
+import com.attendx.nova.data.OnboardingValidation
 import com.attendx.nova.data.ProfileValidation
 import com.attendx.nova.model.AppPreferences
 import com.attendx.nova.model.AuthSession
 import com.attendx.nova.model.ClassProfile
 import com.attendx.nova.model.SecuritySetupState
+import com.attendx.nova.ui.components.AttendXInlineError
+import com.attendx.nova.ui.components.AttendXModalDialog
+import com.attendx.nova.ui.components.FeedbackSeverity
 import com.attendx.nova.ui.components.GlassCard
 import com.attendx.nova.ui.components.StatusPill
+import com.attendx.nova.ui.components.fieldValidationSemantics
 import com.attendx.nova.ui.theme.AccentOption
 import com.attendx.nova.ui.theme.AnimationMode
 import com.attendx.nova.ui.theme.LocalAnimationMode
@@ -113,13 +118,18 @@ fun OnboardingWizardScreen(
     onConsentChanged: (termsAccepted: Boolean, privacyAccepted: Boolean) -> Unit,
     onDraftProfileChanged: (ClassProfile) -> Unit,
     onDraftPreferencesChanged: (AppPreferences) -> Unit,
-    onSetupPin: (String, String) -> String?,
+    onSetupPin: (pin: String, confirm: String, expectedLength: Int?) -> String?,
     onSetPattern: (List<Int>) -> String?,
     onClearPattern: () -> Unit,
     onVerifyBiometric: () -> Unit,
     onAcknowledgeBiometricFallback: (Boolean) -> Unit,
     onOpenBiometricSettings: () -> Unit,
     onBackToLogin: () -> Unit,
+    onFinalizeSetup: (
+        profile: ClassProfile,
+        preferences: AppPreferences,
+        useDefaultTimetable: Boolean
+    ) -> Boolean,
     onComplete: (
         profile: ClassProfile,
         preferences: AppPreferences,
@@ -143,6 +153,13 @@ fun OnboardingWizardScreen(
     val bioReady = biometricStatus == BiometricHardwareStatus.READY
     val securitySatisfied = securityState.isMandatoryRequirementSatisfied(bioReady)
     val consentSatisfied = termsAccepted && privacyAccepted
+    val missingForCompletion = OnboardingValidation.missingRequirementsForCompletion(
+        profile = profile,
+        termsAccepted = termsAccepted,
+        privacyAccepted = privacyAccepted,
+        security = securityState,
+        biometricStatus = biometricStatus
+    )
 
     fun moveTo(nextStep: Int) {
         val clamped = nextStep.coerceIn(0, 6)
@@ -155,23 +172,10 @@ fun OnboardingWizardScreen(
         onStepChanged(clamped)
     }
 
-    fun validateStep2(): String? {
-        if (profile.institution.isBlank()) return "College / Institution name is required."
-        if (profile.department.isBlank()) return "Department is required."
-        if (profile.className.isBlank()) return "Class name (e.g. AIDS102) is required."
-        ProfileValidation.validateAcademicYearRange(profile.academicYearStart, profile.academicYearEnd)
-            ?.takeIf { profile.academicYearStart > 0 || profile.academicYearEnd > 0 }
-            ?.let { return it }
-        ProfileValidation.validatePhone(profile.phone, label = "Class Rep phone")?.let { return it }
-        ProfileValidation.validatePhone(profile.tutorPhone, label = "Tutor phone")?.let { return it }
-        ProfileValidation.validateEmail(profile.tutorEmail, required = false)?.let { return "Tutor email: $it" }
-        return null
-    }
-
     val canAdvance = when (step) {
         0 -> consentSatisfied
         2 -> securitySatisfied
-        5 -> consentSatisfied && securitySatisfied
+        5 -> missingForCompletion.isEmpty()
         else -> true
     }
 
@@ -334,9 +338,27 @@ fun OnboardingWizardScreen(
                                             profile = profile,
                                             prefs = prefs,
                                             securityState = securityState,
-                                            biometricReady = bioReady,
+                                            biometricStatus = biometricStatus,
+                                            missingRequirements = missingForCompletion,
                                             useDefaultTimetable = useDefaultTimetable,
                                             onJumpToStep = { moveTo(it) }
+                                        )
+                                    }
+
+                                    // Explain why Next / Finish Setup is disabled instead of failing silently
+                                    val stepBlockerMessage = when {
+                                        currentStep == 2 && !securityState.pinConfigured ->
+                                            "Choose and confirm a 4-digit or 6-digit app PIN above to continue."
+                                        currentStep == 2 && bioReady && !securityState.biometricEnabled && !securityState.biometricFallbackAcknowledged ->
+                                            "Verify biometrics or check 'Continue with app PIN only for now' above to continue."
+                                        currentStep == 5 && missingForCompletion.isNotEmpty() ->
+                                            "Complete the required items highlighted above before finishing setup."
+                                        else -> null
+                                    }
+                                    if (stepBlockerMessage != null) {
+                                        AttendXInlineError(
+                                            errorText = stepBlockerMessage,
+                                            testTag = if (currentStep == 5) "onboarding_review_blocker" else "onboarding_security_blocker"
                                         )
                                     }
 
@@ -380,11 +402,20 @@ fun OnboardingWizardScreen(
                                                 )
                                                 .clickable(enabled = canAdvance) {
                                                     if (currentStep == 1) {
-                                                        val err = validateStep2()
+                                                        val err = OnboardingValidation.validateAcademicStep(profile)
                                                         if (err != null) {
                                                             academicError = err
                                                             return@clickable
                                                         }
+                                                    }
+                                                    if (currentStep == 5) {
+                                                        val saved = onFinalizeSetup(
+                                                            profile,
+                                                            prefs.copy(termsAccepted = termsAccepted, privacyAccepted = privacyAccepted),
+                                                            useDefaultTimetable
+                                                        )
+                                                        if (saved) moveTo(6)
+                                                        return@clickable
                                                     }
                                                     moveTo(currentStep + 1)
                                                 }
@@ -460,26 +491,29 @@ fun OnboardingWizardScreen(
 
     if (policyDialog != null) {
         val isTerms = policyDialog == "terms"
-        AlertDialog(
-            onDismissRequest = { policyDialog = null },
-            title = { Text(if (isTerms) "Terms & Conditions" else "Privacy Policy") },
-            text = {
-                Text(
-                    if (isTerms) {
-                        "AttendX Nova helps Class Representatives track attendance locally on their Android device. " +
-                            "You are responsible for ensuring student roster accuracy and following your institution's data guidelines. " +
-                            "Local backups and exported reports are controlled solely by you."
-                    } else {
-                        "AttendX Nova stores attendance records, schedules, faculty, and profile fields strictly on this device. " +
-                            "Your PIN and optional lock pattern are hashed with PBKDF2-HMAC-SHA256 and random salts, and excluded from JSON exports and Android Auto Backup. " +
-                            "No student data is sent to cloud servers unless you explicitly configure an approved backend."
-                    }
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { policyDialog = null }) { Text("Close") }
-            }
-        )
+        AttendXModalDialog(
+            title = if (isTerms) "Terms & Conditions" else "Privacy Policy",
+            severity = FeedbackSeverity.INFO,
+            confirmLabel = "Close",
+            onConfirm = { policyDialog = null },
+            onDismiss = { policyDialog = null },
+            onDismissAction = null,
+            testTag = "onboarding_policy_modal"
+        ) {
+            Text(
+                if (isTerms) {
+                    "AttendX Nova helps Class Representatives track attendance locally on their Android device. " +
+                        "You are responsible for ensuring student roster accuracy and following your institution's data guidelines. " +
+                        "Local backups and exported reports are controlled solely by you."
+                } else {
+                    "AttendX Nova stores attendance records, schedules, faculty, and profile fields strictly on this device. " +
+                        "Your PIN and optional lock pattern are hashed with PBKDF2-HMAC-SHA256 and random salts, and excluded from JSON exports and Android Auto Backup. " +
+                        "No student data is sent to cloud servers unless you explicitly configure an approved backend."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textSecondary
+            )
+        }
     }
 }
 
@@ -739,9 +773,7 @@ private fun Step2AcademicDetails(
         Text("Academic & Tutor Details", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
         Text("Fill in your class details. You can edit any of these later in Settings → Account.", style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
 
-        if (!errorText.isNullOrBlank()) {
-            Text(errorText, style = MaterialTheme.typography.bodySmall, color = StatusAbsent)
-        }
+        AttendXInlineError(errorText = errorText, testTag = "onboarding_academic_error")
 
         OutlinedTextField(
             value = profile.institution,
@@ -843,18 +875,22 @@ private fun Step2AcademicDetails(
         val tutorPhoneError = if (profile.tutorPhone.isNotBlank()) ProfileValidation.validatePhone(profile.tutorPhone, label = "Tutor phone") else null
         val tutorEmailError = if (profile.tutorEmail.isNotBlank()) ProfileValidation.validateEmail(profile.tutorEmail, required = false) else null
 
-        OutlinedTextField(
-            value = profile.phone,
-            onValueChange = { onChange(profile.copy(phone = ProfileValidation.filterPhoneInput(it))) },
-            label = { Text("Class Rep Phone") },
-            singleLine = true,
-            isError = repPhoneError != null,
-            supportingText = repPhoneError?.let { msg -> { Text(msg) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            colors = fieldColors,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
+        Column {
+            OutlinedTextField(
+                value = profile.phone,
+                onValueChange = { onChange(profile.copy(phone = ProfileValidation.filterPhoneInput(it))) },
+                label = { Text("Class Rep Phone") },
+                singleLine = true,
+                isError = repPhoneError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                colors = fieldColors,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fieldValidationSemantics(repPhoneError)
+            )
+            AttendXInlineError(errorText = repPhoneError, testTag = "onb_rep_phone_error")
+        }
         OutlinedTextField(
             value = profile.tutorName,
             onValueChange = { onChange(profile.copy(tutorName = it)) },
@@ -864,30 +900,38 @@ private fun Step2AcademicDetails(
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
-            value = profile.tutorPhone,
-            onValueChange = { onChange(profile.copy(tutorPhone = ProfileValidation.filterPhoneInput(it))) },
-            label = { Text("Tutor Phone") },
-            singleLine = true,
-            isError = tutorPhoneError != null,
-            supportingText = tutorPhoneError?.let { msg -> { Text(msg) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            colors = fieldColors,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = profile.tutorEmail,
-            onValueChange = { onChange(profile.copy(tutorEmail = ProfileValidation.filterEmailInput(it))) },
-            label = { Text("Tutor Email") },
-            singleLine = true,
-            isError = tutorEmailError != null,
-            supportingText = tutorEmailError?.let { msg -> { Text(msg) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            colors = fieldColors,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
+        Column {
+            OutlinedTextField(
+                value = profile.tutorPhone,
+                onValueChange = { onChange(profile.copy(tutorPhone = ProfileValidation.filterPhoneInput(it))) },
+                label = { Text("Tutor Phone") },
+                singleLine = true,
+                isError = tutorPhoneError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                colors = fieldColors,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fieldValidationSemantics(tutorPhoneError)
+            )
+            AttendXInlineError(errorText = tutorPhoneError, testTag = "onb_tutor_phone_error")
+        }
+        Column {
+            OutlinedTextField(
+                value = profile.tutorEmail,
+                onValueChange = { onChange(profile.copy(tutorEmail = ProfileValidation.filterEmailInput(it))) },
+                label = { Text("Tutor Email") },
+                singleLine = true,
+                isError = tutorEmailError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                colors = fieldColors,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fieldValidationSemantics(tutorEmailError)
+            )
+            AttendXInlineError(errorText = tutorEmailError, testTag = "onb_tutor_email_error")
+        }
     }
 }
 
@@ -1047,7 +1091,8 @@ private fun Step6ReviewSummary(
     profile: ClassProfile,
     prefs: AppPreferences,
     securityState: SecuritySetupState,
-    biometricReady: Boolean,
+    biometricStatus: BiometricHardwareStatus,
+    missingRequirements: List<OnboardingMissingRequirement>,
     useDefaultTimetable: Boolean,
     onJumpToStep: (Int) -> Unit
 ) {
@@ -1055,15 +1100,69 @@ private fun Step6ReviewSummary(
         Text("Review & Confirm", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
         Text("Check your details before finishing. Sensitive credentials are never displayed.", style = MaterialTheme.typography.bodySmall, color = Color(0xFFD5C8E8))
 
+        if (missingRequirements.isNotEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFFF59E0B).copy(alpha = 0.14f))
+                    .border(1.dp, Color(0xFFF59E0B).copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                    .padding(12.dp)
+                    .testTag("onboarding_review_missing_card"),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "Action needed before finishing",
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = Color(0xFFFCD34D)
+                )
+                missingRequirements.forEach { item ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = item.sectionTitle,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = Color.White
+                            )
+                            Text(
+                                text = item.message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFFDE68A)
+                            )
+                        }
+                        TextButton(
+                            onClick = { onJumpToStep(item.targetStep) },
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("onboarding_fix_step_${item.targetStep}_button")
+                        ) {
+                            Text("Edit", color = Color(0xFFFCD34D), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+
         ReviewRow("Account", "${session.mode.label}\n${profile.repName} • ${profile.repEmail.ifBlank { "No email" }}", 0, onJumpToStep)
         ReviewRow("Academic", "${profile.institution.ifBlank { "—" }}\n${profile.classLabel} • ${profile.year} • ${profile.academicYearLabel.ifBlank { "Batch not set" }}", 1, onJumpToStep)
+        val securitySummaryLine = OnboardingValidation.securityReviewSummaryLine(securityState, biometricStatus)
+        val pinDetail = when {
+            !securityState.pinConfigured -> "Set a 4-digit or 6-digit PIN"
+            securityState.pinLength == 4 -> "4-digit PIN (hashed)"
+            securityState.pinLength == 6 -> "6-digit PIN (hashed)"
+            else -> "Legacy PIN (hashed)"
+        }
+        val patternLine = if (securityState.patternConfigured) "Set (hashed)" else "Not set"
         ReviewRow(
             "Security",
-            "PIN: ${if (securityState.pinConfigured) "Configured (hashed)" else "Missing"}\n" +
-                "Biometrics: ${if (securityState.biometricEnabled) "Enabled" else if (biometricReady) "Skipped" else "Unavailable"}\n" +
-                "Pattern: ${if (securityState.patternConfigured) "Set (hashed)" else "Not set"}",
+            "$securitySummaryLine\n$pinDetail • Pattern: $patternLine",
             2,
-            onJumpToStep
+            onJumpToStep,
+            testTag = "onboarding_review_security_row"
         )
         ReviewRow("Timetable", if (useDefaultTimetable) "8-period Mon–Sat template" else "Keep current / empty", 3, onJumpToStep)
         ReviewRow("Preferences", "${prefs.themeModeName} • ${prefs.animationModeName} • Companion: ${CompanionStyle.fromId(prefs.aiCompanionId).displayName}", 4, onJumpToStep)
@@ -1071,14 +1170,21 @@ private fun Step6ReviewSummary(
 }
 
 @Composable
-private fun ReviewRow(title: String, detail: String, targetStep: Int, onEdit: (Int) -> Unit) {
+private fun ReviewRow(
+    title: String,
+    detail: String,
+    targetStep: Int,
+    onEdit: (Int) -> Unit,
+    testTag: String? = null
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(Color.White.copy(alpha = 0.06f))
             .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-            .padding(12.dp),
+            .padding(12.dp)
+            .let { if (testTag != null) it.testTag(testTag) else it },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

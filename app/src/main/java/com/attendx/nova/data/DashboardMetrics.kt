@@ -182,12 +182,12 @@ object DashboardMetrics {
             )
         }
 
-        if (items.isEmpty()) {
+        if (classItems.isEmpty()) {
             return TodayScheduleSnapshot(
                 date = date,
                 status = ScheduleDayStatus.NO_TIMETABLE,
                 holiday = null,
-                items = emptyList(),
+                items = items.map { it.copy(isActive = false) },
                 currentItem = null,
                 nextClassItem = null,
                 completedClassCount = 0,
@@ -195,18 +195,21 @@ object DashboardMetrics {
             )
         }
 
-        val activeItem = items.firstOrNull { it.isActive }
+        val activeClassItem = classItems.firstOrNull { it.isActive }
+        val activeBreakItem = items.firstOrNull { it.isActive && it.period.isBreak }
         val nowMinutes = time.hour * 60 + time.minute
         val nextClass = classItems.firstOrNull { it.period.startMinutes > nowMinutes }
-        val firstStart = items.first().period.startMinutes
-        val lastEnd = items.last().period.endMinutes
+        val firstClassStart = classItems.minOf { it.period.startMinutes }
+        val lastClassEnd = classItems.maxOf { it.period.endMinutes }
 
-        val status = when {
-            activeItem != null && activeItem.period.isBreak -> ScheduleDayStatus.BREAK
-            activeItem != null -> ScheduleDayStatus.IN_CLASS
-            nowMinutes < firstStart -> ScheduleDayStatus.BEFORE_CLASS
-            nowMinutes >= lastEnd -> ScheduleDayStatus.AFTER_CLASS
-            else -> ScheduleDayStatus.BETWEEN_CLASSES
+        // Active class wins over any overlapping break; once the final scheduled class ends,
+        // report AFTER_CLASS even if a trailing break block exists in the timetable.
+        val (status, currentItem) = when {
+            activeClassItem != null -> ScheduleDayStatus.IN_CLASS to activeClassItem
+            nowMinutes >= lastClassEnd -> ScheduleDayStatus.AFTER_CLASS to null
+            activeBreakItem != null -> ScheduleDayStatus.BREAK to activeBreakItem
+            nowMinutes < firstClassStart -> ScheduleDayStatus.BEFORE_CLASS to null
+            else -> ScheduleDayStatus.BETWEEN_CLASSES to null
         }
 
         return TodayScheduleSnapshot(
@@ -214,7 +217,7 @@ object DashboardMetrics {
             status = status,
             holiday = null,
             items = items,
-            currentItem = activeItem,
+            currentItem = currentItem,
             nextClassItem = nextClass,
             completedClassCount = completedClasses,
             totalClassCount = totalClasses

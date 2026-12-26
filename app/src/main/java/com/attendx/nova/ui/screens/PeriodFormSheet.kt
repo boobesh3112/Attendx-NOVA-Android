@@ -31,7 +31,9 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AlertDialog
+import com.attendx.nova.ui.components.AttendXInlineError
+import com.attendx.nova.ui.components.AttendXModalDialog
+import com.attendx.nova.ui.components.FeedbackSeverity
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -252,20 +254,10 @@ fun PeriodFormSheet(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                error?.let { errText ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(StatusAbsent.copy(alpha = 0.14f))
-                            .border(1.dp, StatusAbsent.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 12.dp, vertical = 9.dp)
-                            .testTag("period_form_error"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(errText, style = MaterialTheme.typography.bodySmall, color = StatusAbsent)
-                    }
-                }
+                AttendXInlineError(
+                    errorText = error,
+                    testTag = "period_form_error"
+                )
 
                 // Break Toggle
                 Row(
@@ -731,22 +723,23 @@ fun PeriodFormSheet(
     }
 
     if (confirmDelete && existing != null) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete Period?") },
-            text = { Text("Remove ${existing.subject.ifBlank { existing.label }} from your timetable?") },
-            confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = StatusAbsent),
-                    onClick = {
-                        confirmDelete = false
-                        onDelete(existing.id)
-                    }
-                ) { Text("Delete", color = Color.White) }
+        AttendXModalDialog(
+            title = "Delete Period?",
+            severity = FeedbackSeverity.ERROR,
+            isDestructive = true,
+            confirmLabel = "Delete",
+            onConfirm = {
+                confirmDelete = false
+                onDelete(existing.id)
             },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
-            }
-        )
+            onDismiss = { confirmDelete = false },
+            testTag = "period_delete_modal"
+        ) {
+            Text(
+                "Remove ${existing.subject.ifBlank { existing.label }} from your timetable?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.textSecondary
+            )
+        }
     }
 }

@@ -53,3 +53,10 @@ val LightOnBackground = Color(0xFF1D1A24)
 val LightOnSurfaceVariant = Color(0xFF4A4455)
 val LightOutline = Color(0xFF7B7487)
 val LightOutlineVariant = Color(0xFFCCC3D8)
+
+// Classes Ended Card (Deep Navy/Slate surface)
+val ClassesEndedSurfaceTop = Color(0xFF162033)
+val ClassesEndedSurfaceBottom = Color(0xFF0C1322)
+val ClassesEndedBorder = Color(0xFF283552)
+val ClassesEndedSubtitle = Color(0xFF94A3B8)
+

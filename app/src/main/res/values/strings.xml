@@ -17,4 +17,23 @@
     <string name="cd_favorite">Toggle favorite</string>
     <string name="cd_search">Search</string>
     <string name="cd_clear_search">Clear search</string>
+    <string name="classes_ended_title">Classes Ended</string>
+    <string name="classes_ended_subtitle">All classes completed for today</string>
+    <string name="cd_classes_ended">All scheduled classes for today have ended</string>
+    <string name="widget_label_live_attendance">Live Attendance</string>
+    <string name="widget_desc_live_attendance">Today\'s attendance ring, Present/Absent/OD counts and status.</string>
+    <string name="widget_label_today_schedule">Today\'s Schedule</string>
+    <string name="widget_desc_today_schedule">Current and next class with progress, breaks and Classes Ended state.</string>
+    <string name="widget_label_quick_mark">Quick Mark</string>
+    <string name="widget_desc_quick_mark">Check roll call status and open Mark Attendance directly.</string>
+    <string name="widget_label_weekly_attendance">Weekly Attendance</string>
+    <string name="widget_desc_weekly_attendance">7-day attendance percentage chart and daily summaries.</string>
+    <string name="widget_label_monthly_attendance">Monthly Attendance</string>
+    <string name="widget_desc_monthly_attendance">Monthly trend, goal progress and week-by-week chart.</string>
+    <string name="widget_label_streak">Attendance Streak</string>
+    <string name="widget_desc_streak">Current Class Logging Streak, best record and 7-day history.</string>
+    <string name="widget_label_next_class">Next Class Countdown</string>
+    <string name="widget_desc_next_class">Countdown to your next class with break, holiday and no-class states.</string>
+    <string name="widget_label_dashboard">AttendX Dashboard</string>
+    <string name="widget_desc_dashboard">Combined attendance ring, class status, chart and quick actions.</string>
 </resources>
